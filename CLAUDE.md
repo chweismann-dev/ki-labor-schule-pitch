@@ -144,6 +144,48 @@ Fehler: `{ data: null, error: { code: string, message: string } }`
 
 ---
 
+## Sicherheit (Pflicht — keine Ausnahmen)
+
+**Diese Regeln gelten absolut und ohne Ausnahme bei jeder Änderung, jedem Commit und jeder neuen Funktion.**
+
+### Software-Versionen
+- Immer die neueste **stabile** Version verwenden — PostgreSQL, Node.js, Next.js, alle npm-Pakete
+- `npm audit` vor jedem Commit ausführen — keine bekannten Schwachstellen (Severity: moderate+) tolerieren
+- Abhängigkeiten regelmäßig mit `npm outdated` prüfen und aktualisieren
+- Veraltete Pakete (EOL) sofort ersetzen — kein "wird schon gehen"
+
+### IT-Sicherheit (OWASP Top 10)
+- **SQL-Injection**: Niemals rohe SQL-Strings — ausschließlich Drizzle ORM mit parametrisierten Queries
+- **XSS**: Kein User-Content in `innerHTML`, `dangerouslySetInnerHTML` ist verboten ohne explizite Sanitierung
+- **CSRF**: Next.js Server Actions haben eingebauten CSRF-Schutz — niemals umgehen
+- **Sensitive Data Exposure**: API-Keys und DB-Credentials ausschließlich als Umgebungsvariablen — nie im Code oder Git
+- **Security Misconfiguration**: HTTP-Security-Header (CSP, HSTS, X-Frame-Options) in `next.config.ts` setzen
+- **Rate Limiting**: Alle öffentlichen Endpunkte (besonders `/api/labi/stream`) rate-limiten
+- **Prompt Injection**: LAbbI-System-Prompt niemals durch User-Input überschreibbar machen
+- **Dependency Confusion**: Nur verifizierte npm-Pakete mit >100k Downloads/Woche
+
+### Datenschutz (DSGVO / GDPR)
+- Keine personenbezogenen Daten ohne Rechtsgrundlage speichern
+- ResearchSessions: keine IP-Adressen, keine Nutzer-IDs ohne explizite Einwilligung
+- Logs (Pino): keine personenbezogenen Daten in Log-Ausgaben
+- LAbbI-Gespräche: nicht persistent speichern ohne Einwilligung
+- Externe Dienste (Google Gemini API): keine personenbezogenen Daten in Prompts übermitteln
+- Vor dem Launch: Datenschutzerklärung und Impressum einbinden (Pflicht nach TMG/DSGVO)
+
+### Urheberrecht (Copyright)
+- Alle eingebundenen Inhalte (Texte, Bilder, Icons) müssen lizenziert oder selbst erstellt sein
+- BaWü-Design-Assets: Lizenz des Landes Baden-Württemberg prüfen und einhalten
+- ContentItems: nur Quellen mit öffentlichem Zugang oder klarer Lizenz eintragen
+- Keine Inhalte Dritter ohne Attribution übernehmen
+- KI-generierte Inhalte (LAbbI) klar als KI-generiert kennzeichnen
+
+### Rechtliches
+- Impressumspflicht: Vor dem Launch Impressum einbinden (§ 5 TMG)
+- Barrierefreiheit: WCAG 2.1 AA anstreben — Pflicht für öffentliche Bildungsangebote in BaWü (BITV 2.0)
+- Gemini API Nutzungsbedingungen von Google einhalten
+
+---
+
 ## Pflicht-Checkliste (jede neue Route / jeder neue Agenten-Aufruf)
 
 - [ ] Server Action / Route Handler: Eingaben mit Zod validiert
@@ -154,6 +196,10 @@ Fehler: `{ data: null, error: { code: string, message: string } }`
 - [ ] Keine ungenutzten oder widersprüchlichen Tailwind-Klassen (Lint muss durchlaufen)
 - [ ] SonarJS-Warnungen bei `cognitive-complexity` und `duplicate-code` behoben
 - [ ] LAbbI-Antworten werden gestreamt, nicht gepuffert
+- [ ] `npm audit` ausgeführt — keine unbehandelten Schwachstellen (moderate+)
+- [ ] Keine personenbezogenen Daten in Logs oder Gemini-Prompts
+- [ ] Security-Header in `next.config.ts` aktiv (CSP, HSTS, X-Frame-Options)
+- [ ] Rate Limiting an öffentlichen Endpunkten aktiv
 
 ---
 
@@ -253,3 +299,9 @@ Nach dem Coden:
 - Kein Copy-Paste ohne Verstehen
 - Keine Stack-Traces an den Client
 - Kein `fs.writeFileSync` oder ähnliches — Vercel hat kein dauerhaftes Dateisystem
+- Keine veralteten oder EOL-Softwareversionen verwenden — immer neueste stabile Version
+- Keine rohen SQL-Strings — immer Drizzle ORM
+- Kein `dangerouslySetInnerHTML` ohne Sanitierung
+- Keine personenbezogenen Daten ohne Rechtsgrundlage speichern
+- Keine Inhalte Dritter ohne Lizenzprüfung einbinden
+- Keine bekannten npm-Schwachstellen (moderate+) ignorieren

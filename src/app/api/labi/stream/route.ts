@@ -5,6 +5,16 @@ import { contentItems } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { streamSourceChat } from '@/agents/labi'
 import { logger } from '@/lib/logger'
+import { checkRateLimit } from '@/lib/rateLimit'
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for')
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim()
+    if (first) return first
+  }
+  return req.headers.get('x-real-ip') ?? 'unknown'
+}
 
 const RequestSchema = z.object({
   sourceId: z.string().uuid(),
@@ -20,6 +30,14 @@ const RequestSchema = z.object({
 })
 
 export async function POST(req: NextRequest): Promise<NextResponse | Response> {
+  const rl = checkRateLimit(getClientIp(req))
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Zu viele Anfragen. Bitte warten.' } },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } },
+    )
+  }
+
   let body: unknown
   try {
     body = await req.json()

@@ -3,8 +3,18 @@ import { z } from 'zod'
 import { genAI, MODEL_ID } from '@/lib/gemini'
 import { buildSystemPrompt } from '@/agents/labi'
 import { logger } from '@/lib/logger'
+import { checkRateLimit } from '@/lib/rateLimit'
 
 export const runtime = 'nodejs'
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for')
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim()
+    if (first) return first
+  }
+  return req.headers.get('x-real-ip') ?? 'unknown'
+}
 
 const bodySchema = z.object({
   message: z.string().min(1).max(2000),
@@ -20,6 +30,14 @@ const bodySchema = z.object({
 })
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const rl = checkRateLimit(getClientIp(req))
+  if (!rl.allowed) {
+    return new Response(JSON.stringify({ error: 'RATE_LIMIT_EXCEEDED' }), {
+      status: 429,
+      headers: { 'Retry-After': String(rl.retryAfter ?? 60) },
+    })
+  }
+
   let body: unknown
   try {
     body = await req.json()

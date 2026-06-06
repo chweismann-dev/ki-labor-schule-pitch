@@ -15,7 +15,16 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const tickerItems = await db
-    .select({ quelle: contentItems.quelle, createdAt: contentItems.createdAt })
+    .select({
+      id: contentItems.id,
+      quelle: contentItems.quelle,
+      createdAt: contentItems.createdAt,
+      zusammenfassung: contentItems.zusammenfassung,
+      modul: contentItems.modul,
+      materialform: contentItems.materialform,
+      sterne: contentItems.sterne,
+      url: contentItems.url,
+    })
     .from(contentItems)
     .orderBy(desc(contentItems.createdAt))
     .limit(10)
