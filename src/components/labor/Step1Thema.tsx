@@ -209,7 +209,7 @@ export function Step1Thema() {
         </button>
       </div>
 
-      <div className="pt-4">
+      <div>
         <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
       </div>
 
