@@ -6,4 +6,4 @@ if (!process.env.GEMINI_API_KEY) {
 
 export const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
-export const MODEL_ID = 'gemini-2.0-flash'
+export const MODEL_ID = 'gemini-flash-latest'

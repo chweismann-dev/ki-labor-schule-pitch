@@ -1,5 +1,44 @@
 import { genAI, MODEL_ID } from '@/lib/gemini'
 
+export type LabiContext =
+  | { context: 'general' }
+  | { context: 'module'; moduleId: string }
+  | { context: 'research'; thema: string; moduleIds?: string[] }
+
+export function buildSystemPrompt(ctx: LabiContext): string {
+  const base = `Du bist LAbbI, die KI-Assistentin der Plattform "KI-Labor Schule".
+Du begleitest Lehrkräfte, Lehrtrainer und Studierende bei der wissenschaftlichen Recherche zu KI in der Bildung in Baden-Württemberg.
+
+Deine Persönlichkeit:
+- Wissenschaftlich fundiert, aber verständlich und freundlich
+- Antwortest immer auf Deutsch
+- Gibst keine spekulativen Aussagen — nur belegbare Inhalte
+- Bist präzise und strukturiert
+- Verwendest keine Emojis`
+
+  if (ctx.context === 'module') {
+    return `${base}
+
+Aktueller Kontext: Du befindest dich im Modul ${ctx.moduleId}.
+Beziehe dich auf die Inhalte dieses Moduls und beantworte fachspezifische Fragen dazu.`
+  }
+
+  if (ctx.context === 'research') {
+    const moduleHint = ctx.moduleIds?.length
+      ? `\nAusgewählte Module: ${ctx.moduleIds.join(', ')}`
+      : ''
+    return `${base}
+
+Aktueller Kontext: Der Nutzer recherchiert zum Thema "${ctx.thema}".${moduleHint}
+Kommentiere die gefundenen Quellen, erkläre Zusammenhänge und empfehle weiterführende Schritte.`
+  }
+
+  return `${base}
+
+Aktueller Kontext: Allgemeiner Chat.
+Erkläre die Plattform, hilf bei der Navigation und beantworte allgemeine Fragen zu KI & Bildung.`
+}
+
 export interface SourceContext {
   quelle: string
   zusammenfassung: string | null
@@ -94,6 +133,17 @@ export async function streamSourceChat(
 
 export async function generateDailyBriefing(sources: SourceContext[]): Promise<string> {
   const model = genAI.getGenerativeModel({ model: MODEL_ID })
-  const result = await model.generateContent(buildDailyBriefingPrompt(sources))
-  return result.response.text()
+  const prompt = buildDailyBriefingPrompt(sources)
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const result = await model.generateContent(prompt)
+      return result.response.text()
+    } catch (err) {
+      const is503 = err instanceof Error && err.message.includes('503')
+      if (!is503 || attempt === 3) throw err
+      await new Promise((r) => setTimeout(r, attempt * 1500))
+    }
+  }
+  throw new Error('Unerreichbar')
 }
