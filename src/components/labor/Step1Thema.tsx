@@ -209,16 +209,8 @@ export function Step1Thema() {
         </button>
       </div>
 
-      <div className="flex flex-col items-center justify-center gap-4 pt-4">
-        <FlaskAnimation fillPercent={fillPercent} />
-        <div className="text-center">
-          <p className="text-sm font-semibold text-bw-gray6">
-            {selectedModules.length === 0 ? 'Kein Modul ausgewählt' : `${selectedModules.length} von 8 Modulen`}
-          </p>
-          {selectedModules.length > 0 && (
-            <p className="text-xs text-bw-gray4 mt-1">{selectedModules.join(' · ')}</p>
-          )}
-        </div>
+      <div className="pt-4">
+        <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
       </div>
 
       <style>{`
