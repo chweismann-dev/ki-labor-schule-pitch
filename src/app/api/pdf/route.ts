@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { inArray } from 'drizzle-orm'
-import { renderLiteraturuebersicht, renderOnePager } from '@/lib/pdf/render'
+import { renderLiteraturuebersicht, renderOnePager, renderFortbildungsplan } from '@/lib/pdf/render'
 import { createGeneratedDocument } from '@/actions/documents'
 import { logger } from '@/lib/logger'
 
@@ -11,8 +11,8 @@ export const runtime = 'nodejs'
 
 const bodySchema = z.object({
   sessionId: z.string().uuid(),
-  typ: z.enum(['Literaturuebersicht', 'OnePager']),
-  thema: z.string().min(1),
+  typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
+  thema: z.string(),
   itemIds: z.array(z.string().uuid()).min(1),
 })
 
@@ -34,14 +34,21 @@ export async function POST(req: NextRequest): Promise<Response> {
   try {
     const items = await db.select().from(contentItems).where(inArray(contentItems.id, itemIds))
 
-    const pdfBuffer =
-      typ === 'OnePager'
-        ? await renderOnePager(items, thema)
-        : await renderLiteraturuebersicht(items, thema)
+    let pdfBuffer: Buffer
+    if (typ === 'OnePager') {
+      pdfBuffer = await renderOnePager(items, thema)
+    } else if (typ === 'Fortbildungsplan') {
+      pdfBuffer = await renderFortbildungsplan(items, thema)
+    } else {
+      pdfBuffer = await renderLiteraturuebersicht(items, thema)
+    }
 
     const buffer = new Uint8Array(pdfBuffer)
 
-    await createGeneratedDocument({ sessionId, typ })
+    // Nur Literaturuebersicht und OnePager in DB speichern (Fortbildungsplan hat kein DB-Enum)
+    if (typ !== 'Fortbildungsplan') {
+      await createGeneratedDocument({ sessionId, typ })
+    }
 
     return new Response(buffer, {
       headers: {

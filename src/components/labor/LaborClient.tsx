@@ -15,7 +15,7 @@ export function LaborClient({ allItems }: LaborClientProps) {
   const { step } = useLabStore()
 
   return (
-    <div className="px-16 py-10 max-w-6xl mx-auto">
+    <div className="px-12 py-10 max-w-7xl mx-auto">
       <div className="mb-2 text-xs font-bold text-bw-gray4 uppercase tracking-wider">
         KI-Labor · Schritt {step} von 3
       </div>
@@ -24,7 +24,7 @@ export function LaborClient({ allItems }: LaborClientProps) {
 
       {step === 1 && <Step1Thema />}
       {step === 2 && <Step2Ergebnisse allItems={allItems} />}
-      {step === 3 && <Step3Dokument />}
+      {step === 3 && <Step3Dokument allItems={allItems} />}
     </div>
   )
 }
