@@ -1,0 +1,33 @@
+'use client'
+
+import { useState } from 'react'
+import Image from 'next/image'
+import { LabiPanel } from './LabiPanel'
+
+export function LabiFAB() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+      {open && <LabiPanel onClose={() => setOpen(false)} />}
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow relative"
+        style={{ background: '#2A2623', border: '2px solid #FFFC00' }}
+        aria-label={open ? 'LAbbI schließen' : 'LAbbI öffnen'}
+      >
+        <Image
+          src="/labi.png"
+          alt="LAbbI"
+          width={36}
+          height={36}
+          style={{ borderRadius: '50%', objectFit: 'contain' }}
+        />
+        <span
+          className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border-2 border-white animate-pulse"
+          style={{ background: '#22C55E' }}
+        />
+      </button>
+    </div>
+  )
+}
