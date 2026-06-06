@@ -60,13 +60,9 @@ function BriefingModal({ text, sources, onClose }: { text: string; sources: Sour
         <div style={{ padding: '24px 28px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Image
-              src="/labi-hell.png"
-              alt="LAbbI"
-              width={40}
-              height={40}
-              style={{ borderRadius: '50%', objectFit: 'contain', flexShrink: 0 }}
-            />
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', flexShrink: 0 }}>
+              <Image src="/labi-hell.png" alt="LAbbI" width={30} height={30} style={{ objectFit: 'contain' }} />
+            </span>
             <div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>LAbbI · Daily Briefing</div>
               <div style={{ fontSize: '10px', color: 'rgba(255,252,0,0.6)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginTop: '2px' }}>
@@ -176,13 +172,9 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
       >
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Image
-            src="/labi-hell.png"
-            alt="LAbbI"
-            width={52}
-            height={52}
-            style={{ borderRadius: '50%', objectFit: 'contain', flexShrink: 0 }}
-          />
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', flexShrink: 0 }}>
+            <Image src="/labi-hell.png" alt="LAbbI" width={40} height={40} style={{ objectFit: 'contain' }} />
+          </span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>LAbbI</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>

@@ -149,7 +149,9 @@ export function SourceChatModal({ source, onClose }: Props) {
 
         {/* LAbbI identity bar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', background: '#F4F3F3', borderBottom: '1px solid #E4E0E0' }}>
-          <Image src="/labi.png" alt="LAbbI" width={24} height={24} style={{ borderRadius: '50%', objectFit: 'contain' }} />
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: '50%', background: '#E4E0E0', flexShrink: 0 }}>
+            <Image src="/labi.png" alt="LAbbI" width={17} height={17} style={{ objectFit: 'contain' }} />
+          </span>
           <span style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>LAbbI</span>
           <span style={{ fontSize: '11px', color: '#6D6766' }}>· Quellenbasierte Diskussion</span>
           <span style={{ marginLeft: 'auto', fontSize: '9px', color: '#918C8C', letterSpacing: '.03em' }}>
@@ -162,7 +164,9 @@ export function SourceChatModal({ source, onClose }: Props) {
           {messages.map((msg, i) => (
             <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}>
               {msg.role === 'model' && (
-                <Image src="/labi.png" alt="LAbbI" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'contain', flexShrink: 0, marginTop: '2px' }} />
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: '#F4F3F3', flexShrink: 0, marginTop: '2px' }}>
+                  <Image src="/labi.png" alt="LAbbI" width={20} height={20} style={{ objectFit: 'contain' }} />
+                </span>
               )}
               <div style={{
                 maxWidth: '75%',

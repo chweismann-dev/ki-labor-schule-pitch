@@ -35,13 +35,9 @@ export function LabiPanel({ onClose }: LabiPanelProps) {
     <div className="w-80 bg-white rounded-2xl shadow-2xl border border-bw-gray2 flex flex-col overflow-hidden">
       <div className="bg-bw-black px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Image
-            src="/labi-hell.png"
-            alt="LAbbI"
-            width={32}
-            height={32}
-            style={{ borderRadius: '50%', objectFit: 'contain' }}
-          />
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', flexShrink: 0 }}>
+            <Image src="/labi-hell.png" alt="LAbbI" width={24} height={24} style={{ objectFit: 'contain' }} />
+          </span>
           <div>
             <p className="text-white text-sm font-bold">LAbbI</p>
             <p className="text-xs flex items-center gap-1" style={{ color: '#22C55E' }}>
