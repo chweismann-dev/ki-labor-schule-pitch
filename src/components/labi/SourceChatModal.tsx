@@ -22,7 +22,8 @@ const MODULE_COLORS: Record<string, string> = {
 function parseTitle(quelle: string): { title: string; author: string } {
   const yearMatch = quelle.match(/\(\d{4}[a-z]?\)/)
   const idx = yearMatch?.index ?? -1
-  const author = idx > 0 ? quelle.slice(0, idx).trim().replace(/[.,\s]+$/, '') : ''
+  let author = idx > 0 ? quelle.slice(0, idx).trimEnd() : ''
+  while (author.endsWith('.') || author.endsWith(',')) author = author.slice(0, -1).trimEnd()
   const afterYear = idx >= 0 ? quelle.slice(idx + (yearMatch?.[0].length ?? 0)).replace(/^\.\s*/, '').trim() : quelle
   const title = afterYear.split(/\.\s/)[0]?.trim() ?? quelle.slice(0, 80)
   return { title, author }

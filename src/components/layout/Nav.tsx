@@ -25,7 +25,7 @@ export function Nav() {
           href="/fortbildner"
           className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
         >
-          Fortbildner
+          Fortbildungs Tools
         </Link>
       </div>
 

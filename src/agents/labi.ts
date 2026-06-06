@@ -93,7 +93,10 @@ Beziehe deine Antworten auf diese Quelle. Erkläre, was sie bedeutet, warum sie 
 export function buildDailyBriefingPrompt(sources: SourceContext[]): string {
   const sourceList = sources
     .slice(0, 5)
-    .map((s, i) => `${i + 1}. ${s.quelle}${s.zusammenfassung ? ` – ${s.zusammenfassung.slice(0, 120)}` : ''}`)
+    .map((s, i) => {
+      const detail = s.zusammenfassung ? ` – ${s.zusammenfassung.slice(0, 120)}` : ''
+      return `${i + 1}. ${s.quelle}${detail}`
+    })
     .join('\n')
 
   return `Du bist LAbbI, eine KI-Assistentin für KI & Bildung in BaWü.

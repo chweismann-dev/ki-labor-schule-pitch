@@ -67,11 +67,11 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
       {/* Header */}
       <div style={{ marginBottom: '8px' }}>
         <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: '#918C8C' }}>
-          Fortbildner-Werkzeugkasten
+          Werkzeugkasten für Fortbildner
         </span>
       </div>
       <h1 style={{ fontSize: '28px', fontWeight: 900, color: '#2A2623', margin: '0 0 6px' }}>
-        Fortbildner
+        Fortbildungs Tools
       </h1>
       <p style={{ fontSize: '14px', color: '#6D6766', marginBottom: '32px', lineHeight: 1.6 }}>
         Drei Stationen für die Vorbereitung, Durchführung und Reflexion von KI-Fortbildungen.
