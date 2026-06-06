@@ -11,8 +11,8 @@ export function NewsTicker({ items }: NewsTickerProps) {
 
   return (
     <div className="bg-bw-yellow text-bw-black flex h-[34px] items-center overflow-hidden">
-      <div className="z-10 flex h-full flex-shrink-0 items-center whitespace-nowrap bg-bw-black px-3.5 text-[10px] font-black uppercase tracking-widest text-bw-yellow">
-        Neu
+      <div className="z-10 flex h-full flex-shrink-0 items-center whitespace-nowrap bg-bw-black px-3.5 text-[10px] font-black uppercase tracking-[.12em] text-bw-yellow">
+        Aktuell
       </div>
       <div className="flex-1 overflow-hidden">
         <div
@@ -20,8 +20,8 @@ export function NewsTicker({ items }: NewsTickerProps) {
           style={{ animation: 'ticker-scroll 28s linear infinite' }}
         >
           {doubled.map((item, i) => (
-            <span key={i} className="inline-flex items-center gap-2.5 px-10 text-xs font-bold">
-              <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-bw-black" />
+            <span key={i} className="inline-flex items-center gap-2.5 pr-10 text-[12px] font-bold">
+              <span className="h-[5px] w-[5px] flex-shrink-0 rounded-full bg-bw-black" />
               {item.quelle.slice(0, 80)}…
             </span>
           ))}
@@ -32,6 +32,7 @@ export function NewsTicker({ items }: NewsTickerProps) {
           0% { transform: translateX(0); }
           100% { transform: translateX(-50%); }
         }
+        .flex-1 > div:hover { animation-play-state: paused; }
       `}</style>
     </div>
   )

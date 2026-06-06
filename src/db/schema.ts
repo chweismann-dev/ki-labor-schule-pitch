@@ -5,6 +5,7 @@ import {
   smallint,
   timestamp,
   pgEnum,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core'
 
 export const modulEnum = pgEnum('modul', ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'])
@@ -21,14 +22,16 @@ export const dokumentTypEnum = pgEnum('dokument_typ', ['Literaturuebersicht', 'O
 export const contentItems = pgTable('content_items', {
   id: uuid('id').defaultRandom().primaryKey(),
   quelle: text('quelle').notNull(),
-  url: text('url').unique().notNull(),
+  url: text('url').notNull(),
   modul: modulEnum('modul').notNull(),
   kategorie: kategorieEnum('kategorie').notNull(),
   materialform: materialformEnum('materialform').notNull(),
   sterne: smallint('sterne').notNull(),
   zusammenfassung: text('zusammenfassung'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
-})
+}, (table) => [
+  uniqueIndex('content_items_url_modul_uniq').on(table.url, table.modul),
+])
 
 export const researchSessions = pgTable('research_sessions', {
   id: uuid('id').defaultRandom().primaryKey(),

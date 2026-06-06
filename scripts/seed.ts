@@ -79,7 +79,7 @@ async function main(): Promise<void> {
   await db
     .insert(contentItems)
     .values(items)
-    .onConflictDoNothing({ target: contentItems.url })
+    .onConflictDoNothing()
 
   logger.info('Seed abgeschlossen')
   process.exit(0)

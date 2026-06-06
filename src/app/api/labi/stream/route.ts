@@ -1,0 +1,71 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { db } from '@/db/index'
+import { contentItems } from '@/db/schema'
+import { eq } from 'drizzle-orm'
+import { streamSourceChat } from '@/agents/labi'
+import { logger } from '@/lib/logger'
+
+const RequestSchema = z.object({
+  sourceId: z.string().uuid(),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'model']),
+        content: z.string().min(1).max(2000),
+      }),
+    )
+    .min(1)
+    .max(20),
+})
+
+export async function POST(req: NextRequest): Promise<NextResponse | Response> {
+  let body: unknown
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: 'Ungültiges JSON' } }, { status: 400 })
+  }
+
+  const parsed = RequestSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: { code: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message ?? 'Ungültige Eingabe' } },
+      { status: 400 },
+    )
+  }
+
+  const { sourceId, messages } = parsed.data
+
+  const [source] = await db.select().from(contentItems).where(eq(contentItems.id, sourceId)).limit(1)
+  if (!source) {
+    return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'Quelle nicht gefunden' } }, { status: 404 })
+  }
+
+  try {
+    const stream = await streamSourceChat(
+      {
+        quelle: source.quelle,
+        zusammenfassung: source.zusammenfassung,
+        modul: source.modul,
+        materialform: source.materialform,
+        sterne: source.sterne,
+        url: source.url,
+      },
+      messages,
+    )
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    })
+  } catch (err) {
+    logger.error({ err, sourceId }, 'LAbbI stream error')
+    return NextResponse.json(
+      { error: { code: 'AI_ERROR', message: 'KI-Antwort konnte nicht generiert werden' } },
+      { status: 502 },
+    )
+  }
+}
