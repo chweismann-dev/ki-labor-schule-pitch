@@ -23,7 +23,7 @@ export function LabiMessage({ role, text }: LabiMessageProps) {
         alt="LAbbI"
         width={28}
         height={28}
-        style={{ borderRadius: '50%', border: '1.5px solid #FFFC00', objectFit: 'contain', flexShrink: 0, marginTop: '2px', background: '#fff', padding: '2px' }}
+        style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0, marginTop: '2px' }}
       />
       <div className="bg-bw-gray1 text-bw-gray6 text-sm rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[85%] leading-relaxed whitespace-pre-wrap">
         {text || <span className="animate-pulse text-bw-gray3">…</span>}

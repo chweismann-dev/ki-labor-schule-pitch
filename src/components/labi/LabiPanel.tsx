@@ -40,7 +40,7 @@ export function LabiPanel({ onClose }: LabiPanelProps) {
             alt="LAbbI"
             width={32}
             height={32}
-            style={{ borderRadius: '50%', border: '1.5px solid #FFFC00', objectFit: 'contain' }}
+            style={{ borderRadius: '50%', objectFit: 'cover' }}
           />
           <div>
             <p className="text-white text-sm font-bold">LAbbI</p>

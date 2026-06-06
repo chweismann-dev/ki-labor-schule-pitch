@@ -19,9 +19,9 @@ export function LabiFAB() {
         <Image
           src="/labi.png"
           alt="LAbbI"
-          width={36}
-          height={36}
-          style={{ borderRadius: '50%', objectFit: 'contain' }}
+          width={40}
+          height={40}
+          style={{ borderRadius: '50%', objectFit: 'cover' }}
         />
         <span
           className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border-2 border-white animate-pulse"
