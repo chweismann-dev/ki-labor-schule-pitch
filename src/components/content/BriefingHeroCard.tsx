@@ -177,7 +177,7 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Image
-            src="/labi.png"
+            src="/labi-hell.png"
             alt="LAbbI"
             width={52}
             height={52}
