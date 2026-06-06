@@ -65,7 +65,7 @@ function BriefingModal({ text, sources, onClose }: { text: string; sources: Sour
               alt="LAbbI"
               width={40}
               height={40}
-              style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+              style={{ borderRadius: '50%', objectFit: 'contain', flexShrink: 0 }}
             />
             <div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>LAbbI · Daily Briefing</div>
@@ -181,7 +181,7 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
             alt="LAbbI"
             width={52}
             height={52}
-            style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+            style={{ borderRadius: '50%', objectFit: 'contain', flexShrink: 0 }}
           />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>LAbbI</div>
