@@ -61,7 +61,7 @@ function BriefingModal({ text, sources, onClose }: { text: string; sources: Sour
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <Image
-              src="/labi.png"
+              src="/labi-hell.png"
               alt="LAbbI"
               width={40}
               height={40}

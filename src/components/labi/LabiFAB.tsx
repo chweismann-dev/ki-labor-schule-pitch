@@ -17,7 +17,7 @@ export function LabiFAB() {
         aria-label={open ? 'LAbbI schließen' : 'LAbbI öffnen'}
       >
         <Image
-          src="/labi.png"
+          src="/labi-hell.png"
           alt="LAbbI"
           width={40}
           height={40}
