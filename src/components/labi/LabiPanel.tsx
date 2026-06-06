@@ -61,9 +61,24 @@ export function LabiPanel({ onClose }: LabiPanelProps) {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[200px] max-h-[400px]">
         {messages.length === 0 && (
-          <p className="text-bw-gray4 text-sm text-center mt-8">
-            Stelle mir eine Frage zu KI & Bildung
-          </p>
+          <div className="flex flex-col gap-2 mt-4">
+            <p className="text-bw-gray5 text-xs text-center mb-1">
+              Wie kann ich dir helfen?
+            </p>
+            {[
+              'Wie funktioniert das KI-Labor?',
+              'Was finde ich in der Wissensdatenbank?',
+              'Wie erstelle ich ein PDF-Dokument?',
+            ].map((suggestion) => (
+              <button
+                key={suggestion}
+                onClick={() => { void sendMessage(suggestion); setInput('') }}
+                className="text-left text-xs text-bw-gray6 border border-bw-gray2 rounded-lg px-3 py-2 hover:border-bw-black hover:bg-bw-gray1 transition-colors"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
         )}
         {messages.map((msg, i) => (
           <LabiMessage key={i} role={msg.role} text={msg.text} />
@@ -81,7 +96,7 @@ export function LabiPanel({ onClose }: LabiPanelProps) {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Frag LAbbI…"
+          placeholder="Wie kann ich helfen?"
           disabled={isStreaming}
           className="flex-1 text-sm border border-bw-gray2 rounded-lg px-3 py-2 focus:outline-none focus:border-bw-black disabled:opacity-50"
         />

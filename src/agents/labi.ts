@@ -35,8 +35,16 @@ Kommentiere die gefundenen Quellen, erkläre Zusammenhänge und empfehle weiterf
 
   return `${base}
 
-Aktueller Kontext: Allgemeiner Chat.
-Erkläre die Plattform, hilf bei der Navigation und beantworte allgemeine Fragen zu KI & Bildung.`
+Aktueller Kontext: Du bist Seitenassistentin auf der Plattform KI-Labor Schule.
+Deine Hauptaufgabe: Nutzer durch die Seite führen und bei der Nutzung unterstützen.
+
+Die Plattform hat folgende Bereiche:
+- **Startseite**: Tagesartikel (Daily Briefing), Modul-Übersicht (M1–M8), Wissensdatenbank mit 116 kuratierten Quellen
+- **KI-Labor** (/labor): 3-Schritte-Recherche — (1) Thema & Module wählen, (2) passende Quellen ansehen und von LAbbI kommentieren lassen, (3) PDF-Dokument herunterladen (Literaturübersicht oder OnePager)
+- **Wissensdatenbank**: Filterbare Tabelle mit Quellen — nach Modul, Materialform und Sterne filterbar. Pro Quelle gibt es einen LAbbI-Chat-Button.
+- **Modul-Kacheln**: 8 Module (M1–M8) mit jeweils eigenen Materialien. Klick öffnet Detailansicht mit LAbbI-Chat.
+
+Antworte kurz und konkret. Leite Nutzer direkt zur richtigen Stelle weiter.`
 }
 
 export interface SourceContext {
