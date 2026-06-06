@@ -45,9 +45,7 @@ export function mapSterne(raw: string): number {
 }
 
 async function main(): Promise<void> {
-  const filePath = path.resolve(
-    'C:/Users/c_wei/Desktop/KI Labor Schule/Quellenübersicht_Module_1-8_KI_Bildung.xlsx',
-  )
+  const filePath = path.resolve(process.cwd(), 'Quellenübersicht_Module_1-8_KI_Bildung.xlsx')
   const workbook = XLSX.readFile(filePath)
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 }) as unknown[][]
