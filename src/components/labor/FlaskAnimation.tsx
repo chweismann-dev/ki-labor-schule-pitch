@@ -4,299 +4,325 @@ interface FlaskAnimationProps {
   fillPercent: number
 }
 
+// Erlenmeyer flask SVG animation modeled after the reference image.
+// fillPercent (0-100) drives the liquid level and glow intensity.
 export function FlaskAnimation({ fillPercent }: FlaskAnimationProps) {
   const fill = Math.min(100, Math.max(0, fillPercent))
+  const g = fill / 100 // glow factor 0…1
 
-  // Liquid fills from y=190 (bottom of body) up to y=72 (bottom of neck)
-  // total fillable height = 118px
-  const liquidTop = 190 - (fill / 100) * 118
+  // Liquid top y-coordinate: 225 = bottom of body, 92 = bottom of neck
+  // fillable height = 133px
+  const liquidTop = 225 - (fill / 100) * 133
 
-  // Glow intensity rises with fill
-  const glow = fill / 100
-  const glowColor = `rgba(255,252,0,${0.08 + glow * 0.22})`
-  const glowRadius = 4 + glow * 18
+  const sparkles = [
+    { cx: 68,  cy: 172, r: 2.2, d: '0s',   t: '2.6s' },
+    { cx: 118, cy: 188, r: 1.6, d: '0.7s', t: '3.4s' },
+    { cx: 84,  cy: 158, r: 2.8, d: '1.3s', t: '2.1s' },
+    { cx: 142, cy: 202, r: 1.8, d: '0.3s', t: '4.0s' },
+    { cx: 52,  cy: 198, r: 1.5, d: '1.9s', t: '2.9s' },
+    { cx: 104, cy: 166, r: 3.2, d: '2.5s', t: '3.6s' },
+    { cx: 162, cy: 177, r: 2.0, d: '1.0s', t: '2.3s' },
+    { cx: 42,  cy: 185, r: 1.5, d: '3.1s', t: '3.1s' },
+    { cx: 93,  cy: 213, r: 2.4, d: '0.5s', t: '2.8s' },
+    { cx: 158, cy: 196, r: 1.8, d: '2.1s', t: '3.8s' },
+    { cx: 76,  cy: 145, r: 1.4, d: '1.6s', t: '4.2s' },
+    { cx: 130, cy: 160, r: 2.0, d: '0.9s', t: '2.5s' },
+  ] as const
 
   return (
-    <div style={{ position: 'relative', width: 160, height: 240 }}>
+    <div style={{ position: 'relative', width: 200, height: 310 }}>
       <svg
-        viewBox="0 0 160 240"
-        width="160"
-        height="240"
+        viewBox="0 0 200 310"
+        width="200"
+        height="310"
         style={{ overflow: 'visible' }}
         aria-hidden="true"
       >
         <defs>
-          {/* Flask body clip path */}
-          <clipPath id="flaskBodyClip">
-            <path d="M62 70 C62 70 20 110 12 155 C5 190 5 195 8 205 Q10 220 25 224 Q80 234 135 224 Q150 220 152 205 C155 195 155 190 148 155 C140 110 98 70 98 70 Z" />
+          {/* ── Clip paths ── */}
+          <clipPath id="fcFull">
+            <path d="M88 18 L88 90 C74 102 28 145 20 182 L20 236 Q20 244 28 244 L172 244 Q180 244 180 236 L180 182 C172 145 126 102 112 90 L112 18 Z" />
           </clipPath>
-          <clipPath id="neckClip">
-            <rect x="62" y="28" width="36" height="46" />
+          <clipPath id="fcBody">
+            <path d="M88 90 C74 102 28 145 20 182 L20 236 Q20 244 28 244 L172 244 Q180 244 180 236 L180 182 C172 145 126 102 112 90 Z" />
+          </clipPath>
+          <clipPath id="fcNeck">
+            <rect x="84" y="18" width="32" height="76" />
           </clipPath>
 
-          {/* Liquid gradient — deep amber to blazing gold */}
-          <linearGradient id="liquidGrad" x1="0" y1="0" x2="0.2" y2="1">
-            <stop offset="0%" stopColor="#FFE500" stopOpacity="0.95" />
-            <stop offset="40%" stopColor="#FFFC00" stopOpacity="1" />
-            <stop offset="100%" stopColor="#E6C800" stopOpacity="1" />
+          {/* ── Gradients ── */}
+          <radialGradient id="fcOuterHalo" cx="50%" cy="72%" r="55%">
+            <stop offset="0%"   stopColor="#FFFC00" stopOpacity={0.28 * g} />
+            <stop offset="45%"  stopColor="#FF9900" stopOpacity={0.13 * g} />
+            <stop offset="100%" stopColor="#FF4400" stopOpacity="0" />
+          </radialGradient>
+
+          <radialGradient id="fcLiquid" cx="38%" cy="45%" r="65%">
+            <stop offset="0%"   stopColor="#FFFFFF" stopOpacity="1" />
+            <stop offset="15%"  stopColor="#FFFD80" stopOpacity="1" />
+            <stop offset="40%"  stopColor="#FFFC00" stopOpacity="1" />
+            <stop offset="72%"  stopColor="#FFAA00" stopOpacity="1" />
+            <stop offset="100%" stopColor="#6B3D00" stopOpacity="1" />
+          </radialGradient>
+
+          <linearGradient id="fcInterior" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stopColor="#080500" />
+            <stop offset="50%"  stopColor="#130C00" />
+            <stop offset="100%" stopColor="#080500" />
           </linearGradient>
 
-          {/* Neck liquid gradient */}
-          <linearGradient id="neckLiquidGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFE500" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#FFFC00" stopOpacity="1" />
+          <linearGradient id="fcGlassBody" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stopColor="#FFFC00" stopOpacity="0.08" />
+            <stop offset="18%"  stopColor="#FFFFFF" stopOpacity="0.04" />
+            <stop offset="82%"  stopColor="#FFFFFF" stopOpacity="0.04" />
+            <stop offset="100%" stopColor="#FFFC00" stopOpacity="0.06" />
           </linearGradient>
 
-          {/* Glass body gradient */}
-          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#2A2623" stopOpacity="0.18" />
-            <stop offset="30%" stopColor="#2A2623" stopOpacity="0.05" />
-            <stop offset="70%" stopColor="#2A2623" stopOpacity="0.05" />
-            <stop offset="100%" stopColor="#2A2623" stopOpacity="0.2" />
-          </linearGradient>
-
-          {/* Left glass highlight */}
-          <linearGradient id="highlightLeft" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="white" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-
-          {/* Right glass highlight */}
-          <linearGradient id="highlightRight" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="white" stopOpacity="0" />
-            <stop offset="100%" stopColor="white" stopOpacity="0.38" />
-          </linearGradient>
-
-          {/* Outer glow filter */}
-          <filter id="glowFilter" x="-40%" y="-20%" width="180%" height="140%">
-            <feGaussianBlur stdDeviation="8" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          {/* ── Filters ── */}
+          <filter id="fcEdge"    x="-30%" y="-15%" width="160%" height="130%">
+            <feGaussianBlur stdDeviation="3.5" result="b" />
+            <feComposite in="SourceGraphic" in2="b" operator="over" />
           </filter>
-
-          {/* Inner glow filter */}
-          <filter id="innerGlow" x="-10%" y="-10%" width="120%" height="120%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          <filter id="fcSparkle" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="2" result="b" />
+            <feComposite in="SourceGraphic" in2="b" operator="over" />
           </filter>
-
-          {/* Bubble blur */}
-          <filter id="bubbleBlur">
-            <feGaussianBlur stdDeviation="0.8" />
+          <filter id="fcHelix" x="-100%" y="-30%" width="300%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="b" />
+            <feComposite in="SourceGraphic" in2="b" operator="over" />
+          </filter>
+          <filter id="fcRing" x="-25%" y="-120%" width="150%" height="340%">
+            <feGaussianBlur stdDeviation="6" result="b" />
+            <feComposite in="SourceGraphic" in2="b" operator="over" />
+          </filter>
+          <filter id="fcSurface" x="-20%" y="-200%" width="140%" height="500%">
+            <feGaussianBlur stdDeviation="5" />
           </filter>
         </defs>
 
-        {/* ── Outer glow when filled ── */}
-        {fill > 10 && (
-          <ellipse
-            cx="80" cy="175" rx={48 + glow * 20} ry={28 + glow * 12}
-            fill={glowColor}
-            filter="url(#glowFilter)"
-          />
-        )}
-
-        {/* ── Flask dark interior background ── */}
-        <path
-          d="M62 70 C62 70 20 110 12 155 C5 190 5 195 8 205 Q10 220 25 224 Q80 234 135 224 Q150 220 152 205 C155 195 155 190 148 155 C140 110 98 70 98 70 Z"
-          fill="#1a1816"
-          opacity="0.92"
-        />
-        <rect x="63" y="28" width="34" height="46" fill="#1a1816" opacity="0.88" />
-
-        {/* ── Liquid in neck (only when > 95%) ── */}
-        {fill > 92 && (
-          <rect
-            x="64" y="28" width="32"
-            height={Math.min(46, (fill - 92) / 8 * 46)}
-            fill="url(#neckLiquidGrad)"
-            clipPath="url(#neckClip)"
-            style={{ transition: 'height 0.6s cubic-bezier(.34,1.1,.64,1)' }}
-          />
-        )}
-
-        {/* ── Liquid body ── */}
-        <rect
-          x="0" y={liquidTop} width="160"
-          height={190 - liquidTop + 50}
-          fill="url(#liquidGrad)"
-          clipPath="url(#flaskBodyClip)"
-          style={{ transition: 'y 0.7s cubic-bezier(.34,1.1,.64,1)' }}
-        />
-
-        {/* ── Animated wave surface ── */}
-        {fill > 0 && fill < 99 && (
-          <g clipPath="url(#flaskBodyClip)">
-            {/* Wave 1 — primary */}
-            <g style={{ animation: 'waveMove1 2.8s linear infinite' }}>
-              <path
-                d={`M-160,${liquidTop} Q-140,${liquidTop - 7} -120,${liquidTop} Q-100,${liquidTop + 7} -80,${liquidTop} Q-60,${liquidTop - 7} -40,${liquidTop} Q-20,${liquidTop + 7} 0,${liquidTop} Q20,${liquidTop - 7} 40,${liquidTop} Q60,${liquidTop + 7} 80,${liquidTop} Q100,${liquidTop - 7} 120,${liquidTop} Q140,${liquidTop + 7} 160,${liquidTop} Q180,${liquidTop - 7} 200,${liquidTop} Q220,${liquidTop + 7} 240,${liquidTop} Q260,${liquidTop - 7} 280,${liquidTop} Q300,${liquidTop + 7} 320,${liquidTop} L320,300 L-160,300 Z`}
-                fill="#FFFC00"
-                opacity="0.9"
-              />
-            </g>
-            {/* Wave 2 — secondary, offset */}
-            <g style={{ animation: 'waveMove2 3.6s linear infinite' }}>
-              <path
-                d={`M-160,${liquidTop + 2} Q-130,${liquidTop - 5} -100,${liquidTop + 2} Q-70,${liquidTop + 9} -40,${liquidTop + 2} Q-10,${liquidTop - 5} 20,${liquidTop + 2} Q50,${liquidTop + 9} 80,${liquidTop + 2} Q110,${liquidTop - 5} 140,${liquidTop + 2} Q170,${liquidTop + 9} 200,${liquidTop + 2} Q230,${liquidTop - 5} 260,${liquidTop + 2} Q290,${liquidTop + 9} 320,${liquidTop + 2} L320,300 L-160,300 Z`}
-                fill="#F0E000"
-                opacity="0.6"
-              />
-            </g>
-          </g>
-        )}
-
-        {/* ── Bubbles (only visible in liquid) ── */}
-        {fill > 5 && (
-          <g clipPath="url(#flaskBodyClip)">
-            {/* Bubble 1 */}
-            <circle cx="55" cy="185" r="4.5" fill="rgba(255,252,0,0.25)" stroke="rgba(255,252,0,0.6)" strokeWidth="0.8" style={{ animation: 'bubble1 3.2s 0.0s ease-in infinite' }} />
-            {/* Bubble 2 */}
-            <circle cx="90" cy="200" r="3" fill="rgba(255,252,0,0.2)" stroke="rgba(255,252,0,0.5)" strokeWidth="0.8" style={{ animation: 'bubble2 2.5s 0.7s ease-in infinite' }} />
-            {/* Bubble 3 */}
-            <circle cx="115" cy="178" r="5.5" fill="rgba(255,252,0,0.15)" stroke="rgba(255,252,0,0.45)" strokeWidth="1" style={{ animation: 'bubble3 4.0s 1.4s ease-in infinite' }} />
-            {/* Bubble 4 */}
-            <circle cx="70" cy="195" r="2.5" fill="rgba(255,252,0,0.3)" stroke="rgba(255,252,0,0.55)" strokeWidth="0.6" style={{ animation: 'bubble1 2.8s 2.1s ease-in infinite' }} />
-            {/* Bubble 5 */}
-            <circle cx="100" cy="188" r="3.5" fill="rgba(255,252,0,0.2)" stroke="rgba(255,252,0,0.4)" strokeWidth="0.8" style={{ animation: 'bubble2 3.5s 0.4s ease-in infinite' }} />
-            {/* Bubble 6 — large decorative */}
-            <circle cx="42" cy="175" r="6.5" fill="rgba(255,252,0,0.1)" stroke="rgba(255,252,0,0.35)" strokeWidth="1" style={{ animation: 'bubble3 5.2s 1.8s ease-in infinite' }} />
-            {/* Bubble 7 — tiny */}
-            <circle cx="122" cy="205" r="2" fill="rgba(255,252,0,0.35)" stroke="rgba(255,252,0,0.6)" strokeWidth="0.5" style={{ animation: 'bubble1 2.1s 3.0s ease-in infinite' }} />
-          </g>
-        )}
-
-        {/* ── Liquid inner shimmer ── */}
+        {/* ══ LAYER 1: Outer halo glow ══ */}
         {fill > 0 && (
-          <g clipPath="url(#flaskBodyClip)">
-            <ellipse
-              cx="68" cy={liquidTop + 18}
-              rx="10" ry="5"
-              fill="rgba(255,255,255,0.12)"
-              style={{ animation: 'shimmer 3s ease-in-out infinite alternate' }}
+          <ellipse
+            cx="100" cy="205" rx="128" ry="95"
+            fill="url(#fcOuterHalo)"
+            style={{ animation: 'fcHaloPulse 3.5s ease-in-out infinite alternate' }}
+          />
+        )}
+
+        {/* ══ LAYER 2: Orbital rings ══ */}
+        {fill > 8 && (
+          <>
+            <g style={{ transformOrigin: '100px 238px', animation: 'fcRingA 9s linear infinite' }}>
+              <ellipse cx="100" cy="238" rx="100" ry="22"
+                fill="none" stroke="#FFFC00" strokeWidth="2.2"
+                strokeOpacity={0.55 * g} strokeDasharray="28 14"
+                filter="url(#fcRing)"
+              />
+            </g>
+            {fill > 28 && (
+              <g style={{ transformOrigin: '100px 238px', animation: 'fcRingA 6s linear infinite reverse' }}>
+                <ellipse cx="100" cy="238" rx="78" ry="14"
+                  fill="none" stroke="#FFB800" strokeWidth="1.5"
+                  strokeOpacity={0.38 * g} strokeDasharray="18 20"
+                  filter="url(#fcRing)"
+                />
+              </g>
+            )}
+          </>
+        )}
+
+        {/* ══ LAYER 3: Dark glass interior ══ */}
+        <path
+          d="M88 18 L88 90 C74 102 28 145 20 182 L20 236 Q20 244 28 244 L172 244 Q180 244 180 236 L180 182 C172 145 126 102 112 90 L112 18 Z"
+          fill="url(#fcInterior)"
+        />
+
+        {/* ══ LAYER 4: Liquid fill ══ */}
+        {fill > 0 && (
+          <rect
+            x="0" y={liquidTop} width="200" height="260"
+            fill="url(#fcLiquid)"
+            clipPath="url(#fcBody)"
+            style={{ transition: 'y 0.75s cubic-bezier(.34,1.08,.64,1)' }}
+          />
+        )}
+
+        {fill > 90 && (
+          <rect
+            x="88" y={Math.max(18, 18 + (100 - fill) * 7.6)} width="24"
+            height={Math.min(76, (fill - 90) * 7.6)}
+            fill="#FFFC00" opacity="0.92"
+            clipPath="url(#fcNeck)"
+          />
+        )}
+
+        {/* ══ LAYER 5: Wave surface ══ */}
+        {fill > 0 && fill < 98 && (
+          <g clipPath="url(#fcBody)">
+            <g style={{ animation: 'fcWave1 3.2s linear infinite' }}>
+              <path
+                d={`M-200,${liquidTop} Q-175,${liquidTop - 11} -150,${liquidTop} Q-125,${liquidTop + 11} -100,${liquidTop} Q-75,${liquidTop - 11} -50,${liquidTop} Q-25,${liquidTop + 11} 0,${liquidTop} Q25,${liquidTop - 11} 50,${liquidTop} Q75,${liquidTop + 11} 100,${liquidTop} Q125,${liquidTop - 11} 150,${liquidTop} Q175,${liquidTop + 11} 200,${liquidTop} Q225,${liquidTop - 11} 250,${liquidTop} Q275,${liquidTop + 11} 300,${liquidTop} Q325,${liquidTop - 11} 350,${liquidTop} L350,290 L-200,290 Z`}
+                fill="#FFFC00" opacity="0.88"
+              />
+            </g>
+            <g style={{ animation: 'fcWave2 5s linear infinite' }}>
+              <path
+                d={`M-200,${liquidTop + 4} Q-162,${liquidTop - 7} -124,${liquidTop + 4} Q-86,${liquidTop + 15} -48,${liquidTop + 4} Q-10,${liquidTop - 7} 28,${liquidTop + 4} Q66,${liquidTop + 15} 104,${liquidTop + 4} Q142,${liquidTop - 7} 180,${liquidTop + 4} Q218,${liquidTop + 15} 256,${liquidTop + 4} Q294,${liquidTop - 7} 332,${liquidTop + 4} L332,290 L-200,290 Z`}
+                fill="#FFE000" opacity="0.52"
+              />
+            </g>
+          </g>
+        )}
+
+        {/* ══ LAYER 6: Bubbles ══ */}
+        {fill > 4 && (
+          <g clipPath="url(#fcBody)">
+            <circle cx="62"  cy="218" r="5.5" fill="rgba(255,252,0,0.12)" stroke="rgba(255,252,0,0.55)" strokeWidth="1.1" style={{ animation: 'fcBubA 3.8s 0.0s ease-in infinite' }} />
+            <circle cx="108" cy="226" r="3.8" fill="rgba(255,252,0,0.18)" stroke="rgba(255,252,0,0.52)" strokeWidth="0.9" style={{ animation: 'fcBubB 2.9s 0.8s ease-in infinite' }} />
+            <circle cx="83"  cy="220" r="7.0" fill="rgba(255,252,0,0.09)" stroke="rgba(255,252,0,0.38)" strokeWidth="1.3" style={{ animation: 'fcBubA 4.8s 1.6s ease-in infinite' }} />
+            <circle cx="133" cy="222" r="4.2" fill="rgba(255,252,0,0.15)" stroke="rgba(255,252,0,0.48)" strokeWidth="0.9" style={{ animation: 'fcBubB 3.4s 2.3s ease-in infinite' }} />
+            <circle cx="54"  cy="228" r="3.2" fill="rgba(255,252,0,0.22)" stroke="rgba(255,252,0,0.58)" strokeWidth="0.7" style={{ animation: 'fcBubA 2.6s 3.1s ease-in infinite' }} />
+            <circle cx="148" cy="216" r="6.0" fill="rgba(255,252,0,0.10)" stroke="rgba(255,252,0,0.38)" strokeWidth="1.1" style={{ animation: 'fcBubB 4.2s 0.5s ease-in infinite' }} />
+            <circle cx="96"  cy="232" r="2.8" fill="rgba(255,252,0,0.28)" stroke="rgba(255,252,0,0.62)" strokeWidth="0.6" style={{ animation: 'fcBubA 2.2s 1.2s ease-in infinite' }} />
+          </g>
+        )}
+
+        {/* ══ LAYER 7: Sparkle particles ══ */}
+        {fill > 0 && (
+          <g clipPath="url(#fcBody)" filter="url(#fcSparkle)">
+            {sparkles.map((sp, i) => (
+              <circle key={i} cx={sp.cx} cy={sp.cy} r={sp.r}
+                fill="white" opacity="0"
+                style={{ animation: `fcSpark ${sp.t} ${sp.d} ease-in-out infinite` }}
+              />
+            ))}
+          </g>
+        )}
+
+        {/* ══ LAYER 8: Energy helix in neck ══ */}
+        {fill > 0 && (
+          <g clipPath="url(#fcFull)" filter="url(#fcHelix)">
+            <path
+              d="M100 90 Q110 100 100 110 Q90 120 100 130 Q110 140 100 150 Q90 160 100 170 Q110 180 100 190"
+              fill="none" stroke="rgba(255,255,210,0.85)" strokeWidth="2.2"
+              strokeDasharray="9 6" strokeLinecap="round"
+              style={{ animation: 'fcHelixFlow 1.8s linear infinite', opacity: Math.max(0.25, g) }}
+            />
+            <path
+              d="M100 90 Q90 100 100 110 Q110 120 100 130 Q90 140 100 150 Q110 160 100 170 Q90 180 100 190"
+              fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2"
+              strokeDasharray="7 8" strokeLinecap="round"
+              style={{ animation: 'fcHelixFlow 1.8s 0.5s linear infinite', opacity: Math.max(0.15, g * 0.7) }}
             />
           </g>
         )}
 
-        {/* ── Flask glass outline (drawn over liquid) ── */}
-        {/* Neck outline */}
-        <rect x="63" y="28" width="34" height="46" fill="none" stroke="#2A2623" strokeWidth="2.5" strokeLinecap="round" />
-        {/* Shoulder curves */}
-        <path
-          d="M63 70 C55 82 30 105 15 145 C8 168 7 182 9 200 Q11 222 30 226 Q80 236 130 226 Q149 222 151 200 C153 182 152 168 145 145 C130 105 105 82 97 70"
-          fill="none" stroke="#2A2623" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-        />
-
-        {/* ── Glass highlights ── */}
-        {/* Left highlight streak */}
-        <path
-          d="M27 130 C24 148 22 165 22 182"
-          stroke="rgba(255,255,255,0.55)" strokeWidth="4" strokeLinecap="round" fill="none"
-        />
-        <path
-          d="M67 40 L67 62"
-          stroke="rgba(255,255,255,0.5)" strokeWidth="3" strokeLinecap="round" fill="none"
-        />
-        {/* Right highlight */}
-        <path
-          d="M128 155 C130 168 131 178 130 190"
-          stroke="rgba(255,255,255,0.22)" strokeWidth="3" strokeLinecap="round" fill="none"
-        />
-
-        {/* ── Graduation marks (right side of body) ── */}
-        {[0, 25, 50, 75, 100].map((pct) => {
-          const y = 190 - (pct / 100) * 118
-          return (
-            <g key={pct}>
-              <line x1="136" y1={y} x2={pct % 50 === 0 ? 148 : 143} y2={y}
-                stroke="#2A2623" strokeWidth={pct % 50 === 0 ? 1.5 : 1} strokeOpacity="0.35" />
-              {pct % 50 === 0 && (
-                <text x="150" y={y + 3.5} fontSize="7" fill="#2A2623" fillOpacity="0.4" fontFamily="ui-monospace,monospace">{pct}%</text>
-              )}
-            </g>
-          )
-        })}
-
-        {/* ── Stopper / Cork ── */}
-        <rect x="60" y="14" width="40" height="16" rx="4" fill="#47403C" opacity="0.9" />
-        <rect x="68" y="18" width="24" height="5" rx="2" fill="rgba(255,255,255,0.12)" />
-
-        {/* ── Fill-level glow on surface ── */}
-        {fill > 5 && fill < 98 && (
-          <ellipse
-            cx="80" cy={liquidTop}
-            rx={Math.min(40, 15 + fill * 0.3)} ry="3"
-            fill={`rgba(255,252,0,${0.4 + glow * 0.3})`}
-            style={{ filter: `blur(${glowRadius * 0.3}px)`, animation: 'surfaceGlow 2s ease-in-out infinite alternate' }}
-          />
-        )}
-
-        {/* ── Floating particles (atoms / molecules) in liquid ── */}
-        {fill > 15 && (
-          <g clipPath="url(#flaskBodyClip)">
-            {/* Atom 1 */}
-            <g style={{ animation: 'floatParticle1 6s ease-in-out infinite' }}>
-              <circle cx="65" cy="160" r="2" fill="rgba(255,252,0,0.7)" />
-              <ellipse cx="65" cy="160" rx="7" ry="3.5" fill="none" stroke="rgba(255,252,0,0.45)" strokeWidth="0.8" style={{ transform: 'rotate(-30deg)', transformOrigin: '65px 160px' }} />
-              <ellipse cx="65" cy="160" rx="7" ry="3.5" fill="none" stroke="rgba(255,252,0,0.35)" strokeWidth="0.8" style={{ transform: 'rotate(30deg)', transformOrigin: '65px 160px' }} />
-            </g>
-            {/* Atom 2 */}
-            <g style={{ animation: 'floatParticle2 8s ease-in-out infinite' }}>
-              <circle cx="108" cy="172" r="1.8" fill="rgba(255,252,0,0.6)" />
-              <ellipse cx="108" cy="172" rx="6" ry="3" fill="none" stroke="rgba(255,252,0,0.4)" strokeWidth="0.8" style={{ transform: 'rotate(45deg)', transformOrigin: '108px 172px' }} />
-            </g>
-            {/* Plus symbol */}
-            <g style={{ animation: 'floatParticle1 7s 2s ease-in-out infinite' }} opacity="0.5">
-              <line x1="88" y1="145" x2="88" y2="153" stroke="rgba(255,252,0,0.6)" strokeWidth="1.2" strokeLinecap="round" />
-              <line x1="84" y1="149" x2="92" y2="149" stroke="rgba(255,252,0,0.6)" strokeWidth="1.2" strokeLinecap="round" />
-            </g>
+        {/* Energy wisps rising above neck */}
+        {fill > 18 && (
+          <g filter="url(#fcHelix)" style={{ opacity: Math.min(1, g * 1.4) }}>
+            <path
+              d="M100 18 Q109 7 100 -4 Q91 -15 100 -26 Q109 -37 100 -48"
+              fill="none" stroke="rgba(255,252,0,0.75)" strokeWidth="1.8"
+              strokeDasharray="8 6" strokeLinecap="round"
+              style={{ animation: 'fcHelixFlow 1.4s linear infinite' }}
+            />
+            <path
+              d="M100 18 Q91 6 100 -6 Q109 -18 100 -30"
+              fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.1"
+              strokeDasharray="6 7" strokeLinecap="round"
+              style={{ animation: 'fcHelixFlow 1.4s 0.4s linear infinite' }}
+            />
           </g>
         )}
 
+        {/* ══ LAYER 9: Glass outline with edge glow ══ */}
+        <rect x="88" y="18" width="24" height="76"
+          fill="none" stroke="rgba(255,220,60,0.65)" strokeWidth="1.5"
+          filter="url(#fcEdge)"
+        />
+        <path
+          d="M88 90 C74 102 28 145 20 182 L20 236 Q20 244 28 244 L172 244 Q180 244 180 236 L180 182 C172 145 126 102 112 90"
+          fill="none" stroke="rgba(255,220,60,0.7)" strokeWidth="1.8"
+          strokeLinecap="round" strokeLinejoin="round"
+          filter="url(#fcEdge)"
+        />
+
+        {/* ══ LAYER 10: Glass surface overlay ══ */}
+        <path
+          d="M88 18 L88 90 C74 102 28 145 20 182 L20 236 Q20 244 28 244 L172 244 Q180 244 180 236 L180 182 C172 145 126 102 112 90 L112 18 Z"
+          fill="url(#fcGlassBody)"
+        />
+
+        {/* ══ LAYER 11: Glass highlights ══ */}
+        <line x1="93" y1="26" x2="93" y2="82"
+          stroke="rgba(255,255,255,0.65)" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M34 158 C31 177 30 200 31 220"
+          stroke="rgba(255,255,255,0.48)" strokeWidth="5" strokeLinecap="round" fill="none" />
+        <path d="M162 178 C164 196 164 212 162 228"
+          stroke="rgba(255,255,255,0.18)" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <rect x="88" y="18" width="24" height="4" rx="1"
+          fill="rgba(255,255,255,0.35)" />
+
+        {/* ══ LAYER 12: Liquid surface glow ══ */}
+        {fill > 2 && fill < 97 && (
+          <ellipse
+            cx="100" cy={liquidTop} rx="58" ry="5"
+            fill={`rgba(255,252,0,${0.55 + g * 0.35})`}
+            clipPath="url(#fcBody)"
+            filter="url(#fcSurface)"
+            style={{ animation: 'fcSurfGlow 2.8s ease-in-out infinite alternate' }}
+          />
+        )}
+
+        {/* ══ LAYER 13: Cork / stopper ══ */}
+        <rect x="82" y="7" width="36" height="15" rx="4.5" fill="#2A2623" />
+        <rect x="88" y="11" width="24" height="5" rx="2" fill="rgba(255,255,255,0.07)" />
+        <rect x="82" y="7" width="36" height="15" rx="4.5"
+          fill="none" stroke="rgba(255,200,0,0.5)" strokeWidth="1" />
+        <rect x="86" y="9" width="14" height="3" rx="1.5"
+          fill="rgba(255,255,255,0.18)" />
+
         <style>{`
-          @keyframes waveMove1 {
+          @keyframes fcWave1 {
             from { transform: translateX(0); }
-            to { transform: translateX(160px); }
+            to   { transform: translateX(200px); }
           }
-          @keyframes waveMove2 {
-            from { transform: translateX(-80px); }
-            to { transform: translateX(80px); }
+          @keyframes fcWave2 {
+            from { transform: translateX(-100px); }
+            to   { transform: translateX(100px); }
           }
-          @keyframes bubble1 {
-            0% { transform: translateY(0) scale(1); opacity: 0.7; }
-            80% { opacity: 0.9; }
-            95% { transform: translateY(-${Math.max(60, fill * 1.1)}px) scale(0.6); opacity: 0.2; }
-            100% { transform: translateY(-${Math.max(60, fill * 1.1)}px) scale(0.4); opacity: 0; }
-          }
-          @keyframes bubble2 {
-            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.6; }
-            40% { transform: translateY(-30px) translateX(4px); }
-            80% { opacity: 0.8; }
-            95% { transform: translateY(-${Math.max(50, fill)}px) translateX(-2px) scale(0.5); opacity: 0.1; }
+          @keyframes fcBubA {
+            0%   { transform: translateY(0) scale(1); opacity: 0.75; }
+            88%  { opacity: 0.85; }
+            96%  { transform: translateY(-130px) scale(0.45); opacity: 0.08; }
             100% { opacity: 0; }
           }
-          @keyframes bubble3 {
-            0% { transform: translateY(0) scale(1); opacity: 0.5; }
-            50% { transform: translateY(-20px) scale(1.05); }
-            90% { opacity: 0.6; }
-            100% { transform: translateY(-${Math.max(70, fill * 1.2)}px) scale(0.3); opacity: 0; }
+          @keyframes fcBubB {
+            0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0.65; }
+            42%  { transform: translateY(-32px) translateX(6px); }
+            88%  { opacity: 0.75; }
+            100% { transform: translateY(-130px) translateX(-4px) scale(0.4); opacity: 0; }
           }
-          @keyframes shimmer {
-            from { opacity: 0.08; transform: scaleX(0.8); }
-            to { opacity: 0.22; transform: scaleX(1.2); }
+          @keyframes fcSpark {
+            0%, 100% { opacity: 0;   transform: scale(0.4); }
+            25%, 75%  { opacity: 0.9; transform: scale(1.3); }
+            50%       { opacity: 0.7; transform: scale(1.0); }
           }
-          @keyframes surfaceGlow {
-            from { opacity: 0.6; rx: 20; }
-            to { opacity: 1; rx: 40; }
+          @keyframes fcHelixFlow {
+            from { stroke-dashoffset: 120; }
+            to   { stroke-dashoffset: 0; }
           }
-          @keyframes floatParticle1 {
-            0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
-            25% { transform: translateY(-8px) translateX(5px) rotate(12deg); }
-            50% { transform: translateY(-3px) translateX(-4px) rotate(-6deg); }
-            75% { transform: translateY(-12px) translateX(2px) rotate(20deg); }
+          @keyframes fcHaloPulse {
+            from { opacity: 0.65; transform: scale(0.93); }
+            to   { opacity: 1;    transform: scale(1.07); }
           }
-          @keyframes floatParticle2 {
-            0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
-            33% { transform: translateY(-10px) translateX(-6px) rotate(-15deg); }
-            66% { transform: translateY(-5px) translateX(5px) rotate(10deg); }
+          @keyframes fcRingA {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+          }
+          @keyframes fcSurfGlow {
+            from { opacity: 0.5; }
+            to   { opacity: 1.0; }
           }
         `}</style>
       </svg>
