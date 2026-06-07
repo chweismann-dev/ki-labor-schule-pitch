@@ -59,23 +59,28 @@ function StreamBody({ text, loading, placeholder }: { text: string; loading: boo
 
 interface Station2Props {
   thema: string
+  selectedQuellenTitles: string[]
 }
 
-export function Station2({ thema }: Station2Props) {
+export function Station2({ thema, selectedQuellenTitles }: Station2Props) {
   const [fortbildungsDauer, setFortbildungsDauer] = useState('90')
   const [zielgruppe, setZielgruppe] = useState('')
   const lernziele = useStreamingText()
   const handout = useStreamingText()
 
+  const quellenBlock = selectedQuellenTitles.length > 0
+    ? '\n\nEmpfohlene Quellen für diesen Fortbildungsplan:\n' + selectedQuellenTitles.slice(0, 8).map((t, i) => `${i + 1}. ${t}`).join('\n')
+    : ''
+
   const runLernziele = () => {
     const zielgruppeLabel = zielgruppe || 'Lehrkräfte allgemein'
-    const msg = `Erstelle einen strukturierten Fortbildungsplan für das Thema "${thema || 'KI in der Bildung'}".\nDauer: ${fortbildungsDauer} Minuten\nZielgruppe: ${zielgruppeLabel}\n\nDer Plan soll enthalten:\n1. 3–5 SMART-Lernziele\n2. Zeitplanung mit Phasen (Einstieg, Erarbeitung, Sicherung)\n3. Empfohlene Methoden je Phase\n4. 2–3 weiterführende Lesequellen (APA-7-Stil, fiktiv)\n\nFormat: übersichtlich, für Fortbildner direkt nutzbar.`
+    const msg = `Erstelle einen strukturierten Fortbildungsplan für das Thema "${thema || 'KI in der Bildung'}".\nDauer: ${fortbildungsDauer} Minuten\nZielgruppe: ${zielgruppeLabel}\n\nDer Plan soll enthalten:\n1. 3–5 SMART-Lernziele\n2. Zeitplanung mit Phasen (Einstieg, Erarbeitung, Sicherung)\n3. Empfohlene Methoden je Phase${quellenBlock}\n\nFormat: übersichtlich, für Fortbildner direkt nutzbar. Kein Markdown.`
     lernziele.run(msg).catch(() => undefined)
   }
 
   const runHandout = () => {
     const zielgruppeLabel = zielgruppe || 'Lehrkräfte'
-    const msg = `Erstelle ein Teilnehmer-Handout für eine Fortbildung zu "${thema || 'KI in der Bildung'}" (${fortbildungsDauer} Min.) für ${zielgruppeLabel}.\n\nDas Handout soll enthalten:\n- Thema und Lernziele (kurz)\n- 3–4 Kernthesen/Kernaussagen\n- Reflexionsfragen für die eigene Unterrichtspraxis\n- Weiterführende Ressourcen (2–3 Links/Titel)\n\nStil: kompakt, DIN A4, eine Seite, für Teilnehmer zum Mitnehmen.`
+    const msg = `Erstelle ein Teilnehmer-Handout für eine Fortbildung zu "${thema || 'KI in der Bildung'}" (${fortbildungsDauer} Min.) für ${zielgruppeLabel}.${quellenBlock}\n\nDas Handout soll enthalten:\n- Thema und Lernziele (kurz)\n- 3–4 Kernthesen/Kernaussagen\n- Reflexionsfragen für die eigene Unterrichtspraxis\n- Weiterführende Ressourcen (2–3 Links/Titel)\n\nStil: kompakt, DIN A4, eine Seite, für Teilnehmer. Kein Markdown.`
     handout.run(msg).catch(() => undefined)
   }
 

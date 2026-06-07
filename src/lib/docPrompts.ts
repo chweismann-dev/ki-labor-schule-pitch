@@ -2,37 +2,61 @@ export type DocTyp = 'Literaturuebersicht' | 'OnePager' | 'Fortbildungsplan'
 export type DocSource = { quelle: string; modul: string; zusammenfassung: string | null }
 
 export const DOC_PROMPT_TEMPLATES: Record<DocTyp, string> = {
-  Literaturuebersicht: `Schreibe eine knappe wissenschaftliche Einleitung (2–3 Sätze) für eine Literaturübersicht zum Thema "{thema}".
-Die Einleitung setzt den thematischen Rahmen und erklärt kurz, warum die {quellenzahl} ausgewählten Quellen für Lehrkräfte und Fortbildner in BaWü relevant sind.
+  Literaturuebersicht: `Schreibe eine wissenschaftliche Einleitung (3–4 Sätze) für eine Literaturübersicht zum Thema "{thema}".
+Die Einleitung ordnet das Thema in den bildungswissenschaftlichen Kontext ein, begründet seine Relevanz für Lehrkräfte und Fortbildner in Baden-Württemberg und erläutert kurz, wie die {quellenzahl} ausgewählten Quellen zur Erschließung des Themas beitragen.
+Weise abschließend auf die Quellenvielfalt nach Modulen hin, die eine multiperspektivische Auseinandersetzung ermöglicht.
 
 Ausgewählte Quellen:
 {quellenList}
 
-Keine Überschrift. Direkt mit dem Text beginnen.`,
+Keine Überschrift. Direkt mit dem Text beginnen. Kein Markdown, keine Asterisks, nur Klartext.`,
 
-  OnePager: `Erstelle eine wissenschaftliche Zusammenfassung (150–200 Wörter) zum Thema "{thema}" für Lehrkräfte und Fortbildner in BaWü.
+  OnePager: `Erstelle einen wissenschaftlich fundierten OnePager (200–250 Wörter) zum Thema "{thema}" für Lehrkräfte und Fortbildner in Baden-Württemberg.
 
-Aufbau (als Fließtext, keine Zwischenüberschriften):
-Absatz 1 – Kern-Erkenntnis: Die wichtigste Botschaft der ausgewählten Quellen in 1–2 Sätzen.
-Absatz 2 – Wichtigste Befunde: 3–4 konkrete, praxisrelevante Erkenntnisse aus den Quellen.
-Absatz 3 – Empfehlung: Ein konkreter Hinweis für die Fortbildungspraxis.
+Gliederung (Abschnittstiteln in GROSSBUCHSTABEN, eine Leerzeile zwischen Abschnitten, kein Markdown):
+
+KERNBOTSCHAFT
+Formuliere die zentrale Aussage der ausgewählten Quellen in 2–3 prägnanten Sätzen.
+
+ZENTRALE BEFUNDE
+Nenne 3–5 konkrete, praxisrelevante Erkenntnisse aus den Quellen. Nummerierte Auflistung (1. 2. 3. ...).
+
+PRAXISEMPFEHLUNG
+Gib einen konkreten, umsetzbaren Hinweis für die Fortbildungs- und Unterrichtspraxis in BaWü (2–3 Sätze).
+
+QUELLENGRUNDLAGE
+Kurze Notiz zum Umfang und zur Modulzusammensetzung der Quellenbasis (1–2 Sätze).
 
 Ausgewählte Quellen ({quellenzahl} gesamt):
 {quellenList}
 
-Kein Markdown. Direkt mit Absatz 1 beginnen.`,
+Kein Markdown, keine Asterisks, nur Klartext. Direkt mit KERNBOTSCHAFT beginnen.`,
 
-  Fortbildungsplan: `Erstelle einen Fortbildungsplan zum Thema "{thema}" auf Basis von {quellenzahl} Quellen aus {moduleCount} Modulen.
+  Fortbildungsplan: `Erstelle einen strukturierten Fortbildungsplan zum Thema "{thema}" auf Basis von {quellenzahl} Quellen aus {moduleCount} Modulen.
 
-Aufbau (als Fließtext, keine Überschriften oder Aufzählungszeichen):
-Absatz 1 – Lernziele: 3–5 konkrete, messbare Lernziele für die Teilnehmenden.
-Absatz 2 – Empfohlener Ablauf: Zeitliche Struktur (z.B. Halbtag: 3 Blöcke à 90 Min.) mit kurzer Inhaltsangabe je Block.
-Absatz 3 – Methodische Hinweise: Wie die ausgewählten Materialien in der Fortbildung eingesetzt werden können.
+Gliederung (Abschnittstiteln in GROSSBUCHSTABEN, eine Leerzeile zwischen Abschnitten, kein Markdown):
+
+LERNZIELE
+Liste 3–5 SMART-Lernziele auf. Jedes Lernziel beginnt mit "Die Teilnehmenden können ...". Nummeriert (1. 2. 3. ...).
+
+ZEITSTRUKTUR (Empfehlung Halbtag, ca. 3,5 Stunden)
+Gliedere die Fortbildung in Phasen mit konkreten Minutenangaben, z.B.:
+- Einstieg (20 Min.): ...
+- Block 1 (60 Min.): ...
+- Pause (15 Min.)
+- Block 2 (60 Min.): ...
+- Transfer & Abschluss (25 Min.): ...
+
+METHODISCHE HINWEISE
+Erkläre in 3–5 Sätzen, wie die ausgewählten Quellen und Materialien in der Fortbildung konkret eingesetzt werden können (Gruppenarbeit, Textlektüre, Diskussion, Fallbeispiele o.ä.).
+
+TRANSFER & PRAXIS
+Formuliere einen konkreten Transferimpuls für die Teilnehmenden: Was können sie direkt im Unterricht oder in der Schule umsetzen? (2–3 Sätze)
 
 Ausgewählte Quellen ({quellenzahl} gesamt, aus {moduleCount} Modulen):
 {quellenList}
 
-Kein Markdown. Direkt mit Absatz 1 beginnen.`,
+Kein Markdown, keine Asterisks, nur Klartext. Direkt mit LERNZIELE beginnen.`,
 }
 
 function applyTemplate(template: string, thema: string, sources: DocSource[]): string {
@@ -40,7 +64,7 @@ function applyTemplate(template: string, thema: string, sources: DocSource[]): s
     .slice(0, 12)
     .map(
       (s, i) =>
-        `${i + 1}. [${s.modul}] ${s.quelle.slice(0, 100)}${s.zusammenfassung ? ` – ${s.zusammenfassung.slice(0, 80)}` : ''}`,
+        `${i + 1}. [${s.modul}] ${s.quelle.slice(0, 100)}${s.zusammenfassung ? ` - ${s.zusammenfassung.slice(0, 80)}` : ''}`,
     )
     .join('\n')
   const moduleCount = new Set(sources.map((s) => s.modul)).size

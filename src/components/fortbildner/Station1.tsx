@@ -71,8 +71,11 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
       </p>
 
       {selectedQuellenTitles.length === 0 && (
-        <div style={{ background: '#FFFC0020', border: '1px solid #FFFC00', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', color: '#47403C' }}>
-          <strong>Tipp:</strong> Wähle zuerst im KI-Labor Quellen aus, damit LAbbI sie hier analysieren kann.
+        <div style={{ background: '#F4F3F3', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#6D6766', display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#918C8C" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          LAbbI analysiert ohne spezifische Quellengrundlage — lade oben Quellen für bessere Ergebnisse.
         </div>
       )}
 
@@ -83,7 +86,6 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
           text={analyse.text}
           loading={analyse.loading}
           onRun={runAnalyse}
-          disabled={selectedQuellenTitles.length === 0}
         />
         <StreamBlock
           title="Diskussionsfragen generieren"
@@ -91,7 +93,6 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
           text={fragen.text}
           loading={fragen.loading}
           onRun={runFragen}
-          disabled={selectedQuellenTitles.length === 0}
         />
       </div>
 
@@ -101,7 +102,6 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
         text={clustering.text}
         loading={clustering.loading}
         onRun={runClustering}
-        disabled={selectedQuellenTitles.length === 0}
         wide
       />
 
@@ -125,7 +125,6 @@ interface StreamBlockProps {
   text: string
   loading: boolean
   onRun: () => void
-  disabled?: boolean
   wide?: boolean
 }
 
@@ -155,7 +154,7 @@ function StreamBlockBody({ text, loading, btnLabel }: { text: string; loading: b
   )
 }
 
-function StreamBlock({ title, btnLabel, text, loading, onRun, disabled, wide }: StreamBlockProps) {
+function StreamBlock({ title, btnLabel, text, loading, onRun, wide }: StreamBlockProps) {
   return (
     <div
       style={{
@@ -169,13 +168,13 @@ function StreamBlock({ title, btnLabel, text, loading, onRun, disabled, wide }: 
         <button
           type="button"
           onClick={onRun}
-          disabled={loading || disabled}
+          disabled={loading}
           style={{
             display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600,
-            background: disabled ? '#F4F3F3' : '#FFFC00', color: '#2A2623',
+            background: '#FFFC00', color: '#2A2623',
             border: 'none', borderRadius: '8px', padding: '5px 12px',
-            cursor: loading || disabled ? 'default' : 'pointer',
-            opacity: disabled ? 0.5 : 1, transition: 'all .15s',
+            cursor: loading ? 'default' : 'pointer',
+            transition: 'all .15s',
           }}
         >
           {loading ? 'LAbbI denkt…' : btnLabel}

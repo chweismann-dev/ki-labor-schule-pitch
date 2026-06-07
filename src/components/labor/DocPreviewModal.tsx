@@ -78,7 +78,7 @@ function PreviewOnePager({ items, thema, docText }: { items: ContentItem[]; them
         <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.65)' }}>{items.length} Quellen · KI-Labor Schule · {new Date().getFullYear()}</div>
       </div>
       {docText ? (
-        <div style={{ background: '#F4F3F3', borderLeft: '3px solid #FFFC00', padding: '12px 14px', marginBottom: '14px', fontSize: '11px', color: '#47403C', lineHeight: 1.7 }}>
+        <div style={{ background: '#F4F3F3', borderLeft: '3px solid #FFFC00', padding: '12px 14px', marginBottom: '14px', fontSize: '11px', color: '#47403C', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
           {docText}
         </div>
       ) : (
@@ -159,6 +159,9 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
   const historyRef = useRef<{ role: 'user' | 'model'; text: string }[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
+  // Ref-guard prevents double-invocation in React StrictMode: refs are synchronous
+  // and persist across the two mount cycles that StrictMode triggers in development.
+  const isRunningRef = useRef(false)
 
   useEffect(() => { docTextRef.current = docText }, [docText])
 
@@ -220,11 +223,13 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
     }
   }, [isStreaming, typ, thema])
 
-  // Initial generation: server builds the prompt (supports admin overrides)
+  // Initial generation: server builds the prompt (supports admin overrides).
+  // isRunningRef is checked synchronously so StrictMode's double-mount cannot
+  // trigger a second fetch call before the first one has started.
   const streamDocInit = useCallback(async () => {
-    if (isStreaming) return
+    if (isRunningRef.current) return
+    isRunningRef.current = true
     setIsStreaming(true)
-    setChatMessages([{ role: 'labi', text: '' }])
     let acc = ''
     try {
       const res = await fetch('/api/labi/chat', {
@@ -244,7 +249,6 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
         if (done) break
         acc += decoder.decode(value, { stream: true })
         setDocText(acc)
-        setChatMessages([{ role: 'labi', text: acc }])
       }
       // Seed history so follow-ups have context
       historyRef.current = [
@@ -253,15 +257,16 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
       ]
     } catch (err) {
       const msg = err instanceof Error && err.message === 'QUOTA_EXCEEDED' ? QUOTA_MESSAGE : 'Fehler beim Generieren. Bitte erneut versuchen.'
-      setChatMessages([{ role: 'labi', text: msg }])
+      setDocText(msg)
     } finally {
+      isRunningRef.current = false
       setIsStreaming(false)
     }
-  }, [isStreaming, typ, thema, selectedItems])
+  }, [typ, thema, selectedItems])
 
-  const initRef = useRef(streamDocInit)
-  useEffect(() => { initRef.current = streamDocInit }, [streamDocInit])
-  useEffect(() => { void initRef.current() }, []) // intentional: only on mount
+  useEffect(() => {
+    void streamDocInit()
+  }, [streamDocInit])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -300,11 +305,24 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
     }
   }
 
+  // Chat messages to display: the init result is stored in docText, not in
+  // chatMessages, so the list starts empty and only shows user<->LAbbI exchanges.
+  const visibleMessages = chatMessages
+
+  // Whether the initial generation is still in progress (no text yet)
+  const isInitialLoading = isStreaming && docText === ''
+
+  // Chat panel becomes available once the document text has been generated
+  const isChatReady = docText !== '' && !isInitialLoading
+
   return (
     <div
       style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
       onClick={onClose}
     >
+      {/* dot-blink keyframes scoped inside the modal */}
+      <style>{`@keyframes dot-blink { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }`}</style>
+
       <div
         style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '1100px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.35)' }}
         onClick={(e) => e.stopPropagation()}
@@ -327,53 +345,70 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
             <DocPreviewHtml typ={typ} thema={thema} docText={docText} items={selectedItems} />
           </div>
 
-          {/* Right: Chat */}
+          {/* Right: Chat -- loading state during initial generation, chat after */}
           <div style={{ display: 'flex', flexDirection: 'column', background: '#F4F3F3', overflow: 'hidden' }}>
-            <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', flexShrink: 0 }}>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>Mit LAbbI bearbeiten</div>
-              <div style={{ fontSize: '10px', color: '#6D6766', marginTop: '2px' }}>Teile LAbbI mit, was du ändern möchtest. Der Dokumenttext wird aktualisiert.</div>
-            </div>
-
-            <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {chatMessages.map((msg, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                  <div style={{
-                    maxWidth: '85%', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '2px 12px 12px 12px',
-                    padding: '8px 11px', fontSize: '11px', lineHeight: 1.55,
-                    background: msg.role === 'user' ? '#2A2623' : '#fff',
-                    color: msg.role === 'user' ? '#fff' : '#2A2623',
-                    border: msg.role === 'labi' ? '1px solid #E4E0E0' : 'none',
-                    boxShadow: '0 1px 3px rgba(0,0,0,.06)',
-                  }}>
-                    {msg.role === 'labi' && !msg.text
-                      ? <span style={{ opacity: 0.4 }}>…</span>
-                      : msg.role === 'labi'
-                        ? <span style={{ fontSize: '10px', color: '#6D6766' }}>Dokument aktualisiert ✓</span>
-                        : msg.text
-                    }
-                  </div>
+            {isInitialLoading ? (
+              /* Loading state while LAbbI generates the document */
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '12px', padding: '24px' }}>
+                <div style={{ display: 'flex', gap: '5px' }}>
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: '#FFFC00', animation: `dot-blink 1.4s ease-in-out ${i * 0.16}s infinite` }} />
+                  ))}
                 </div>
-              ))}
-              <div ref={bottomRef} />
-            </div>
+                <p style={{ fontSize: '12px', color: '#6D6766', margin: 0 }}>LAbbI generiert dein Dokument…</p>
+              </div>
+            ) : (
+              /* Chat panel after generation is complete */
+              <>
+                {isChatReady && (
+                  <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', flexShrink: 0 }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>Mit LAbbI bearbeiten</div>
+                    <div style={{ fontSize: '10px', color: '#6D6766', marginTop: '2px' }}>Teile LAbbI mit, was du ändern möchtest. Der Dokumenttext wird aktualisiert.</div>
+                  </div>
+                )}
 
-            <div style={{ padding: '8px 14px', borderTop: '1px solid #E4E0E0', fontSize: '9px', color: '#918C8C', flexShrink: 0 }}>
-              KI-generiert · Inhalte prüfen vor dem Download
-            </div>
+                <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {visibleMessages.map((msg, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                      <div style={{
+                        maxWidth: '85%', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '2px 12px 12px 12px',
+                        padding: '8px 11px', fontSize: '11px', lineHeight: 1.55,
+                        background: msg.role === 'user' ? '#2A2623' : '#fff',
+                        color: msg.role === 'user' ? '#fff' : '#2A2623',
+                        border: msg.role === 'labi' ? '1px solid #E4E0E0' : 'none',
+                        boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+                      }}>
+                        {msg.role === 'labi' && !msg.text
+                          ? <span style={{ opacity: 0.4 }}>…</span>
+                          : msg.role === 'labi'
+                            ? <span style={{ fontSize: '10px', color: '#6D6766' }}>Dokument aktualisiert ✓</span>
+                            : msg.text
+                        }
+                      </div>
+                    </div>
+                  ))}
+                  <div ref={bottomRef} />
+                </div>
 
-            <form onSubmit={handleSubmit} style={{ padding: '10px 14px', display: 'flex', gap: '6px', borderTop: '1px solid #E4E0E0', flexShrink: 0 }}>
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="z.B. Formuliere kürzer, füge Lernziel hinzu…"
-                disabled={isStreaming}
-                style={{ flex: 1, background: '#fff', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '7px 10px', fontSize: '11px', color: '#2A2623', outline: 'none', opacity: isStreaming ? 0.6 : 1 }}
-              />
-              <button type="submit" disabled={isStreaming || !input.trim()} style={{ width: 32, height: 32, borderRadius: '8px', background: isStreaming || !input.trim() ? '#E4E0E0' : '#2A2623', border: 'none', cursor: isStreaming || !input.trim() ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label="Senden">
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l3 6-3 6 12-6z" fill={isStreaming || !input.trim() ? '#BBB6B5' : '#fff'} /></svg>
-              </button>
-            </form>
+                <div style={{ padding: '8px 14px', borderTop: '1px solid #E4E0E0', fontSize: '9px', color: '#918C8C', flexShrink: 0 }}>
+                  KI-generiert · Inhalte prüfen vor dem Download
+                </div>
+
+                <form onSubmit={handleSubmit} style={{ padding: '10px 14px', display: 'flex', gap: '6px', borderTop: '1px solid #E4E0E0', flexShrink: 0 }}>
+                  <input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="z.B. Formuliere kürzer, füge Lernziel hinzu…"
+                    disabled={isStreaming}
+                    style={{ flex: 1, background: '#fff', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '7px 10px', fontSize: '11px', color: '#2A2623', outline: 'none', opacity: isStreaming ? 0.6 : 1 }}
+                  />
+                  <button type="submit" disabled={isStreaming || !input.trim()} style={{ width: 32, height: 32, borderRadius: '8px', background: isStreaming || !input.trim() ? '#E4E0E0' : '#2A2623', border: 'none', cursor: isStreaming || !input.trim() ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label="Senden">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l3 6-3 6 12-6z" fill={isStreaming || !input.trim() ? '#BBB6B5' : '#fff'} /></svg>
+                  </button>
+                </form>
+              </>
+            )}
           </div>
         </div>
 

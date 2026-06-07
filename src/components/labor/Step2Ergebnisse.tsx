@@ -549,7 +549,7 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>LAbbI · Lückenanalyse</span>
           </div>
           <LueckenAnalyse
-            selectedModules={selectedUniqueModules}
+            selectedModules={selectedModules}
             thema={thema}
           />
         </div>

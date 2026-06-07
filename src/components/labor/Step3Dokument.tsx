@@ -145,6 +145,11 @@ export function Step3Dokument({ allItems }: Step3Props) {
                   <div>
                     <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: '0 0 2px' }}>{opt.label}</p>
                     <p style={{ fontSize: '11px', color: '#6D6766', lineHeight: 1.4, margin: 0 }}>{opt.desc}</p>
+                    {(opt.value === 'OnePager' || opt.value === 'Fortbildungsplan') && (
+                      <span style={{ display: 'inline-block', marginTop: '4px', fontSize: '9px', fontWeight: 700, color: '#6D6766', background: '#F4F3F3', border: '1px solid #E4E0E0', borderRadius: '6px', padding: '1px 7px', letterSpacing: '.03em' }}>
+                        KI-generiert
+                      </span>
+                    )}
                   </div>
                 </button>
               ))}
