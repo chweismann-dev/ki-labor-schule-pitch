@@ -40,7 +40,7 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
     .slice(0, 3)
 }
 
-function useLabiThemasuche(thema: string, active: boolean) {
+function useLabiThemasuche(thema: string) {
   const [rawSuggestions, setRawSuggestions] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -48,7 +48,7 @@ function useLabiThemasuche(thema: string, active: boolean) {
 
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current)
-    if (!active || thema.trim().length < 6) return
+    if (thema.trim().length < 6) return
 
     timerRef.current = setTimeout(() => {
       abortRef.current?.abort()
@@ -66,10 +66,9 @@ function useLabiThemasuche(thema: string, active: boolean) {
       if (timerRef.current) clearTimeout(timerRef.current)
       abortRef.current?.abort()
     }
-  }, [thema, active])
+  }, [thema])
 
-  // Derive visible suggestions — avoids synchronous setState in effect
-  const suggestions = active && thema.trim().length >= 6 ? rawSuggestions : []
+  const suggestions = thema.trim().length >= 6 ? rawSuggestions : []
   return { suggestions, loading }
 }
 
@@ -78,9 +77,8 @@ export function Step1Thema() {
     useLabStore()
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const [labiActive, setLabiActive] = useState(false)
 
-  const { suggestions, loading: suggestLoading } = useLabiThemasuche(thema, labiActive)
+  const { suggestions, loading: suggestLoading } = useLabiThemasuche(thema)
 
   const allSelected = selectedModules.length === 8
   const fillPercent = (selectedModules.length / 8) * 100
@@ -102,30 +100,10 @@ export function Step1Thema() {
     <div className="grid grid-cols-[1fr_260px] gap-8 items-start">
       <div className="flex flex-col gap-5">
         <div className="glass rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-3">
-            <label className="text-sm font-semibold text-bw-gray6">
-              Forschungsfrage / Thema
-              <span className="ml-2 text-xs font-normal text-bw-gray4">(optional)</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => setLabiActive((v) => !v)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '5px',
-                fontSize: '11px', fontWeight: 600,
-                color: labiActive ? '#2A2623' : '#918C8C',
-                background: labiActive ? '#FFFC00' : 'transparent',
-                border: '1px solid', borderColor: labiActive ? '#FFFC00' : '#BBB6B5',
-                borderRadius: '12px', padding: '3px 10px', cursor: 'pointer', transition: 'all .15s',
-              }}
-            >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
-                <circle cx="12" cy="9" r="2.5"/>
-              </svg>
-              LAbbI-Vorschläge
-            </button>
-          </div>
+          <label className="text-sm font-semibold text-bw-gray6 block mb-3">
+            Forschungsfrage / Thema
+            <span className="ml-2 text-xs font-normal text-bw-gray4">(optional)</span>
+          </label>
           <textarea
             value={thema}
             onChange={(e) => setThema(e.target.value)}
@@ -134,29 +112,39 @@ export function Step1Thema() {
             className="w-full text-sm border border-bw-gray2 rounded-lg px-4 py-3 focus:outline-none focus:border-bw-black resize-none"
           />
 
-          {labiActive && thema.trim().length >= 6 && (
-            <div className="mt-3 flex flex-col gap-2">
-              {suggestLoading && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#918C8C' }}>
-                  <DotLoader /> LAbbI denkt …
-                </div>
-              )}
-              {suggestions.map((s, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setThema(s)}
-                  style={{
-                    textAlign: 'left', fontSize: '12px', color: '#47403C',
-                    background: '#F4F3F3', border: '1px solid #E4E0E0',
-                    borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', transition: 'border-color .12s',
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2A2623' }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#E4E0E0' }}
-                >
-                  {s}
-                </button>
-              ))}
+          {/* LAbbI-Vorschläge: automatisch aktiv sobald ≥6 Zeichen */}
+          {thema.trim().length >= 6 && (
+            <div className="mt-3">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '10px', fontWeight: 700, color: '#918C8C', letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: '6px' }}>
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+                  <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+                LAbbI-Vorschläge
+              </div>
+              <div className="flex flex-col gap-2">
+                {suggestLoading && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#918C8C' }}>
+                    <DotLoader /> LAbbI denkt …
+                  </div>
+                )}
+                {suggestions.map((s, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setThema(s)}
+                    style={{
+                      textAlign: 'left', fontSize: '12px', color: '#47403C',
+                      background: '#F4F3F3', border: '1px solid #E4E0E0',
+                      borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', transition: 'border-color .12s',
+                    }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2A2623' }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#E4E0E0' }}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
