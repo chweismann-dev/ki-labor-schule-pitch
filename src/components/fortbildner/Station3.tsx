@@ -50,6 +50,12 @@ function StreamBody({ text, loading, loadingLabel }: { text: string; loading: bo
   return <p style={{ fontSize: '12px', color: '#BBB6B5', fontStyle: 'italic', margin: 0 }}>Thema eingeben und generieren.</p>
 }
 
+const WORKFLOW_STEPS = [
+  { n: 1, label: 'Lernziele formulieren' },
+  { n: 2, label: 'Evaluationsbogen erstellen' },
+  { n: 3, label: 'Präsentationsmodus starten' },
+]
+
 interface Station3Props {
   thema: string
 }
@@ -101,11 +107,32 @@ export function Station3({ thema }: Station3Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <p style={{ fontSize: '14px', color: '#6D6766', lineHeight: 1.6, margin: 0 }}>
-        Werkzeuge für die laufende Fortbildung: SMART-Lernziele, Evaluationsbögen und ein Vollbild-Präsentationsmodus.
-      </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
+      {/* Workflow-Übersicht */}
+      <div style={{ background: '#F9F8F8', border: '1px solid #E4E0E0', borderRadius: '10px', padding: '14px 16px' }}>
+        <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#918C8C', margin: '0 0 10px' }}>
+          So gehst du vor
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+          {WORKFLOW_STEPS.map((step, i) => (
+            <div key={step.n} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{
+                width: 22, height: 22, borderRadius: '50%', background: '#2A2623', color: '#FFFC00',
+                fontSize: '10px', fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              }}>{step.n}</span>
+              <span style={{ fontSize: '12px', color: '#47403C', fontWeight: step.n === 1 ? 600 : 400 }}>{step.label}</span>
+              {i < WORKFLOW_STEPS.length - 1 && (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#BBB6B5" strokeWidth="2.5" strokeLinecap="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Thema-Eingabe */}
       <div>
         <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#47403C', marginBottom: '4px' }}>
           Fortbildungsthema
@@ -119,14 +146,19 @@ export function Station3({ thema }: Station3Props) {
         />
       </div>
 
+      {/* Schritt 1 + 2 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
         <div style={{ background: '#fff', border: '1px solid #E4E0E0', borderRadius: '12px', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
+          <div style={{ padding: '11px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+            <span style={{
+              width: 22, height: 22, borderRadius: '50%', background: '#F4F3F3', color: '#2A2623',
+              fontSize: '10px', fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px',
+            }}>1</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: 0 }}>SMART-Lernziele</p>
               <p style={{ fontSize: '10px', color: '#6D6766', margin: '2px 0 0' }}>Spezifisch · Messbar · Realistisch</p>
             </div>
-            <button type="button" onClick={runLernziele} disabled={lernziele.loading} style={{ fontSize: '11px', fontWeight: 600, background: '#FFFC00', color: '#2A2623', border: 'none', borderRadius: '8px', padding: '5px 12px', cursor: lernziele.loading ? 'default' : 'pointer' }}>
+            <button type="button" onClick={runLernziele} disabled={lernziele.loading} style={{ fontSize: '11px', fontWeight: 600, background: '#FFFC00', color: '#2A2623', border: 'none', borderRadius: '8px', padding: '5px 12px', cursor: lernziele.loading ? 'default' : 'pointer', flexShrink: 0 }}>
               {lernziele.loading ? 'Generiere…' : 'Generieren'}
             </button>
           </div>
@@ -136,12 +168,16 @@ export function Station3({ thema }: Station3Props) {
         </div>
 
         <div style={{ background: '#fff', border: '1px solid #E4E0E0', borderRadius: '12px', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
+          <div style={{ padding: '11px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+            <span style={{
+              width: 22, height: 22, borderRadius: '50%', background: '#F4F3F3', color: '#2A2623',
+              fontSize: '10px', fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px',
+            }}>2</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: 0 }}>Evaluationsbogen</p>
               <p style={{ fontSize: '10px', color: '#6D6766', margin: '2px 0 0' }}>Feedback · Transfer · Gesamteindruck</p>
             </div>
-            <button type="button" onClick={runEvaluation} disabled={evaluation.loading} style={{ fontSize: '11px', fontWeight: 600, background: '#FFFC00', color: '#2A2623', border: 'none', borderRadius: '8px', padding: '5px 12px', cursor: evaluation.loading ? 'default' : 'pointer' }}>
+            <button type="button" onClick={runEvaluation} disabled={evaluation.loading} style={{ fontSize: '11px', fontWeight: 600, background: '#FFFC00', color: '#2A2623', border: 'none', borderRadius: '8px', padding: '5px 12px', cursor: evaluation.loading ? 'default' : 'pointer', flexShrink: 0 }}>
               {evaluation.loading ? 'Erstelle…' : 'Bogen erstellen'}
             </button>
           </div>
@@ -156,9 +192,15 @@ export function Station3({ thema }: Station3Props) {
         </div>
       </div>
 
-      <div style={{ background: '#1a1816', borderRadius: '14px', padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-        <div>
-          <p style={{ fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>Präsentationsmodus</p>
+      {/* Schritt 3: Präsentationsmodus */}
+      <div style={{ background: '#1a1816', borderRadius: '14px', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <span style={{
+          width: 26, height: 26, borderRadius: '50%', background: 'rgba(255,252,0,0.15)', border: '1.5px solid rgba(255,252,0,0.4)',
+          color: '#FFFC00', fontSize: '11px', fontWeight: 900,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+        }}>3</span>
+        <div style={{ flex: 1 }}>
+          <p style={{ fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 2px' }}>Präsentationsmodus</p>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', margin: 0 }}>Vollbild — minimales UI, Thema und Lernziele im Fokus</p>
         </div>
         <button type="button" onClick={() => setPraesMode(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, background: '#FFFC00', color: '#2A2623', border: 'none', borderRadius: '10px', padding: '10px 20px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>

@@ -40,6 +40,12 @@ interface Station1Props {
   thema: string
 }
 
+const WORKFLOW_STEPS = [
+  { n: 1, label: 'Kernaussagen analysieren' },
+  { n: 2, label: 'Diskussionsfragen generieren' },
+  { n: 3, label: 'Quellen clustern (optional)' },
+]
+
 export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
   const analyse = useStreamingText()
   const fragen = useStreamingText()
@@ -47,7 +53,7 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
 
   const quellenBlock = selectedQuellenTitles.length > 0
     ? selectedQuellenTitles.slice(0, 10).map((t, i) => `${i + 1}. ${t}`).join('\n')
-    : 'Keine Quellen aus dem KI-Labor vorhanden.'
+    : 'Keine Quellen geladen — LAbbI antwortet allgemein zum Thema.'
 
   const runAnalyse = () => {
     const msg = `Analysiere die folgenden Quellen zum Thema "${thema || 'KI in der Bildung'}" und fasse ihre Kernaussagen zusammen. Was sagen die Quellen gemeinsam? Wo gibt es Unterschiede?\n\nQuellen:\n${quellenBlock}\n\nAntworte strukturiert in max. 300 Wörtern.`
@@ -65,52 +71,83 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <p style={{ fontSize: '14px', color: '#6D6766', lineHeight: 1.6, margin: 0 }}>
-        Analysiere deine ausgewählten Quellen aus dem KI-Labor. Lass LAbbI die Inhalte zusammenfassen, Diskussionsfragen generieren und verwandte Quellen clustern.
-      </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
+      {/* Workflow-Übersicht */}
+      <div style={{ background: '#F9F8F8', border: '1px solid #E4E0E0', borderRadius: '10px', padding: '14px 16px' }}>
+        <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#918C8C', margin: '0 0 10px' }}>
+          So gehst du vor
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+          {WORKFLOW_STEPS.map((step, i) => (
+            <div key={step.n} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{
+                width: 22, height: 22, borderRadius: '50%', background: '#2A2623', color: '#FFFC00',
+                fontSize: '10px', fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              }}>{step.n}</span>
+              <span style={{ fontSize: '12px', color: '#47403C', fontWeight: step.n === 1 ? 600 : 400 }}>{step.label}</span>
+              {i < WORKFLOW_STEPS.length - 1 && (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#BBB6B5" strokeWidth="2.5" strokeLinecap="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Quellen-Status */}
       {selectedQuellenTitles.length === 0 && (
         <div style={{ background: '#F4F3F3', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#6D6766', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#918C8C" strokeWidth="2" strokeLinecap="round">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          LAbbI analysiert ohne spezifische Quellengrundlage — lade oben Quellen für bessere Ergebnisse.
+          Keine Quellen geladen — LAbbI antwortet allgemein. Lade Quellen oben in der Vorbereitung für quellenbasierte Ergebnisse.
         </div>
       )}
 
+      {/* Schritt 1 + 2 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
         <StreamBlock
-          title="Was sagen die Quellen?"
+          step={1}
+          title="Kernaussagen analysieren"
           btnLabel="Analyse starten"
           text={analyse.text}
           loading={analyse.loading}
           onRun={runAnalyse}
+          hint="Was sagen die Quellen? Gemeinsamkeiten und Unterschiede."
         />
         <StreamBlock
-          title="Diskussionsfragen generieren"
+          step={2}
+          title="Diskussionsfragen"
           btnLabel="Fragen generieren"
           text={fragen.text}
           loading={fragen.loading}
           onRun={runFragen}
+          hint="5 Fragen für kritisches Nachdenken in der Fortbildung."
         />
       </div>
 
+      {/* Schritt 3 */}
       <StreamBlock
+        step={3}
         title="Quellen-Clustering"
         btnLabel="Cluster berechnen"
         text={clustering.text}
         loading={clustering.loading}
         onRun={runClustering}
+        hint="Gruppiere Quellen in 2–4 thematische Cluster."
         wide
+        optional
       />
 
+      {/* Prompt-Generator */}
       <PromptGenerator
         title="Prompt-Generator · Quellenanalyse"
         description="Erstelle maßgeschneiderte Prompts für die Analyse deiner Quellen mit KI-Tools"
         fields={[
           { key: 'thema', label: 'Thema der Fortbildung', placeholder: 'z.B. Einsatz von KI im Sprachunterricht' },
-          { key: 'ziel', label: 'Analyseziel', placeholder: 'z.B. Gemeinsamkeiten und Widersprüche in der Forschung herausarbeiten' },
+          { key: 'ziel', label: 'Analyseziel', placeholder: 'z.B. Gemeinsamkeiten und Widersprüche herausarbeiten' },
           { key: 'zielgruppe', label: 'Zielgruppe', placeholder: 'z.B. Gymnasiallehrkräfte, Sekundarstufe II' },
         ]}
         systemContext="Du bist ein Experte für wissenschaftliche Quellenanalyse und Fortbildungsdesign im Bildungsbereich. Erstelle Prompts, die Lehrkräfte und Fortbildner dabei unterstützen, wissenschaftliche Quellen zu KI in der Bildung mit KI-Tools zu analysieren."
@@ -120,12 +157,15 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
 }
 
 interface StreamBlockProps {
+  step: number
   title: string
   btnLabel: string
   text: string
   loading: boolean
   onRun: () => void
+  hint: string
   wide?: boolean
+  optional?: boolean
 }
 
 function StreamBlockBody({ text, loading, btnLabel }: { text: string; loading: boolean; btnLabel: string }) {
@@ -154,17 +194,27 @@ function StreamBlockBody({ text, loading, btnLabel }: { text: string; loading: b
   )
 }
 
-function StreamBlock({ title, btnLabel, text, loading, onRun, wide }: StreamBlockProps) {
+function StreamBlock({ step, title, btnLabel, text, loading, onRun, hint, wide, optional }: StreamBlockProps) {
   return (
-    <div
-      style={{
-        background: '#fff', border: '1px solid #E4E0E0', borderRadius: '12px',
-        overflow: 'hidden',
-        ...(wide ? { gridColumn: '1 / -1' } : {}),
-      }}
-    >
-      <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: 0 }}>{title}</p>
+    <div style={{
+      background: '#fff', border: '1px solid #E4E0E0', borderRadius: '12px',
+      overflow: 'hidden',
+      ...(wide ? { gridColumn: '1 / -1' } : {}),
+    }}>
+      <div style={{ padding: '11px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+        <span style={{
+          width: 22, height: 22, borderRadius: '50%', background: '#F4F3F3', color: '#2A2623',
+          fontSize: '10px', fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px',
+        }}>{step}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: 0 }}>{title}</p>
+            {optional && (
+              <span style={{ fontSize: '9px', color: '#918C8C', background: '#F4F3F3', border: '1px solid #E4E0E0', borderRadius: '4px', padding: '1px 5px' }}>optional</span>
+            )}
+          </div>
+          <p style={{ fontSize: '10px', color: '#6D6766', margin: '2px 0 0', lineHeight: 1.4 }}>{hint}</p>
+        </div>
         <button
           type="button"
           onClick={onRun}
@@ -174,7 +224,7 @@ function StreamBlock({ title, btnLabel, text, loading, onRun, wide }: StreamBloc
             background: '#FFFC00', color: '#2A2623',
             border: 'none', borderRadius: '8px', padding: '5px 12px',
             cursor: loading ? 'default' : 'pointer',
-            transition: 'all .15s',
+            transition: 'all .15s', flexShrink: 0,
           }}
         >
           {loading ? 'LAbbI denkt…' : btnLabel}
