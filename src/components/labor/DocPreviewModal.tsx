@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ContentItem } from '@/db/schema'
 import { MODULE_COLORS } from '@/lib/modules'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
+import { LabiSpinner } from '@/components/ui/LabiSpinner'
 
 type DocTyp = 'Literaturuebersicht' | 'OnePager' | 'Fortbildungsplan'
 
@@ -33,11 +34,18 @@ function PreviewLiteraturuebersicht({ items, thema }: { items: ContentItem[]; th
         <div style={{ fontSize: '11px', color: '#6D6766' }}>Thema: {thema} · {items.length} Quellen · KI-Labor Schule</div>
       </div>
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px', tableLayout: 'fixed' }}>
+          <colgroup>
+            <col style={{ width: '35%' }} />
+            <col style={{ width: '8%' }} />
+            <col style={{ width: '10%' }} />
+            <col style={{ width: '10%' }} />
+            <col style={{ width: '37%' }} />
+          </colgroup>
           <thead>
             <tr style={{ background: '#F4F3F3' }}>
               {['Quelle (APA 7)', 'Modul', 'Typ', 'Güte', 'Zusammenfassung'].map((h) => (
-                <th key={h} style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, borderBottom: '2px solid #E4E0E0', color: '#2A2623', whiteSpace: 'nowrap' }}>{h}</th>
+                <th key={h} style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, borderBottom: '2px solid #E4E0E0', color: '#2A2623' }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -318,11 +326,21 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
       style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
       onClick={onClose}
     >
-      {/* dot-blink keyframes scoped inside the modal */}
-      <style>{`@keyframes dot-blink { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }`}</style>
+      {/* dot-blink and labi-spin keyframes scoped inside the modal */}
+      <style>{`
+  @keyframes dot-blink { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+  @keyframes labi-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+`}</style>
 
       <div
-        style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '1100px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.35)' }}
+        style={{
+          background: '#fff', borderRadius: '16px',
+          width: '100%', maxWidth: '1100px',
+          height: '100%',
+          display: 'flex', flexDirection: 'column',
+          overflow: 'hidden',
+          boxShadow: '0 24px 80px rgba(0,0,0,0.35)',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -339,7 +357,7 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 340px', overflow: 'hidden', minHeight: 0 }}>
 
           {/* Left: Document preview */}
-          <div style={{ overflowY: 'auto', padding: '24px', borderRight: '1px solid #E4E0E0' }}>
+          <div style={{ overflow: 'auto', padding: '24px', borderRight: '1px solid #E4E0E0', minHeight: 0 }}>
             <DocPreviewHtml typ={typ} thema={thema} docText={docText} items={selectedItems} />
           </div>
 
@@ -363,13 +381,11 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
               </div>
             ) : isInitialLoading ? (
               /* Loading state while LAbbI generates the document */
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '12px', padding: '24px' }}>
-                <div style={{ display: 'flex', gap: '5px' }}>
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: '#FFFC00', animation: `dot-blink 1.4s ease-in-out ${i * 0.16}s infinite` }} />
-                  ))}
-                </div>
-                <p style={{ fontSize: '12px', color: '#6D6766', margin: 0 }}>LAbbI generiert dein Dokument…</p>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '16px', padding: '32px 24px' }}>
+                <LabiSpinner label="LAbbI generiert dein Dokument…" size="md" />
+                <p style={{ fontSize: '10px', color: '#BBB6B5', margin: 0, textAlign: 'center', maxWidth: '180px', lineHeight: 1.5 }}>
+                  Das kann einige Sekunden dauern. KI-Inhalte bitte vor dem Download prüfen.
+                </p>
               </div>
             ) : (
               /* Chat panel after generation is complete */
@@ -393,7 +409,15 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
                         boxShadow: '0 1px 3px rgba(0,0,0,.06)',
                       }}>
                         {msg.role === 'labi' && !msg.text
-                          ? <span style={{ opacity: 0.4 }}>…</span>
+                          ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', opacity: 0.8 }}>
+                              <svg aria-hidden="true" style={{ animation: 'labi-spin 1.1s linear infinite' }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6D6766" strokeWidth="2.5" strokeLinecap="round">
+                                <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+                                <circle cx="12" cy="9" r="2.5"/>
+                              </svg>
+                              <span style={{ fontSize: '10px', color: '#6D6766' }}>LAbbI schreibt…</span>
+                            </span>
+                          )
                           : msg.role === 'labi'
                             ? <span style={{ fontSize: '10px', color: '#6D6766' }}>Dokument aktualisiert ✓</span>
                             : msg.text
