@@ -25,18 +25,13 @@ const DOC_LABELS: Record<DocTyp, string> = {
 
 // ── HTML-Vorschau je Dokumenttyp ─────────────────────────────────────────────
 
-function PreviewLiteraturuebersicht({ items, thema, docText }: { items: ContentItem[]; thema: string; docText: string }) {
+function PreviewLiteraturuebersicht({ items, thema }: { items: ContentItem[]; thema: string }) {
   return (
     <div style={{ fontFamily: 'Georgia, serif', fontSize: '12px', color: '#2A2623', lineHeight: 1.5 }}>
-      <div style={{ marginBottom: '10px' }}>
+      <div style={{ marginBottom: '14px' }}>
         <div style={{ fontSize: '18px', fontWeight: 700, marginBottom: '3px' }}>Literaturübersicht</div>
         <div style={{ fontSize: '11px', color: '#6D6766' }}>Thema: {thema} · {items.length} Quellen · KI-Labor Schule</div>
       </div>
-      {docText && (
-        <div style={{ background: '#F4F3F3', borderLeft: '3px solid #FFFC00', padding: '10px 12px', marginBottom: '14px', fontSize: '11px', color: '#47403C', lineHeight: 1.65 }}>
-          {docText}
-        </div>
-      )}
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
           <thead>
@@ -140,7 +135,7 @@ function PreviewFortbildungsplan({ items, thema, docText }: { items: ContentItem
 }
 
 function DocPreviewHtml({ typ, thema, docText, items }: { typ: DocTyp; thema: string; docText: string; items: ContentItem[] }) {
-  if (typ === 'Literaturuebersicht') return <PreviewLiteraturuebersicht items={items} thema={thema} docText={docText} />
+  if (typ === 'Literaturuebersicht') return <PreviewLiteraturuebersicht items={items} thema={thema} />
   if (typ === 'OnePager') return <PreviewOnePager items={items} thema={thema} docText={docText} />
   return <PreviewFortbildungsplan items={items} thema={thema} docText={docText} />
 }
@@ -223,10 +218,13 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
     }
   }, [isStreaming, typ, thema])
 
+  const isLiteratur = typ === 'Literaturuebersicht'
+
   // Initial generation: server builds the prompt (supports admin overrides).
   // isRunningRef is checked synchronously so StrictMode's double-mount cannot
   // trigger a second fetch call before the first one has started.
   const streamDocInit = useCallback(async () => {
+    if (isLiteratur) return
     if (isRunningRef.current) return
     isRunningRef.current = true
     setIsStreaming(true)
@@ -345,9 +343,25 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
             <DocPreviewHtml typ={typ} thema={thema} docText={docText} items={selectedItems} />
           </div>
 
-          {/* Right: Chat -- loading state during initial generation, chat after */}
+          {/* Right: info panel (Literaturübersicht) or chat (others) */}
           <div style={{ display: 'flex', flexDirection: 'column', background: '#F4F3F3', overflow: 'hidden' }}>
-            {isInitialLoading ? (
+            {isLiteratur ? (
+              /* Literaturübersicht: no AI generation — just a summary */
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '16px', padding: '28px 20px', textAlign: 'center' }}>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#2A2623', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFC00" strokeWidth="2.5" strokeLinecap="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                </div>
+                <div>
+                  <p style={{ fontSize: '13px', fontWeight: 700, color: '#2A2623', margin: '0 0 6px' }}>Bereit zum Download</p>
+                  <p style={{ fontSize: '11px', color: '#6D6766', margin: 0, lineHeight: 1.5 }}>{selectedItems.length} Quellen aus der Wissensdatenbank werden als tabellarische Literaturübersicht exportiert.</p>
+                </div>
+                <p style={{ fontSize: '10px', color: '#BBB6B5', margin: 0 }}>Kein KI-Inhalt — nur kuratierte Quellen</p>
+              </div>
+            ) : isInitialLoading ? (
               /* Loading state while LAbbI generates the document */
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '12px', padding: '24px' }}>
                 <div style={{ display: 'flex', gap: '5px' }}>
@@ -419,14 +433,14 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
           <button
             type="button"
             onClick={() => void handleDownload()}
-            disabled={downloadLoading || isStreaming || !docText}
+            disabled={downloadLoading || isStreaming || (!isLiteratur && !docText)}
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              background: downloadLoading || isStreaming || !docText ? '#E4E0E0' : '#2A2623',
-              color: downloadLoading || isStreaming || !docText ? '#918C8C' : '#fff',
+              background: downloadLoading || isStreaming || (!isLiteratur && !docText) ? '#E4E0E0' : '#2A2623',
+              color: downloadLoading || isStreaming || (!isLiteratur && !docText) ? '#918C8C' : '#fff',
               border: 'none', borderRadius: '10px', padding: '10px 20px',
               fontWeight: 700, fontSize: '13px',
-              cursor: downloadLoading || isStreaming || !docText ? 'not-allowed' : 'pointer',
+              cursor: downloadLoading || isStreaming || (!isLiteratur && !docText) ? 'not-allowed' : 'pointer',
               transition: 'all .15s', flexShrink: 0,
             }}
           >
