@@ -10,7 +10,7 @@ type MaterialBody =
   | { type: 'file'; data: string; mimeType: 'application/pdf' | 'text/plain'; name: string }
 
 type Props =
-  | { onClose: () => void; mode: 'general' }
+  | { onClose: () => void; mode: 'general'; initialMessage?: string }
   | { onClose: () => void; mode: 'material'; body: MaterialBody; name: string }
 
 interface Message { role: 'user' | 'labi'; text: string }
@@ -35,6 +35,7 @@ export function LabiChatModal(props: Props) {
   const modeRef = useRef(props.mode)
   const bodyRef = useRef(props.mode === 'material' ? props.body : null)
   const nameRef = useRef(props.mode === 'material' ? props.name : '')
+  const initialMsgRef = useRef(props.mode === 'general' ? (props.initialMessage ?? null) : null)
 
   const addMessage = (msg: Message) => {
     setMessages((prev) => {
@@ -144,6 +145,16 @@ export function LabiChatModal(props: Props) {
     }
   }, [isStreaming, chatModuleId])
 
+  // Keep a ref to sendChatMessage so the mount-effect below can call the initial message
+  const sendChatRef = useRef(sendChatMessage)
+  useEffect(() => { sendChatRef.current = sendChatMessage }, [sendChatMessage])
+
+  // General mode with initialMessage: auto-send on mount
+  useEffect(() => {
+    if (!initialMsgRef.current) return
+    void sendChatRef.current(initialMsgRef.current)
+  }, []) // intentional: only on mount
+
   const handleModuleSelect = (moduleId: string, moduleName: string) => {
     setChatModuleId(moduleId)
     void sendChatMessage(`Ich möchte über Modul ${moduleId} "${moduleName}" sprechen.`, moduleId)
@@ -156,7 +167,7 @@ export function LabiChatModal(props: Props) {
     setInput('')
   }
 
-  const showModuleChips = props.mode === 'general' && messages.length === 0
+  const showModuleChips = props.mode === 'general' && messages.length === 0 && !initialMsgRef.current
 
   return (
     <div
