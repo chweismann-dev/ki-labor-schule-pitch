@@ -6,6 +6,7 @@ import {
   timestamp,
   pgEnum,
   uniqueIndex,
+  boolean,
 } from 'drizzle-orm/pg-core'
 
 export const modulEnum = pgEnum('modul', ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'])
@@ -57,7 +58,26 @@ export const adminUsers = pgTable('admin_users', {
   uniqueIndex('admin_users_email_uniq').on(table.email),
 ])
 
+export const promptOverrides = pgTable('prompt_overrides', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  promptKey: text('prompt_key').notNull().unique(),
+  content: text('content').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+
+export const ragDocuments = pgTable('rag_documents', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: text('name').notNull(),
+  description: text('description'),
+  content: text('content').notNull(),
+  scopes: text('scopes').array().notNull(),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
 export type ContentItem = typeof contentItems.$inferSelect
 export type ResearchSession = typeof researchSessions.$inferSelect
 export type GeneratedDocument = typeof generatedDocuments.$inferSelect
 export type NewContentItem = typeof contentItems.$inferInsert
+export type PromptOverride = typeof promptOverrides.$inferSelect
+export type RagDocument = typeof ragDocuments.$inferSelect

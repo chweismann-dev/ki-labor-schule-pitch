@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { genAI, MODEL_ID } from '@/lib/gemini'
+import { getEffectiveAnalyzePrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
@@ -16,6 +17,11 @@ const bodySchema = z.discriminatedUnion('type', [
     name: z.string().max(200),
   }),
 ])
+
+// Fetched per-request so admin overrides take effect without redeploy
+async function getSystemInstruction(): Promise<string> {
+  return getEffectiveAnalyzePrompt()
+}
 
 function getClientIp(req: NextRequest): string {
   const fwd = req.headers.get('x-forwarded-for')
@@ -34,13 +40,6 @@ function stripHtml(html: string): string {
     .trim()
     .slice(0, 8000)
 }
-
-const SYSTEM_INSTRUCTION =
-  'Du bist LAbbI, eine wissenschaftliche KI-Assistentin für KI & Bildung in Baden-Württemberg. ' +
-  'Analysiere das bereitgestellte Material präzise und strukturiert auf Deutsch. ' +
-  'Antworte wissenschaftlich aber verständlich. ' +
-  'Gliedere deine Antwort: **Kernaussage** (2–3 Sätze), **Relevanz für Bildung & KI** (2–3 Sätze), **Offene Fragen** (1–2 Sätze). ' +
-  'Maximal 300 Wörter.'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const rl = checkRateLimit(getClientIp(req))
@@ -63,7 +62,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new Response(JSON.stringify({ error: 'VALIDATION_ERROR' }), { status: 400 })
   }
 
-  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: SYSTEM_INSTRUCTION })
+  const systemInstruction = await getSystemInstruction()
+  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction })
 
   try {
     let streamResult: Awaited<ReturnType<typeof model.generateContentStream>>

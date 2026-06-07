@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ContentItem } from '@/db/schema'
 import { MODULE_COLORS } from '@/lib/modules'
-import { buildDocInitialMessage } from '@/lib/docPrompts'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 type DocTyp = 'Literaturuebersicht' | 'OnePager' | 'Fortbildungsplan'
@@ -161,17 +160,14 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
   const inputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  // Sync docText into ref so download always has latest
   useEffect(() => { docTextRef.current = docText }, [docText])
 
-  // ESC closes
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   }, [onClose])
 
-  // Scroll chat to bottom
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [chatMessages])
 
   const streamResponse = useCallback(async (userMessage: string) => {
@@ -224,11 +220,48 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
     }
   }, [isStreaming, typ, thema])
 
-  // Initial generation on mount
-  const initialMsgRef = useRef(buildDocInitialMessage(typ, thema, selectedItems))
-  const streamRef = useRef(streamResponse)
-  useEffect(() => { streamRef.current = streamResponse }, [streamResponse])
-  useEffect(() => { void streamRef.current(initialMsgRef.current) }, []) // intentional: only on mount
+  // Initial generation: server builds the prompt (supports admin overrides)
+  const streamDocInit = useCallback(async () => {
+    if (isStreaming) return
+    setIsStreaming(true)
+    setChatMessages([{ role: 'labi', text: '' }])
+    let acc = ''
+    try {
+      const res = await fetch('/api/labi/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: '',
+          context: { context: 'doc-init', typ, thema, itemIds: selectedItems.map((i) => i.id) },
+          history: [],
+        }),
+      })
+      if (!res.ok || !res.body) throw new Error(res.status === 429 ? 'QUOTA_EXCEEDED' : 'error')
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        acc += decoder.decode(value, { stream: true })
+        setDocText(acc)
+        setChatMessages([{ role: 'labi', text: acc }])
+      }
+      // Seed history so follow-ups have context
+      historyRef.current = [
+        { role: 'user', text: 'Dokument erstellen' },
+        { role: 'model', text: acc },
+      ]
+    } catch (err) {
+      const msg = err instanceof Error && err.message === 'QUOTA_EXCEEDED' ? QUOTA_MESSAGE : 'Fehler beim Generieren. Bitte erneut versuchen.'
+      setChatMessages([{ role: 'labi', text: msg }])
+    } finally {
+      setIsStreaming(false)
+    }
+  }, [isStreaming, typ, thema, selectedItems])
+
+  const initRef = useRef(streamDocInit)
+  useEffect(() => { initRef.current = streamDocInit }, [streamDocInit])
+  useEffect(() => { void initRef.current() }, []) // intentional: only on mount
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()

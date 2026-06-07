@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { generateDailyBriefing } from '@/agents/labi'
+import { getEffectiveDailyBriefingPrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
 import type { SourceContext } from '@/agents/labi'
 
@@ -32,7 +33,8 @@ export const getDailyBriefing = unstable_cache(
     const dailySources = allSources.slice(startIdx, startIdx + 5)
 
     try {
-      const text = await generateDailyBriefing(dailySources)
+      const effectivePrompt = await getEffectiveDailyBriefingPrompt(dailySources)
+      const text = await generateDailyBriefing(dailySources, effectivePrompt)
       return { text, sources: dailySources }
     } catch (err) {
       logger.error({ err }, 'Daily Briefing Fehler')

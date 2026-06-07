@@ -1,7 +1,13 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
+import { inArray } from 'drizzle-orm'
 import { genAI, MODEL_ID } from '@/lib/gemini'
-import { buildSystemPrompt } from '@/agents/labi'
+import { db } from '@/db/index'
+import { contentItems } from '@/db/schema'
+import {
+  getEffectiveSystemPrompt,
+  getEffectiveDocInitialMessage,
+} from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
@@ -23,7 +29,7 @@ const historyItemSchema = z.object({
 })
 
 const bodySchema = z.object({
-  message: z.string().min(1).max(2000),
+  message: z.string().max(2000),
   context: z.discriminatedUnion('context', [
     z.object({ context: z.literal('general') }),
     z.object({ context: z.literal('module'), moduleId: z.string() }),
@@ -37,6 +43,12 @@ const bodySchema = z.object({
       context: z.literal('doc'),
       typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
       thema: z.string(),
+    }),
+    z.object({
+      context: z.literal('doc-init'),
+      typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
+      thema: z.string(),
+      itemIds: z.array(z.string().uuid()).min(1).max(50),
     }),
   ]),
   history: z.array(historyItemSchema).max(20).optional(),
@@ -63,8 +75,28 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new Response(JSON.stringify({ error: 'VALIDATION_ERROR' }), { status: 400 })
   }
 
-  const { message, context, history } = parsed.data
-  const systemPrompt = buildSystemPrompt(context)
+  const { context, history } = parsed.data
+  let message = parsed.data.message
+
+  // doc-init: fetch items, build effective initial message, then treat as doc context
+  let effectiveContext = context
+  if (context.context === 'doc-init') {
+    const items = await db
+      .select({
+        quelle: contentItems.quelle,
+        modul: contentItems.modul,
+        zusammenfassung: contentItems.zusammenfassung,
+      })
+      .from(contentItems)
+      .where(inArray(contentItems.id, context.itemIds))
+
+    message = await getEffectiveDocInitialMessage(context.typ, context.thema, items)
+    effectiveContext = { context: 'doc', typ: context.typ, thema: context.thema }
+  }
+
+  const systemPrompt = await getEffectiveSystemPrompt(
+    effectiveContext as Exclude<typeof effectiveContext, { context: 'doc-init' }>,
+  )
   const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt })
 
   try {

@@ -92,7 +92,7 @@ export interface ChatMessage {
   content: string
 }
 
-const BASE_SYSTEM_PROMPT = `Du bist LAbbI – eine wissenschaftliche KI-Assistentin für Lehrkräfte, Fortbildner und Forscher im Bereich KI & Bildung in Baden-Württemberg.
+export const BASE_SYSTEM_PROMPT = `Du bist LAbbI – eine wissenschaftliche KI-Assistentin für Lehrkräfte, Fortbildner und Forscher im Bereich KI & Bildung in Baden-Württemberg.
 
 Deine Aufgaben:
 - Wissenschaftliche Quellen zu KI in der Bildung erklären, einordnen und diskutieren
@@ -144,10 +144,11 @@ Format: Titel (fett, eine Zeile), dann direkt der Artikeltext.`
 export async function streamSourceChat(
   source: SourceContext,
   messages: ChatMessage[],
+  systemInstruction?: string,
 ): Promise<ReadableStream<Uint8Array>> {
   const model = genAI.getGenerativeModel({
     model: MODEL_ID,
-    systemInstruction: buildSourceSystemPrompt(source),
+    systemInstruction: systemInstruction ?? buildSourceSystemPrompt(source),
   })
 
   const history = messages.slice(0, -1).map((m) => ({
@@ -174,9 +175,9 @@ export async function streamSourceChat(
 }
 
 
-export async function generateDailyBriefing(sources: SourceContext[]): Promise<string> {
+export async function generateDailyBriefing(sources: SourceContext[], promptOverride?: string): Promise<string> {
   const model = genAI.getGenerativeModel({ model: MODEL_ID })
-  const prompt = buildDailyBriefingPrompt(sources)
+  const prompt = promptOverride ?? buildDailyBriefingPrompt(sources)
 
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {

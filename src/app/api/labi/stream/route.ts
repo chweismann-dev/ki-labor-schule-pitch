@@ -4,6 +4,7 @@ import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { streamSourceChat } from '@/agents/labi'
+import { getEffectiveSourceSystemPrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
@@ -62,17 +63,16 @@ export async function POST(req: NextRequest): Promise<NextResponse | Response> {
   }
 
   try {
-    const stream = await streamSourceChat(
-      {
-        quelle: source.quelle,
-        zusammenfassung: source.zusammenfassung,
-        modul: source.modul,
-        materialform: source.materialform,
-        sterne: source.sterne,
-        url: source.url,
-      },
-      messages,
-    )
+    const sourceCtx = {
+      quelle: source.quelle,
+      zusammenfassung: source.zusammenfassung,
+      modul: source.modul,
+      materialform: source.materialform,
+      sterne: source.sterne,
+      url: source.url,
+    }
+    const systemInstruction = await getEffectiveSourceSystemPrompt(sourceCtx)
+    const stream = await streamSourceChat(sourceCtx, messages, systemInstruction)
     return new Response(stream, {
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
