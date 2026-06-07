@@ -116,6 +116,7 @@ export function Step1Thema() {
             onChange={(e) => setThema(e.target.value)}
             placeholder="z.B. Wie kann KI zur Differenzierung im Unterricht eingesetzt werden?"
             rows={3}
+            maxLength={1000}
             className="w-full text-sm border border-bw-gray2 rounded-lg px-4 py-3 focus:outline-none focus:border-bw-black resize-none"
           />
 

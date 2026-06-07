@@ -1,5 +1,4 @@
 // xlsx ist nicht in package.json — vor Ausführung einmalig installieren: npm install -D xlsx
-// eslint-disable-next-line import/no-extraneous-dependencies
 import * as XLSX from 'xlsx'
 import path from 'path'
 import { db } from '../src/db/index'

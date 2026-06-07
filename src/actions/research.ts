@@ -6,7 +6,7 @@ import { researchSessions, type ResearchSession } from '@/db/schema'
 import { logger } from '@/lib/logger'
 
 const schema = z.object({
-  thema: z.string().min(3, 'Thema muss mindestens 3 Zeichen haben'),
+  thema: z.string().max(1000, 'Thema darf maximal 1000 Zeichen haben'),
   module: z.array(z.string()).min(1, 'Mindestens ein Modul muss gewählt sein'),
 })
 
