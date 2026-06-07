@@ -6,6 +6,7 @@ import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { logger } from '@/lib/logger'
 import { genAI, MODEL_ID } from '@/lib/gemini'
+import { getCurrentAdminId } from '@/actions/auth'
 import type { ContentItem } from '@/db/schema'
 
 type ActionResult<T = void> = { data: T; error: null } | { data: null; error: { code: string; message: string } }
@@ -28,6 +29,9 @@ export async function createContentItem(
   _prev: ActionResult<ContentItem> | null,
   formData: FormData,
 ): Promise<ActionResult<ContentItem>> {
+  const adminId = await getCurrentAdminId()
+  if (!adminId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
+
   const parsed = itemSchema.safeParse({
     quelle: formData.get('quelle'),
     url: formData.get('url'),
@@ -59,6 +63,9 @@ export async function updateContentItem(
   _prev: ActionResult<ContentItem> | null,
   formData: FormData,
 ): Promise<ActionResult<ContentItem>> {
+  const adminId = await getCurrentAdminId()
+  if (!adminId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
+
   const parsed = itemSchema.safeParse({
     quelle: formData.get('quelle'),
     url: formData.get('url'),
@@ -91,6 +98,9 @@ export async function updateContentItem(
 }
 
 export async function deleteContentItem(id: string): Promise<ActionResult> {
+  const adminId = await getCurrentAdminId()
+  if (!adminId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
+
   try {
     const deleted = await db.delete(contentItems).where(eq(contentItems.id, id)).returning({ id: contentItems.id })
     if (deleted.length === 0) {
@@ -108,6 +118,9 @@ export async function getContentItemsForAdmin(opts: {
   page?: number
   pageSize?: number
 }): Promise<ActionResult<{ items: ContentItem[]; total: number }>> {
+  const adminId = await getCurrentAdminId()
+  if (!adminId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
+
   const page = Math.max(1, opts.page ?? 1)
   const pageSize = Math.min(50, Math.max(1, opts.pageSize ?? 20))
   const offset = (page - 1) * pageSize
@@ -137,6 +150,15 @@ export async function getContentItemsForAdmin(opts: {
     logger.error({ err }, 'getContentItemsForAdmin: DB-Fehler')
     return { data: null, error: { code: 'INTERNAL_ERROR', message: 'Daten konnten nicht geladen werden.' } }
   }
+}
+
+function friendlyAiError(msg: string, isOverloaded: boolean, isQuota: boolean): string {
+  if (isOverloaded) return 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.'
+  if (isQuota) return 'Das API-Kontingent ist aufgebraucht — bitte später nochmal versuchen.'
+  if (msg.includes('fetch') || msg.includes('network') || msg.includes('ECONNREFUSED')) {
+    return 'Verbindungsproblem — bitte Internetverbindung prüfen.'
+  }
+  return 'Unbekannter Fehler beim KI-Aufruf — bitte später nochmal versuchen.'
 }
 
 const selectSchema = z.object({
@@ -179,14 +201,7 @@ export async function selectItemsByThema(
         continue
       }
       logger.error({ err, attempt }, 'selectItemsByThema fehlgeschlagen')
-      const friendly = isOverloaded
-        ? 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.'
-        : isQuota
-          ? 'Das API-Kontingent ist aufgebraucht — bitte später nochmal versuchen.'
-          : msg.includes('fetch') || msg.includes('network') || msg.includes('ECONNREFUSED')
-            ? 'Verbindungsproblem — bitte Internetverbindung prüfen.'
-            : 'Unbekannter Fehler beim KI-Aufruf — bitte später nochmal versuchen.'
-      return { data: null, error: { code: 'AI_ERROR', message: friendly } }
+      return { data: null, error: { code: 'AI_ERROR', message: friendlyAiError(msg, isOverloaded, isQuota) } }
     }
   }
   return { data: null, error: { code: 'AI_ERROR', message: 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.' } }

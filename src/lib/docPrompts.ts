@@ -62,10 +62,10 @@ Kein Markdown, keine Asterisks, nur Klartext. Direkt mit LERNZIELE beginnen.`,
 function applyTemplate(template: string, thema: string, sources: DocSource[]): string {
   const quellenList = sources
     .slice(0, 12)
-    .map(
-      (s, i) =>
-        `${i + 1}. [${s.modul}] ${s.quelle.slice(0, 100)}${s.zusammenfassung ? ` - ${s.zusammenfassung.slice(0, 80)}` : ''}`,
-    )
+    .map((s, i) => {
+      const summary = s.zusammenfassung ? ` - ${s.zusammenfassung.slice(0, 80)}` : ''
+      return `${i + 1}. [${s.modul}] ${s.quelle.slice(0, 100)}${summary}`
+    })
     .join('\n')
   const moduleCount = new Set(sources.map((s) => s.modul)).size
 

@@ -57,7 +57,7 @@ interface Step3Props {
 }
 
 export function Step3Dokument({ allItems }: Step3Props) {
-  const { thema, selectedModules, selectedItemIds, sessionId, setStep, reset } = useLabStore()
+  const { thema, selectedItemIds, sessionId, setStep, reset } = useLabStore()
   const [docTyp, setDocTyp] = useState<DocTyp>('Literaturuebersicht')
   const [previewOpen, setPreviewOpen] = useState(false)
 

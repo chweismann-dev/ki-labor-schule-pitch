@@ -10,12 +10,11 @@ import { checkRateLimit } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
 
 function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for')
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim()
-    if (first) return first
-  }
-  return req.headers.get('x-real-ip') ?? 'unknown'
+  return (
+    req.headers.get('x-real-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
+    'unknown'
+  )
 }
 
 const RequestSchema = z.object({

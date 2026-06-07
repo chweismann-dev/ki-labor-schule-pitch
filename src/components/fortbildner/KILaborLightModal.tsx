@@ -91,6 +91,11 @@ export function KILaborLightModal({
 
   const handleConfirm = (): void => { onConfirm(localSelected) }
 
+  const quelleOrQuellen = localSelected.length !== 1 ? 'Quellen' : 'Quelle'
+  const selectedCountLabel = localSelected.length === 0
+    ? 'Keine Quelle ausgewählt'
+    : `${localSelected.length} ${quelleOrQuellen} ausgewählt`
+
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>): void => {
     if (e.target === e.currentTarget) onClose()
   }
@@ -154,6 +159,24 @@ export function KILaborLightModal({
               const full = isModuleFullySelected(m.id)
               const partial = isModulePartiallySelected(m.id)
               const color = MODULE_COLORS[m.id] ?? '#47403C'
+
+              let chipBg: string
+              if (full) chipBg = `${color}25`
+              else if (partial) chipBg = `${color}12`
+              else chipBg = '#fff'
+
+              let borderColor: string
+              if (full) borderColor = color
+              else if (partial) borderColor = `${color}80`
+              else borderColor = '#E4E0E0'
+
+              const chipColor = full || partial ? color : '#918C8C'
+
+              let dotBg: string
+              if (full) dotBg = color
+              else if (partial) dotBg = `${color}80`
+              else dotBg = '#BBB6B5'
+
               return (
                 <div key={m.id} style={{ position: 'relative' }}>
                   <button
@@ -165,15 +188,15 @@ export function KILaborLightModal({
                       display: 'inline-flex', alignItems: 'center', gap: '5px',
                       fontSize: '11px', fontWeight: 700, padding: '4px 10px',
                       borderRadius: '20px', cursor: 'pointer',
-                      background: full ? `${color}25` : partial ? `${color}12` : '#fff',
-                      border: `1.5px solid ${full ? color : partial ? `${color}80` : '#E4E0E0'}`,
-                      color: full ? color : partial ? color : '#918C8C',
+                      background: chipBg,
+                      border: `1.5px solid ${borderColor}`,
+                      color: chipColor,
                       transition: 'all .15s',
                     }}
                   >
                     <span style={{
                       width: 7, height: 7, borderRadius: '50%',
-                      background: full ? color : partial ? `${color}80` : '#BBB6B5',
+                      background: dotBg,
                       flexShrink: 0, display: 'inline-block',
                     }} />
                     {m.id}
@@ -282,9 +305,7 @@ export function KILaborLightModal({
           flexShrink: 0, background: '#F4F3F3',
         }}>
           <p style={{ fontSize: '12px', color: '#6D6766', margin: 0 }}>
-            {localSelected.length === 0
-              ? 'Keine Quelle ausgewählt'
-              : `${localSelected.length} Quelle${localSelected.length !== 1 ? 'n' : ''} ausgewählt`}
+            {selectedCountLabel}
           </p>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button

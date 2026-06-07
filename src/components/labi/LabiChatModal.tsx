@@ -152,7 +152,7 @@ export function LabiChatModal(props: Props) {
   // General mode with initialMessage: auto-send on mount
   useEffect(() => {
     if (!initialMsgRef.current) return
-    void sendChatRef.current(initialMsgRef.current)
+    sendChatRef.current(initialMsgRef.current).catch(() => undefined)
   }, []) // intentional: only on mount
 
   const handleModuleSelect = (moduleId: string, moduleName: string) => {

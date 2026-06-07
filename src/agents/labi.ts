@@ -36,10 +36,10 @@ Kommentiere die gefundenen Quellen, erkläre Zusammenhänge und empfehle weiterf
   }
 
   if (ctx.context === 'doc') {
-    const typLabel =
-      ctx.typ === 'Literaturuebersicht' ? 'Literaturübersicht'
-      : ctx.typ === 'OnePager' ? 'OnePager'
-      : 'Fortbildungsplan'
+    let typLabel: string
+    if (ctx.typ === 'Literaturuebersicht') typLabel = 'Literaturübersicht'
+    else if (ctx.typ === 'OnePager') typLabel = 'OnePager'
+    else typLabel = 'Fortbildungsplan'
     return `${base}
 
 Aktueller Kontext: Du hilfst beim Verfassen und Bearbeiten eines ${typLabel} zum Thema "${ctx.thema}".

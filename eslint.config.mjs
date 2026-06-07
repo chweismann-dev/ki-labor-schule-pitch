@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Subagent worktrees — isolated Git worktrees, not part of the main codebase
+    ".claude/**",
   ]),
 ]);
 

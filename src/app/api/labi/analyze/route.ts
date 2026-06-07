@@ -24,12 +24,59 @@ async function getSystemInstruction(): Promise<string> {
 }
 
 function getClientIp(req: NextRequest): string {
-  const fwd = req.headers.get('x-forwarded-for')
-  if (fwd) {
-    const first = fwd.split(',')[0]?.trim()
-    if (first) return first
+  return (
+    req.headers.get('x-real-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
+    'unknown'
+  )
+}
+
+const PRIVATE_PATTERNS = [
+  /^localhost$/i,
+  /^127\./,
+  /^10\./,
+  /^172\.(1[6-9]|2\d|3[01])\./,
+  /^192\.168\./,
+  /^169\.254\./,
+  /^::1$/,
+  /^fc[0-9a-f]{2}:/i,
+  /^fe[89ab][0-9a-f]:/i,
+]
+
+function isPrivateHost(hostname: string): boolean {
+  return PRIVATE_PATTERNS.some((p) => p.test(hostname))
+}
+
+type UrlValidation = { ok: true; parsed: URL } | { ok: false; message: string }
+
+function validateSafeUrl(raw: string): UrlValidation {
+  let parsed: URL
+  try {
+    parsed = new URL(raw)
+  } catch {
+    return { ok: false, message: 'Ungültige URL' }
   }
-  return req.headers.get('x-real-ip') ?? 'unknown'
+  if (parsed.protocol !== 'https:') return { ok: false, message: 'Nur HTTPS-URLs erlaubt' }
+  if (isPrivateHost(parsed.hostname)) return { ok: false, message: 'Interne Hosts nicht erlaubt' }
+  return { ok: true, parsed }
+}
+
+async function fetchUrlContent(url: URL): Promise<string> {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 8000)
+  try {
+    const fetchRes = await fetch(url.href, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'KI-Labor-Schule-Bot/1.0 (educational)' },
+    })
+    const ct = fetchRes.headers.get('content-type') ?? ''
+    const raw = await fetchRes.text()
+    return ct.includes('html') ? stripHtml(raw) : raw.slice(0, 8000)
+  } catch {
+    return '[Inhalt nicht abrufbar – URL möglicherweise nicht öffentlich zugänglich]'
+  } finally {
+    clearTimeout(timeoutId)
+  }
 }
 
 function stripHtml(html: string): string {
@@ -69,24 +116,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     let streamResult: Awaited<ReturnType<typeof model.generateContentStream>>
 
     if (parsed.data.type === 'url') {
-      const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 8000)
-      let pageText: string
-      try {
-        const fetchRes = await fetch(parsed.data.url, {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'KI-Labor-Schule-Bot/1.0 (educational)' },
-        })
-        const ct = fetchRes.headers.get('content-type') ?? ''
-        const raw = await fetchRes.text()
-        pageText = ct.includes('html') ? stripHtml(raw) : raw.slice(0, 8000)
-      } catch {
-        pageText = '[Inhalt nicht abrufbar – URL möglicherweise nicht öffentlich zugänglich]'
-      } finally {
-        clearTimeout(timeoutId)
+      const urlResult = validateSafeUrl(parsed.data.url)
+      if (!urlResult.ok) {
+        return new Response(JSON.stringify({ error: 'VALIDATION_ERROR', message: urlResult.message }), { status: 400 })
       }
+      const pageText = await fetchUrlContent(urlResult.parsed)
       streamResult = await model.generateContentStream(
-        `Analysiere und fasse zusammen:\n\nQuelle: ${parsed.data.url}\n\n${pageText}`
+        `Analysiere und fasse zusammen:\n\nQuelle: ${urlResult.parsed.href}\n\n${pageText}`
       )
     } else {
       streamResult = await model.generateContentStream({

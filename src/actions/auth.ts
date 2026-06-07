@@ -21,8 +21,8 @@ export type LoginState = { error: string } | null
 export async function loginAdmin(prev: LoginState, formData: FormData): Promise<LoginState> {
   const headersList = await headers()
   const ip =
-    headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ??
     headersList.get('x-real-ip') ??
+    headersList.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
     'unknown'
   const rl = checkRateLimit(`admin-login:${ip}`, 5)
   if (!rl.allowed) {

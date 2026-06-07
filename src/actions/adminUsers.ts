@@ -24,6 +24,9 @@ const createSchema = z.object({
 })
 
 export async function listAdminUsers(): Promise<ActionResult<AdminUserRow[]>> {
+  const adminId = await getCurrentAdminId()
+  if (!adminId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
+
   try {
     const rows = await db
       .select({ id: adminUsers.id, name: adminUsers.name, email: adminUsers.email, createdAt: adminUsers.createdAt })
@@ -40,6 +43,9 @@ export async function createAdminUser(
   _prev: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
+  const adminId = await getCurrentAdminId()
+  if (!adminId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
+
   const parsed = createSchema.safeParse({
     name: formData.get('name'),
     email: formData.get('email'),
@@ -74,6 +80,7 @@ export async function createAdminUser(
 
 export async function deleteAdminUser(id: string): Promise<ActionResult> {
   const currentId = await getCurrentAdminId()
+  if (!currentId) return { data: null, error: { code: 'UNAUTHORIZED', message: 'Nicht autorisiert' } }
   if (currentId === id) {
     return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Du kannst deinen eigenen Account nicht löschen.' } }
   }

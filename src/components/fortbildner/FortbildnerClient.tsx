@@ -56,6 +56,13 @@ interface FortbildnerClientProps {
   allItems: ContentItem[]
 }
 
+function getReadyStatusMsg(isReady: boolean, hasThema: boolean, hasItems: boolean): string {
+  if (isReady) return 'Alles bereit — starte mit Station 1.'
+  if (!hasThema && !hasItems) return 'Thema eingeben und Quellen laden, um alle Funktionen zu nutzen.'
+  if (!hasThema) return 'Fortbildungsthema noch ausstehend.'
+  return 'Quellen laden für bessere Analyseergebnisse (optional).'
+}
+
 function CheckIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -74,6 +81,8 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
   const selectedModuleIds = [...new Set(selectedItems.map((i) => i.modul))].sort()
 
   const isReady = !!thema.trim() && selectedItemIds.length > 0
+
+  const readyStatusMsg = getReadyStatusMsg(isReady, !!thema.trim(), selectedItemIds.length > 0)
 
   const handleLaborLightConfirm = (ids: string[]): void => {
     selectAllItems(ids)
@@ -189,13 +198,7 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
           {/* Los geht's button */}
           <div style={{ borderTop: '1px solid #E4E0E0', paddingTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <p style={{ fontSize: '12px', color: isReady ? '#16a34a' : '#918C8C', margin: 0, fontWeight: isReady ? 700 : 400 }}>
-              {isReady
-                ? 'Alles bereit — starte mit Station 1.'
-                : !thema.trim() && selectedItemIds.length === 0
-                  ? 'Thema eingeben und Quellen laden, um alle Funktionen zu nutzen.'
-                  : !thema.trim()
-                    ? 'Fortbildungsthema noch ausstehend.'
-                    : 'Quellen laden für bessere Analyseergebnisse (optional).'}
+              {readyStatusMsg}
             </p>
             <button
               type="button"
@@ -232,11 +235,9 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
         {STATIONS.map((station) => {
           const isActive = activeStation === station.id
           // Status chip text for station header
-          const statusChip = station.id === 1 && selectedItemIds.length === 0
-            ? { text: 'Ohne Quellen', warn: true }
-            : station.id <= 2 && !thema.trim()
-              ? { text: 'Kein Thema', warn: true }
-              : null
+          let statusChip: { text: string; warn: boolean } | null = null
+          if (station.id === 1 && selectedItemIds.length === 0) statusChip = { text: 'Ohne Quellen', warn: true }
+          else if (station.id <= 2 && !thema.trim()) statusChip = { text: 'Kein Thema', warn: true }
 
           return (
             <div key={station.id} id={`station-${station.id}`}>
