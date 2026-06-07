@@ -6,6 +6,7 @@ import type { ContentItem } from '@/db/schema'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
 import { MODULE_COLORS } from '@/lib/modules'
 import { LabiSpinner } from '@/components/ui/LabiSpinner'
+import { selectItemsByThema } from '@/actions/content'
 
 const KATEGORIE_LABELS: Record<string, string> = {
   Handlungsrahmen: 'Handlungsrahmen',
@@ -333,6 +334,101 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
   )
 }
 
+// ---- LAbbI Quellenauswahl-Panel ----
+interface LabiQuellenauswahlProps {
+  thema: string
+  moduleFiltered: ContentItem[]
+  onSelect: (ids: string[]) => void
+}
+
+function LabiQuellenauswahl({ thema, moduleFiltered, onSelect }: LabiQuellenauswahlProps) {
+  const [loading, setLoading] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [isError, setIsError] = useState(false)
+
+  const run = async (): Promise<void> => {
+    if (loading || moduleFiltered.length === 0) return
+    setLoading(true)
+    setMsg(null)
+    setIsError(false)
+    const effectiveThema = thema.trim() || 'KI in der Bildung'
+    const result = await selectItemsByThema(
+      effectiveThema,
+      moduleFiltered.map((item) => ({ id: item.id, modul: item.modul, quelle: item.quelle })),
+    )
+    if (result.error) {
+      setIsError(true)
+      setMsg(result.error.message)
+    } else {
+      setIsError(false)
+      onSelect(result.data)
+      setMsg(`LAbbI hat ${result.data.length} Quelle${result.data.length !== 1 ? 'n' : ''} vorgeschlagen — bitte prüfe die Auswahl.`)
+    }
+    setLoading(false)
+  }
+
+  const displayThema = thema.trim()
+  const shortThema = displayThema.length > 40 ? `${displayThema.slice(0, 40)}…` : displayThema
+
+  return (
+    <div style={{ background: '#fff', border: '2px solid #FFFC00', borderRadius: '14px', padding: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2A2623" strokeWidth="2.5" strokeLinecap="round">
+          <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+        <span style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>LAbbI · Quellenauswahl</span>
+      </div>
+      <p style={{ fontSize: '10px', color: '#6D6766', margin: '0 0 10px', lineHeight: 1.5 }}>
+        {displayThema
+          ? <>LAbbI wählt passende Quellen für <strong>{'„'}{shortThema}{'“'}</strong> aus.</>
+          : 'LAbbI wählt passende Quellen anhand Ihrer Modulauswahl aus.'}
+      </p>
+      {loading ? (
+        <div style={{ padding: '8px 0' }}>
+          <LabiSpinner label="LAbbI wählt aus…" size="sm" />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => { void run() }}
+          disabled={moduleFiltered.length === 0}
+          style={{
+            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+            fontSize: '12px', fontWeight: 700, cursor: moduleFiltered.length === 0 ? 'default' : 'pointer',
+            background: moduleFiltered.length === 0 ? '#F4F3F3' : '#FFFC00',
+            color: moduleFiltered.length === 0 ? '#918C8C' : '#2A2623',
+            border: 'none', borderRadius: '8px', padding: '9px 12px',
+            opacity: moduleFiltered.length === 0 ? 0.6 : 1,
+            transition: 'all .15s',
+          }}
+        >
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          KI-Auswahl starten
+        </button>
+      )}
+      {msg && (
+        <p style={{
+          marginTop: '8px', fontSize: '10px', lineHeight: 1.5,
+          color: isError ? '#dc2626' : '#609D0F',
+          background: isError ? '#FEF2F2' : '#f0fdf4',
+          borderRadius: '6px', padding: '6px 8px', margin: '8px 0 0',
+        }}>
+          {msg}
+        </p>
+      )}
+      {!isError && msg && (
+        <p style={{ fontSize: '9px', color: '#918C8C', marginTop: '4px', lineHeight: 1.4 }}>
+          KI-generiert · Bitte Auswahl prüfen
+        </p>
+      )}
+    </div>
+  )
+}
+
 // ---- Main Step2 ----
 interface Step2Props {
   allItems: ContentItem[]
@@ -347,6 +443,7 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
     filterMaterialform, setFilterMaterialform,
     filterMinSterne, setFilterMinSterne,
   } = useLabStore()
+
 
   const moduleFiltered = useMemo(
     () => allItems.filter((item) => (selectedModules as string[]).includes(item.modul)),
@@ -577,6 +674,13 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
             Dokument erstellen →
           </button>
         </div>
+
+        {/* LAbbI Quellenauswahl */}
+        <LabiQuellenauswahl
+          thema={thema}
+          moduleFiltered={moduleFiltered}
+          onSelect={selectAllItems}
+        />
 
         {/* LAbbI Lückenanalyse */}
         <div style={{ background: '#fff', border: '1px solid #E4E0E0', borderRadius: '14px', padding: '16px' }}>
