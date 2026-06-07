@@ -22,7 +22,7 @@ function formatDate(): string {
   return new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
-// ── Briefing fullscreen modal (unchanged) ────────────────────────────────────
+// ── Briefing fullscreen modal ────────────────────────────────────────────────
 
 function BriefingModal({ text, sources, onClose }: { text: string; sources: SourceContext[]; onClose: () => void }) {
   useEffect(() => {
@@ -84,164 +84,96 @@ function BriefingModal({ text, sources, onClose }: { text: string; sources: Sour
 
 // ── Hero card ────────────────────────────────────────────────────────────────
 
-type Tab = 'artikel' | 'analyse' | 'chat'
-
-const CHAT_SUGGESTIONS = [
-  'Forschungsstand: KI in der Lehrerbildung',
-  'Ethischer KI-Einsatz im Unterricht',
-  'Wie funktionieren große Sprachmodelle?',
-]
-
 export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
-  const [activeTab, setActiveTab] = useState<Tab>('artikel')
   const [briefingOpen, setBriefingOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
-  const [chatInitialMessage, setChatInitialMessage] = useState<string | undefined>(undefined)
 
   const title = briefingText ? extractTitle(briefingText) : null
   const date = formatDate()
 
-  const openChat = (msg?: string) => { setChatInitialMessage(msg); setChatOpen(true) }
-  const closeChat = () => { setChatOpen(false); setChatInitialMessage(undefined) }
-
-  const TAB_LABELS: Record<Tab, string> = { artikel: 'Tagesartikel', analyse: 'Analysieren', chat: 'Besprechen' }
-
   return (
     <>
-      <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 0 }}>
 
-        {/* ── Header ── */}
-        <div style={{ padding: '13px 16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Image src="/labi-hell.png" alt="LAbbI" width={30} height={30} style={{ objectFit: 'contain' }} />
+        {/* ── Header: Avatar + Name/Status/Chat-Button + Datum ── */}
+        <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {/* Avatar */}
+          <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Image src="/labi-hell.png" alt="LAbbI" width={32} height={32} style={{ objectFit: 'contain' }} />
           </span>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>LAbbI</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22C55E', display: 'inline-block', animation: 'pulse-green 1.8s ease infinite' }} />
-              <span style={{ fontSize: '10px', color: '#22C55E', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>Aktiv</span>
+
+          {/* Name + Status + Chat-Button */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff', lineHeight: 1 }}>LAbbI</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22C55E', display: 'inline-block', animation: 'pulse-green 1.8s ease infinite' }} />
+                <span style={{ fontSize: '10px', color: '#22C55E', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>Aktiv</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setChatOpen(true)}
+                style={{ fontSize: '10px', fontWeight: 600, color: 'rgba(255,255,255,0.7)', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', letterSpacing: '.03em', transition: 'border-color .12s, color .12s' }}
+                onMouseEnter={(e) => { const b = e.currentTarget; b.style.borderColor = 'rgba(255,255,255,0.4)'; b.style.color = '#fff' }}
+                onMouseLeave={(e) => { const b = e.currentTarget; b.style.borderColor = 'rgba(255,255,255,0.18)'; b.style.color = 'rgba(255,255,255,0.7)' }}
+              >
+                Chatten →
+              </button>
             </div>
           </div>
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.28)', letterSpacing: '.03em' }}>{date}</span>
+
+          {/* Datum */}
+          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)', letterSpacing: '.03em', flexShrink: 0 }}>{date}</span>
         </div>
 
-        {/* ── Tab bar ── */}
-        <div style={{ display: 'flex', background: 'rgba(0,0,0,0.18)', borderTop: '1px solid rgba(255,255,255,0.07)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          {(Object.keys(TAB_LABELS) as Tab[]).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              style={{
-                flex: 1, padding: '10px 4px', fontSize: '11px',
-                fontWeight: activeTab === tab ? 700 : 500,
-                color: activeTab === tab ? '#fff' : 'rgba(255,255,255,0.38)',
-                background: 'none', border: 'none',
-                borderBottom: `2px solid ${activeTab === tab ? '#FFFC00' : 'transparent'}`,
-                cursor: 'pointer', transition: 'color .15s',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
-              }}
-              onMouseEnter={(e) => { if (activeTab !== tab) (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.65)' }}
-              onMouseLeave={(e) => { if (activeTab !== tab) (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.38)' }}
-            >
-              {TAB_LABELS[tab]}
-              {/* Dot: new briefing available */}
-              {tab === 'artikel' && briefingText && activeTab !== 'artikel' && (
-                <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#FFFC00', display: 'inline-block', flexShrink: 0 }} />
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* ── Tab content ── */}
-        <div style={{ padding: '16px', minHeight: '148px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-
-          {/* Tagesartikel */}
-          {activeTab === 'artikel' && (
-            <button
-              type="button"
-              onClick={() => briefingText && setBriefingOpen(true)}
-              style={{
-                all: 'unset', display: 'flex', flexDirection: 'column', gap: '8px',
-                background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
-                borderLeft: '3px solid #FFFC00', borderRadius: '0 8px 8px 0',
-                padding: '12px 14px', cursor: briefingText ? 'pointer' : 'default',
-                width: '100%', boxSizing: 'border-box', transition: 'background .15s',
-              }}
-              onMouseEnter={(e) => { if (briefingText) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.10)' }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)' }}
-              aria-label={briefingText ? 'Tagesartikel öffnen' : undefined}
-            >
-              {/* Meta row — "Daily Briefing" belongs to the article, not the whole card */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#FFFC00', flexShrink: 0, animation: 'pulse-yellow 2s ease infinite' }} />
-                <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,252,0,0.7)' }}>
-                  Daily Briefing
-                </span>
-                <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', marginLeft: 'auto' }}>KI-generiert</span>
-              </div>
-              {title ? (
-                <>
-                  <p style={{ fontSize: '13px', fontWeight: 700, color: '#fff', lineHeight: 1.45, margin: 0 }}>{title}</p>
-                  <p style={{ fontSize: '10px', color: 'rgba(255,252,0,0.65)', margin: 0, letterSpacing: '.04em' }}>Artikel lesen →</p>
-                </>
-              ) : (
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.55, fontStyle: 'italic', margin: 0 }}>
-                  {itemCount} kuratierte Quellen zu KI & Bildung — Tagesartikel wird täglich aktualisiert.
-                </p>
-              )}
-            </button>
-          )}
-
-          {/* Analysieren */}
-          {activeTab === 'analyse' && (
+        {/* ── Daily Briefing Artikel ── */}
+        <button
+          type="button"
+          onClick={() => { if (briefingText) setBriefingOpen(true) }}
+          disabled={!briefingText}
+          style={{
+            all: 'unset', display: 'flex', flexDirection: 'column', gap: '7px',
+            margin: '0 16px', padding: '12px 14px',
+            background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
+            borderLeft: '3px solid #FFFC00', borderRadius: '0 8px 8px 0',
+            cursor: briefingText ? 'pointer' : 'default',
+            boxSizing: 'border-box', transition: 'background .15s',
+          }}
+          onMouseEnter={(e) => { if (briefingText) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.10)' }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)' }}
+          aria-label={briefingText ? 'Daily Briefing lesen' : undefined}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#FFFC00', flexShrink: 0, animation: 'pulse-yellow 2s ease infinite' }} />
+            <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,252,0,0.7)' }}>Daily Briefing</span>
+            <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.22)', marginLeft: 'auto' }}>KI-generiert</span>
+          </div>
+          {title ? (
             <>
-              <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, margin: 0 }}>
-                URL oder Datei eingeben — LAbbI analysiert den Inhalt und erklärt seine Relevanz für KI&nbsp;&amp;&nbsp;Bildung.
-              </p>
-              <MaterialAnalyseRow />
+              <p style={{ fontSize: '12px', fontWeight: 700, color: '#fff', lineHeight: 1.45, margin: 0 }}>{title}</p>
+              <span style={{ fontSize: '10px', color: 'rgba(255,252,0,0.6)', letterSpacing: '.04em' }}>Artikel lesen →</span>
             </>
+          ) : (
+            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.55, fontStyle: 'italic', margin: 0 }}>
+              {itemCount} kuratierte Quellen · Artikel erscheint täglich
+            </p>
           )}
+        </button>
 
-          {/* Besprechen */}
-          {activeTab === 'chat' && (
-            <>
-              <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, margin: 0 }}>
-                Wissenschaftliche Fragen zu KI&nbsp;&amp;&nbsp;Bildung — LAbbI antwortet mit Quellenangaben.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                {CHAT_SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => openChat(s)}
-                    style={{
-                      textAlign: 'left', fontSize: '11.5px', color: 'rgba(255,255,255,0.75)',
-                      background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '8px', padding: '8px 12px', cursor: 'pointer', transition: 'border-color .12s',
-                    }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.3)' }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.1)' }}
-                  >
-                    {s} →
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => openChat()}
-                  style={{ textAlign: 'left', fontSize: '11px', color: 'rgba(255,252,0,0.7)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0', letterSpacing: '.03em' }}
-                >
-                  Alle Themen & Module →
-                </button>
-              </div>
-            </>
-          )}
+        {/* ── Material analysieren ── */}
+        <div style={{ margin: '12px 16px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+            <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', whiteSpace: 'nowrap' }}>Material analysieren</span>
+            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+          </div>
+          <MaterialAnalyseRow />
         </div>
 
-        {/* ── Persistent KI-Labor CTA ── */}
+        {/* ── KI-Labor CTA ── */}
         <Link
           href="/labor"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,252,0,0.06)', textDecoration: 'none', transition: 'background .15s' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '12px 0 0', padding: '11px 16px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,252,0,0.06)', textDecoration: 'none', transition: 'background .15s' }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,252,0,0.13)' }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,252,0,0.06)' }}
         >
@@ -251,7 +183,7 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
       </div>
 
       {briefingOpen && briefingText && <BriefingModal text={briefingText} sources={sources} onClose={() => setBriefingOpen(false)} />}
-      {chatOpen && <LabiChatModal mode="general" initialMessage={chatInitialMessage} onClose={closeChat} />}
+      {chatOpen && <LabiChatModal mode="general" onClose={() => setChatOpen(false)} />}
     </>
   )
 }
