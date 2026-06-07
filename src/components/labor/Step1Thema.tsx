@@ -7,6 +7,7 @@ import { ModuleChip } from './ModuleChip'
 import { FlaskAnimation } from './FlaskAnimation'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
 import { DotLoader } from '@/components/ui/DotLoader'
+import { LabiSpinner } from '@/components/ui/LabiSpinner'
 
 const ALL_MODULES: ModuleId[] = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']
 
@@ -74,7 +75,7 @@ export function Step1Thema() {
   }
 
   const allSelected = selectedModules.length === 8
-  const fillPercent = (selectedModules.length / 8) * 100
+  const fillPercent = ((selectedModules.length + (thema.trim().length > 0 ? 1 : 0)) / 9) * 100
   const canStart = selectedModules.length > 0
 
   const handleStart = async () => {
@@ -90,8 +91,17 @@ export function Step1Thema() {
   const startResearch = () => { handleStart().catch(() => undefined) }
 
   return (
-    <div className="grid grid-cols-[1fr_260px] gap-8 items-start">
-      <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#2A2623', margin: '0 0 2px' }}>
+          Schritt 1: Thema &amp; Schwerpunkte
+        </h2>
+        <p style={{ fontSize: '12px', color: '#6D6766', margin: 0 }}>
+          Wählen Sie ein Thema und Forschungsschwerpunkte zur Auswahl passender Quellen
+        </p>
+      </div>
+      <div className="grid grid-cols-[1fr_260px] gap-8 items-start">
+        <div className="flex flex-col gap-5">
         <div className="glass rounded-2xl p-6">
           <div className="flex items-center justify-between mb-3">
             <label className="text-sm font-semibold text-bw-gray6">
@@ -136,7 +146,9 @@ export function Step1Thema() {
           {(suggestLoading || quotaError || suggestions.length > 0) && (
             <div className="mt-3 flex flex-col gap-2">
               {suggestLoading && (
-                <DotLoader label="LAbbI denkt …" />
+                <div style={{ padding: '8px 0' }}>
+                  <LabiSpinner label="LAbbI denkt …" size="sm" />
+                </div>
               )}
               {quotaError ? (
                 <div style={{ fontSize: '11px', color: '#DC2626', background: '#FEF2F2', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
@@ -166,7 +178,10 @@ export function Step1Thema() {
 
         <div className="glass rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <label className="text-sm font-semibold text-bw-gray6">Fortbildungsmodule</label>
+            <label className="text-sm font-semibold text-bw-gray6">
+              Relevante Forschungsschwerpunkte
+              <span className="ml-1 text-xs font-normal text-bw-gray4">(Mehrfachauswahl möglich)</span>
+            </label>
             <button
               type="button"
               onClick={allSelected ? clearModules : selectAllModules}
@@ -210,12 +225,13 @@ export function Step1Thema() {
         >
           {loading ? 'Starte…' : 'Recherche starten →'}
         </button>
-      </div>
+        </div>
 
-      <div>
-        <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
-      </div>
+        <div>
+          <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
+        </div>
 
+      </div>
     </div>
   )
 }
