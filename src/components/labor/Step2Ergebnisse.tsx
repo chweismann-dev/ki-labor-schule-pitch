@@ -5,6 +5,7 @@ import { useLabStore } from '@/store/useLabStore'
 import type { ContentItem } from '@/db/schema'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
 import { MODULE_COLORS } from '@/lib/modules'
+import { LabiSpinner } from '@/components/ui/LabiSpinner'
 
 const KATEGORIE_LABELS: Record<string, string> = {
   Handlungsrahmen: 'Handlungsrahmen',
@@ -205,7 +206,15 @@ function SourceCard({ item, selected, thema, onToggle }: SourceCardProps) {
                 <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
                 <circle cx="12" cy="9" r="2.5"/>
               </svg>
-              {loading ? 'LAbbI denkt…' : 'Relevanz analysieren'}
+              {loading ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <svg style={{ animation: 'labi-spin 1.1s linear infinite' }} width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+                    <circle cx="12" cy="9" r="2.5"/>
+                  </svg>
+                  Analysiere…
+                </span>
+              ) : 'Relevanz analysieren'}
             </button>
           </div>
 
@@ -219,11 +228,9 @@ function SourceCard({ item, selected, thema, onToggle }: SourceCardProps) {
               whiteSpace: 'pre-wrap',
             }}>
               {text || (
-                <span style={{ display: 'inline-flex', gap: '3px' }}>
-                  {[0, 1, 2].map((j) => (
-                    <span key={j} style={{ width: '5px', height: '5px', background: '#BBB6B5', borderRadius: '50%', animation: `dot-blink 1.2s ${j * 0.2}s ease-in-out infinite` }} />
-                  ))}
-                </span>
+                <div style={{ padding: '4px 0' }}>
+                  <LabiSpinner label="Analysiere Relevanz…" size="sm" />
+                </div>
               )}
               {text && (
                 <span style={{ display: 'block', marginTop: '6px', fontSize: '9px', color: '#918C8C', letterSpacing: '.04em' }}>
@@ -300,7 +307,15 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
         </svg>
-        {loading ? 'Analysiere…' : 'Lückenanalyse starten'}
+        {loading ? (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <svg style={{ animation: 'labi-spin 1.1s linear infinite' }} width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+              <circle cx="12" cy="9" r="2.5"/>
+            </svg>
+            Analysiere…
+          </span>
+        ) : 'Lückenanalyse starten'}
       </button>
       {text && (
         <div style={{
@@ -363,6 +378,30 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '28px', alignItems: 'start' }}>
       {/* LEFT — results */}
       <div>
+        {/* Heading */}
+        <div style={{ marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#2A2623', margin: '0 0 4px' }}>
+            Schritt 2: Materialauswahl
+          </h2>
+          <p style={{ fontSize: '12px', color: '#6D6766', margin: '0 0 8px' }}>
+            Wählen Sie besonders relevante Materialien oder lassen Sie die KI gemäß Ihrer Eingabe entscheiden
+          </p>
+          {thema && (
+            <span style={{
+              display: 'inline-flex', alignItems: 'center', gap: '5px',
+              background: '#2A2623', color: '#FFFC00',
+              fontSize: '11px', fontWeight: 600,
+              padding: '3px 10px', borderRadius: '20px',
+            }}>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+                <circle cx="12" cy="9" r="2.5"/>
+              </svg>
+              {thema.length > 60 ? `${thema.slice(0, 60)}…` : thema}
+            </span>
+          )}
+        </div>
+
         {/* Toolbar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
           <button onClick={() => setStep(1)} style={{ fontSize: '12px', color: '#6D6766', background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -548,6 +587,9 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
             </svg>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>LAbbI · Lückenanalyse</span>
           </div>
+          <p style={{ fontSize: '10px', color: '#918C8C', margin: '0 0 10px', lineHeight: 1.5 }}>
+            KI-generiert · Kann Fehler enthalten · Kein Ersatz für Primärquellen
+          </p>
           <LueckenAnalyse
             selectedModules={selectedModules}
             thema={thema}
@@ -559,6 +601,10 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
         @keyframes dot-blink {
           0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
           40% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes labi-spin {
+          from { transform: rotate(0deg); }
+          to   { transform: rotate(360deg); }
         }
       `}</style>
     </div>
