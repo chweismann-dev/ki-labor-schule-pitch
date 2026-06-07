@@ -208,7 +208,7 @@ function SourceCard({ item, selected, thema, onToggle }: SourceCardProps) {
               </svg>
               {loading ? (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <svg style={{ animation: 'labi-spin 1.1s linear infinite' }} width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <svg aria-hidden="true" style={{ animation: 'labi-spin 1.1s linear infinite' }} width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                     <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
                     <circle cx="12" cy="9" r="2.5"/>
                   </svg>
@@ -309,7 +309,7 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
         </svg>
         {loading ? (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <svg style={{ animation: 'labi-spin 1.1s linear infinite' }} width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <svg aria-hidden="true" style={{ animation: 'labi-spin 1.1s linear infinite' }} width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
               <circle cx="12" cy="9" r="2.5"/>
             </svg>
@@ -393,7 +393,7 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
               fontSize: '11px', fontWeight: 600,
               padding: '3px 10px', borderRadius: '20px',
             }}>
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
                 <circle cx="12" cy="9" r="2.5"/>
               </svg>
@@ -598,10 +598,6 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
       </div>
 
       <style>{`
-        @keyframes dot-blink {
-          0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
         @keyframes labi-spin {
           from { transform: rotate(0deg); }
           to   { transform: rotate(360deg); }
