@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import type { ContentItem } from '@/db/schema'
+import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 interface Message {
   role: 'user' | 'model'
@@ -75,9 +76,12 @@ export function SourceChatModal({ source, onClose }: Props) {
       })
 
       if (!res.ok || !res.body) {
+        const msg = res.status === 429
+          ? QUOTA_MESSAGE
+          : 'Es tut mir leid – die KI-Antwort konnte nicht geladen werden. Bitte versuchen Sie es erneut.'
         setMessages((prev) => {
           const updated = [...prev]
-          updated[updated.length - 1] = { role: 'model', content: 'Es tut mir leid – die KI-Antwort konnte nicht geladen werden. Bitte versuchen Sie es erneut.' }
+          updated[updated.length - 1] = { role: 'model', content: msg }
           return updated
         })
         return

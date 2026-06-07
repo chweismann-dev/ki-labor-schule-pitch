@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 export interface ChatMessage {
   role: 'user' | 'labi'
@@ -33,7 +34,7 @@ export function useLabiChat(defaultContext: LabiContextInput = { context: 'gener
           body: JSON.stringify({ message: text, context }),
         })
 
-        if (!res.ok || !res.body) throw new Error('Stream-Fehler')
+        if (!res.ok || !res.body) throw new Error(res.status === 429 ? 'QUOTA_EXCEEDED' : 'Stream-Fehler')
 
         const reader = res.body.getReader()
         const decoder = new TextDecoder()
@@ -48,12 +49,13 @@ export function useLabiChat(defaultContext: LabiContextInput = { context: 'gener
             return next
           })
         }
-      } catch {
+      } catch (err) {
+        const isQuota = err instanceof Error && err.message === 'QUOTA_EXCEEDED'
         setMessages((prev) => {
           const next = [...prev]
           next[next.length - 1] = {
             role: 'labi',
-            text: 'Entschuldigung, es gab einen Fehler. Bitte versuche es erneut.',
+            text: isQuota ? QUOTA_MESSAGE : 'Entschuldigung, es gab einen Fehler. Bitte versuche es erneut.',
           }
           return next
         })

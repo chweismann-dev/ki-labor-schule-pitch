@@ -5,6 +5,7 @@ import { useLabStore, type ModuleId } from '@/store/useLabStore'
 import { createResearchSession } from '@/actions/research'
 import { ModuleChip } from './ModuleChip'
 import { FlaskAnimation } from './FlaskAnimation'
+import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 const ALL_MODULES: ModuleId[] = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']
 
@@ -23,6 +24,7 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
     }),
     signal,
   })
+  if (res.status === 429) throw new Error('QUOTA_EXCEEDED')
   if (!res.ok || !res.body) return []
 
   const reader = res.body.getReader()
@@ -43,6 +45,7 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
 function useLabiThemasuche(thema: string) {
   const [rawSuggestions, setRawSuggestions] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
+  const [quotaError, setQuotaError] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
@@ -55,10 +58,14 @@ function useLabiThemasuche(thema: string) {
       abortRef.current = new AbortController()
       setLoading(true)
       setRawSuggestions([])
+      setQuotaError(false)
 
       fetchSuggestions(thema, abortRef.current.signal)
         .then((results) => { setRawSuggestions(results) })
-        .catch(() => { /* aborted or network error */ })
+        .catch((err: unknown) => {
+          if (err instanceof Error && err.name === 'AbortError') return
+          if (err instanceof Error && err.message === 'QUOTA_EXCEEDED') setQuotaError(true)
+        })
         .finally(() => { setLoading(false) })
     }, 650)
 
@@ -69,7 +76,7 @@ function useLabiThemasuche(thema: string) {
   }, [thema])
 
   const suggestions = thema.trim().length >= 6 ? rawSuggestions : []
-  return { suggestions, loading }
+  return { suggestions, loading, quotaError }
 }
 
 export function Step1Thema() {
@@ -78,7 +85,7 @@ export function Step1Thema() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  const { suggestions, loading: suggestLoading } = useLabiThemasuche(thema)
+  const { suggestions, loading: suggestLoading, quotaError } = useLabiThemasuche(thema)
 
   const allSelected = selectedModules.length === 8
   const fillPercent = (selectedModules.length / 8) * 100
@@ -128,22 +135,28 @@ export function Step1Thema() {
                     <DotLoader /> LAbbI denkt …
                   </div>
                 )}
-                {suggestions.map((s, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setThema(s)}
-                    style={{
-                      textAlign: 'left', fontSize: '12px', color: '#47403C',
-                      background: '#F4F3F3', border: '1px solid #E4E0E0',
-                      borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', transition: 'border-color .12s',
-                    }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2A2623' }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#E4E0E0' }}
-                  >
-                    {s}
-                  </button>
-                ))}
+                {quotaError ? (
+                  <div style={{ fontSize: '11px', color: '#DC2626', background: '#FEF2F2', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
+                    {QUOTA_MESSAGE}
+                  </div>
+                ) : (
+                  suggestions.map((s, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setThema(s)}
+                      style={{
+                        textAlign: 'left', fontSize: '12px', color: '#47403C',
+                        background: '#F4F3F3', border: '1px solid #E4E0E0',
+                        borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', transition: 'border-color .12s',
+                      }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2A2623' }}
+                      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#E4E0E0' }}
+                    >
+                      {s}
+                    </button>
+                  ))
+                )}
               </div>
             </div>
           )}

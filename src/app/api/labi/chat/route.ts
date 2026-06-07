@@ -4,6 +4,7 @@ import { genAI, MODEL_ID } from '@/lib/gemini'
 import { buildSystemPrompt } from '@/agents/labi'
 import { logger } from '@/lib/logger'
 import { checkRateLimit } from '@/lib/rateLimit'
+import { isGeminiQuotaError } from '@/lib/quotaError'
 
 export const runtime = 'nodejs'
 
@@ -78,6 +79,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       },
     })
   } catch (err) {
+    if (isGeminiQuotaError(err)) {
+      return new Response(JSON.stringify({ error: 'QUOTA_EXCEEDED' }), { status: 429 })
+    }
     logger.error({ err }, 'LAbbI chat stream fehlgeschlagen')
     return new Response(JSON.stringify({ error: 'AI_ERROR' }), { status: 500 })
   }

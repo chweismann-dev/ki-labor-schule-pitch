@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 import { streamSourceChat } from '@/agents/labi'
 import { logger } from '@/lib/logger'
 import { checkRateLimit } from '@/lib/rateLimit'
+import { isGeminiQuotaError } from '@/lib/quotaError'
 
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get('x-forwarded-for')
@@ -80,6 +81,12 @@ export async function POST(req: NextRequest): Promise<NextResponse | Response> {
       },
     })
   } catch (err) {
+    if (isGeminiQuotaError(err)) {
+      return NextResponse.json(
+        { error: { code: 'QUOTA_EXCEEDED', message: 'Nutzungslimit erreicht' } },
+        { status: 429 },
+      )
+    }
     logger.error({ err, sourceId }, 'LAbbI stream error')
     return NextResponse.json(
       { error: { code: 'AI_ERROR', message: 'KI-Antwort konnte nicht generiert werden' } },

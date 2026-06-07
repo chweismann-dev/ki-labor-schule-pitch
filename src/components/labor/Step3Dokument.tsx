@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useLabStore } from '@/store/useLabStore'
 import type { ContentItem } from '@/db/schema'
+import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 const MODULE_COLORS: Record<string, string> = {
   M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
@@ -106,7 +107,7 @@ async function runGenerateEinleitung(p: EinleitungParams): Promise<void> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, context: { context: 'research', thema: p.thema, moduleIds: p.selectedModules } }),
     })
-    if (!res.ok || !res.body) { p.setLabiEinleitung('Fehler beim Generieren.'); return }
+    if (!res.ok || !res.body) { p.setLabiEinleitung(res.status === 429 ? QUOTA_MESSAGE : 'Fehler beim Generieren.'); return }
     await streamToState(res.body, p.setLabiEinleitung)
     p.setEinleitungGenerated(true)
   } catch {

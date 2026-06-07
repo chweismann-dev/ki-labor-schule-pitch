@@ -3,6 +3,7 @@
 import { useMemo, useState, useCallback } from 'react'
 import { useLabStore } from '@/store/useLabStore'
 import type { ContentItem } from '@/db/schema'
+import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 const MODULE_COLORS: Record<string, string> = {
   M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
@@ -38,7 +39,7 @@ function useSourceRelevanz(thema: string) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, context: { context: 'research', thema } }),
       })
-      if (!res.ok || !res.body) { setText('Fehler beim Laden.'); return }
+      if (!res.ok || !res.body) { setText(res.status === 429 ? QUOTA_MESSAGE : 'Fehler beim Laden.'); return }
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
@@ -263,7 +264,7 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, context: { context: 'research', thema, moduleIds: selectedModules } }),
       })
-      if (!res.ok || !res.body) { setText('Fehler.'); return }
+      if (!res.ok || !res.body) { setText(res.status === 429 ? QUOTA_MESSAGE : 'Fehler.'); return }
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
