@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ContentItem } from '@/db/schema'
 import { MODULE_COLORS } from '@/lib/modules'
-import { buildDocInitialMessage } from '@/agents/labi'
+import { buildDocInitialMessage } from '@/lib/docPrompts'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
 
 type DocTyp = 'Literaturuebersicht' | 'OnePager' | 'Fortbildungsplan'
