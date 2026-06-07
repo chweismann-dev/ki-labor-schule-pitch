@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { PromptGenerator } from './PromptGenerator'
+import { DotLoader } from '@/components/ui/DotLoader'
 
 function useStreamingText() {
   const [text, setText] = useState('')
@@ -32,19 +33,6 @@ function useStreamingText() {
   }
 
   return { text, loading, run }
-}
-
-function DotLoader({ label }: { label: string }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#918C8C', padding: '8px 0' }}>
-      <span style={{ display: 'inline-flex', gap: '3px' }}>
-        {[0, 1, 2].map((j) => (
-          <span key={j} style={{ width: '5px', height: '5px', background: '#BBB6B5', borderRadius: '50%', animation: `dot-blink 1.2s ${j * 0.2}s ease-in-out infinite` }} />
-        ))}
-      </span>
-      {label}
-    </div>
-  )
 }
 
 function StreamBody({ text, loading, loadingLabel }: { text: string; loading: boolean; loadingLabel: string }) {
@@ -192,12 +180,6 @@ export function Station3({ thema }: Station3Props) {
         systemContext="Du bist ein Experte für aktive Lernmethoden, Workshop-Design und KI-Didaktik im Bildungsbereich. Erstelle Prompts, die Lehrkräfte und Fortbildner dabei unterstützen, interaktive Workshop-Aktivitäten und KI-gestützte Unterrichtsszenarien zu gestalten."
       />
 
-      <style>{`
-        @keyframes dot-blink {
-          0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
     </div>
   )
 }

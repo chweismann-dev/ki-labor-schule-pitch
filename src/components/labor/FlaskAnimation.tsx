@@ -1,11 +1,7 @@
 'use client'
 
 import type { ModuleId } from '@/store/useLabStore'
-
-const MODULE_COLORS: Record<ModuleId, string> = {
-  M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
-  M5: '#609D0F', M6: '#C761EC', M7: '#508CF1', M8: '#094954',
-}
+import { MODULE_COLORS } from '@/lib/modules'
 
 const MODULE_LABELS: Record<ModuleId, string> = {
   M1: 'KI im Bildungskontext',    M2: 'Recht & Datenschutz',

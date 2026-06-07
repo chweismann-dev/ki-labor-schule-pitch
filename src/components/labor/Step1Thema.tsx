@@ -6,6 +6,7 @@ import { createResearchSession } from '@/actions/research'
 import { ModuleChip } from './ModuleChip'
 import { FlaskAnimation } from './FlaskAnimation'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
+import { DotLoader } from '@/components/ui/DotLoader'
 
 const ALL_MODULES: ModuleId[] = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']
 
@@ -215,22 +216,6 @@ export function Step1Thema() {
         <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
       </div>
 
-      <style>{`
-        @keyframes dot-blink {
-          0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
     </div>
-  )
-}
-
-function DotLoader() {
-  return (
-    <span style={{ display: 'inline-flex', gap: '3px' }}>
-      {[0, 1, 2].map((j) => (
-        <span key={j} style={{ width: '5px', height: '5px', background: '#BBB6B5', borderRadius: '50%', animation: `dot-blink 1.2s ${j * 0.2}s ease-in-out infinite` }} />
-      ))}
-    </span>
   )
 }

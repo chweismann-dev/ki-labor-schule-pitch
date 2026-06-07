@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger'
 
 const schema = z.object({
   sessionId: z.string().uuid(),
-  typ: z.enum(['Literaturuebersicht', 'OnePager']),
+  typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
 })
 
 type Result<T> = { data: T; error: null } | { data: null; error: { code: string; message: string } }

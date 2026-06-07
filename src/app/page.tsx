@@ -21,6 +21,7 @@ export default async function HomePage() {
     .select()
     .from(contentItems)
     .orderBy(desc(contentItems.createdAt))
+    .limit(500)
 
   const rawBriefing = await getDailyBriefing(todayKey())
   const briefingText = rawBriefing != null ? stripMarkdown(rawBriefing.text) : null

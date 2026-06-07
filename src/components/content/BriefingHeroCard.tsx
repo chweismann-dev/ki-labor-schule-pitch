@@ -4,16 +4,12 @@ import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { SourceContext } from '@/agents/labi'
+import { MODULE_COLORS } from '@/lib/modules'
 
 interface Props {
   briefingText: string | null
   sources: SourceContext[]
   itemCount: number
-}
-
-const MODULE_COLORS: Record<string, string> = {
-  M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
-  M5: '#609D0F', M6: '#C761EC', M7: '#508CF1', M8: '#094954',
 }
 
 function extractTitle(text: string): string {

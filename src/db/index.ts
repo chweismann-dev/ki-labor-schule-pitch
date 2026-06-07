@@ -2,9 +2,9 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import * as schema from './schema'
 
-// DATABASE_URL is required at startup — app cannot run without DB
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL!,
-})
+const dbUrl = process.env.DATABASE_URL
+if (!dbUrl) throw new Error('DATABASE_URL fehlt in den Umgebungsvariablen')
+
+const pool = new Pool({ connectionString: dbUrl })
 
 export const db = drizzle(pool, { schema })

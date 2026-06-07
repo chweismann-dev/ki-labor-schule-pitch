@@ -3,21 +3,11 @@
 import { useState, useMemo } from 'react'
 import { SourceChatModal } from '@/components/labi/SourceChatModal'
 import type { ContentItem } from '@/db/schema'
+import { MODULE_COLORS, TYPE_STYLE } from '@/lib/modules'
+import { StarRating } from '@/components/ui/StarRating'
 
 interface Props {
   items: ContentItem[]
-}
-
-const MODULE_COLORS: Record<string, string> = {
-  M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
-  M5: '#609D0F', M6: '#C761EC', M7: '#508CF1', M8: '#094954',
-}
-
-const TYPE_STYLE: Record<string, { bg: string; color: string }> = {
-  PDF:     { bg: 'rgba(48,154,175,0.12)',  color: '#309AAF' },
-  Link:    { bg: 'rgba(221,111,6,0.12)',   color: '#DD6F06' },
-  Video:   { bg: 'rgba(80,140,241,0.12)',  color: '#508CF1' },
-  Podcast: { bg: 'rgba(199,97,236,0.12)',  color: '#C761EC' },
 }
 
 function parseQuelle(quelle: string): { title: string; author: string; year: string } {
@@ -37,17 +27,6 @@ function parseQuelle(quelle: string): { title: string; author: string; year: str
   return { title, author, year }
 }
 
-function Stars({ value }: { value: number }) {
-  return (
-    <span className="whitespace-nowrap text-[13px] tracking-tight">
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} style={{ color: i < value ? '#FFFC00' : '#BBB6B5', textShadow: i < value ? '0 0 1px rgba(0,0,0,.3)' : 'none' }}>
-          ★
-        </span>
-      ))}
-    </span>
-  )
-}
 
 const MODULE_OPTIONS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']
 const TYPE_OPTIONS = ['PDF', 'Link', 'Video', 'Podcast']
@@ -228,7 +207,7 @@ export function WissensdatenbankTable({ items }: Props) {
                     {year}
                   </td>
                   <td style={{ padding: '11px 16px' }}>
-                    <Stars value={item.sterne} />
+                    <StarRating value={item.sterne} />
                   </td>
                   <td style={{ padding: '11px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center' }}>

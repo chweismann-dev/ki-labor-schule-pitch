@@ -56,10 +56,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     const buffer = new Uint8Array(pdfBuffer)
 
-    // Nur Literaturuebersicht und OnePager in DB speichern (Fortbildungsplan hat kein DB-Enum)
-    if (typ !== 'Fortbildungsplan') {
-      await createGeneratedDocument({ sessionId, typ })
-    }
+    await createGeneratedDocument({ sessionId, typ })
 
     return new Response(buffer, {
       headers: {

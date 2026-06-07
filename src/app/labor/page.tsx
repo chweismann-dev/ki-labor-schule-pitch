@@ -8,6 +8,6 @@ export const metadata = {
 }
 
 export default async function LaborPage() {
-  const items = await db.select().from(contentItems)
+  const items = await db.select().from(contentItems).limit(500)
   return <LaborClient allItems={items} />
 }

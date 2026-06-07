@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import type { ContentItem } from '@/db/schema'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
+import { MODULE_COLORS } from '@/lib/modules'
 
 interface Message {
   role: 'user' | 'model'
@@ -13,11 +14,6 @@ interface Message {
 interface Props {
   source: Pick<ContentItem, 'id' | 'quelle' | 'zusammenfassung' | 'modul' | 'materialform' | 'sterne' | 'url'>
   onClose: () => void
-}
-
-const MODULE_COLORS: Record<string, string> = {
-  M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
-  M5: '#609D0F', M6: '#C761EC', M7: '#508CF1', M8: '#094954',
 }
 
 function parseTitle(quelle: string): { title: string; author: string } {

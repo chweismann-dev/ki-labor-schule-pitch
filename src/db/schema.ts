@@ -17,7 +17,7 @@ export const kategorieEnum = pgEnum('kategorie', [
   'Praxiserprobt',
 ])
 export const materialformEnum = pgEnum('materialform', ['PDF', 'Link', 'Video', 'Podcast'])
-export const dokumentTypEnum = pgEnum('dokument_typ', ['Literaturuebersicht', 'OnePager'])
+export const dokumentTypEnum = pgEnum('dokument_typ', ['Literaturuebersicht', 'OnePager', 'Fortbildungsplan'])
 
 export const contentItems = pgTable('content_items', {
   id: uuid('id').defaultRandom().primaryKey(),

@@ -41,3 +41,14 @@ export const MODULES: readonly ModuleInfo[] = [
     desc: 'Differenzierung, Förderung und individuelles Lernen mit KI-Werkzeugen.',
   },
 ] as const
+
+export const MODULE_COLORS: Record<string, string> = Object.fromEntries(
+  MODULES.map((m) => [m.id, m.color]),
+)
+
+export const TYPE_STYLE: Record<string, { bg: string; color: string }> = {
+  PDF:     { bg: 'rgba(48,154,175,0.12)',  color: '#309AAF' },
+  Link:    { bg: 'rgba(221,111,6,0.12)',   color: '#DD6F06' },
+  Video:   { bg: 'rgba(80,140,241,0.12)',  color: '#508CF1' },
+  Podcast: { bg: 'rgba(199,97,236,0.12)',  color: '#C761EC' },
+}

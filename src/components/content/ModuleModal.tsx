@@ -3,30 +3,14 @@
 import { useState } from 'react'
 import { Modal } from '@/components/ui/Modal'
 import { SourceChatModal } from '@/components/labi/SourceChatModal'
-import { MODULES } from '@/lib/modules'
+import { MODULES, TYPE_STYLE } from '@/lib/modules'
+import { StarRating } from '@/components/ui/StarRating'
 import type { ContentItem } from '@/db/schema'
 
 interface ModuleModalProps {
   moduleId: string
   items: ContentItem[]
   onClose: () => void
-}
-
-const TYPE_STYLE: Record<string, { bg: string; color: string }> = {
-  PDF:     { bg: 'rgba(48,154,175,0.12)',  color: '#309AAF' },
-  Link:    { bg: 'rgba(221,111,6,0.12)',   color: '#DD6F06' },
-  Video:   { bg: 'rgba(80,140,241,0.12)',  color: '#508CF1' },
-  Podcast: { bg: 'rgba(199,97,236,0.12)',  color: '#C761EC' },
-}
-
-function Stars({ value }: { value: number }) {
-  return (
-    <span className="whitespace-nowrap text-sm tracking-tight">
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} style={{ color: i < value ? '#FFFC00' : '#BBB6B5', textShadow: i < value ? '0 0 1px rgba(0,0,0,.3)' : 'none' }}>★</span>
-      ))}
-    </span>
-  )
 }
 
 export function ModuleModal({ moduleId, items, onClose }: ModuleModalProps) {
@@ -68,7 +52,7 @@ export function ModuleModal({ moduleId, items, onClose }: ModuleModalProps) {
                 {/* Top row */}
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <p className="text-sm font-medium leading-snug text-bw-gray6">{item.quelle}</p>
-                  <Stars value={item.sterne} />
+                  <StarRating value={item.sterne} />
                 </div>
 
                 {/* Badges */}

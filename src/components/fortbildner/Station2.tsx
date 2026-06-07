@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { PromptGenerator } from './PromptGenerator'
+import { DotLoader } from '@/components/ui/DotLoader'
 
 function useStreamingText() {
   const [text, setText] = useState('')
@@ -34,15 +35,6 @@ function useStreamingText() {
   return { text, loading, run }
 }
 
-function DotLoader() {
-  return (
-    <span style={{ display: 'inline-flex', gap: '3px' }}>
-      {[0, 1, 2].map((j) => (
-        <span key={j} style={{ width: '5px', height: '5px', background: '#BBB6B5', borderRadius: '50%', animation: `dot-blink 1.2s ${j * 0.2}s ease-in-out infinite` }} />
-      ))}
-    </span>
-  )
-}
 
 function StreamBody({ text, loading, placeholder }: { text: string; loading: boolean; placeholder: string }) {
   if (text) {
@@ -165,12 +157,6 @@ export function Station2({ thema }: Station2Props) {
         systemContext="Du bist ein Experte für Fortbildungsdesign und KI-gestützte Materialerstellung im Bildungsbereich. Erstelle Prompts, die Lehrkräfte und Fortbildner dabei unterstützen, hochwertiges Fortbildungsmaterial zu KI in der Bildung mit KI-Tools zu erstellen."
       />
 
-      <style>{`
-        @keyframes dot-blink {
-          0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { DotLoader } from '@/components/ui/DotLoader'
 
 interface PromptField {
   key: string
@@ -166,7 +167,7 @@ Erstelle präzise, wissenschaftlich fundierte Prompts die der Nutzer direkt in e
               margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
             }}>
-              {result || <DotLoader />}
+              {result || <DotLoader color="rgba(255,255,255,0.3)" />}
             </pre>
             {result && (
               <p style={{ marginTop: '10px', fontSize: '9px', color: 'rgba(255,255,255,0.25)', letterSpacing: '.04em' }}>
@@ -177,22 +178,6 @@ Erstelle präzise, wissenschaftlich fundierte Prompts die der Nutzer direkt in e
         )}
       </div>
 
-      <style>{`
-        @keyframes dot-blink {
-          0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
     </div>
-  )
-}
-
-function DotLoader() {
-  return (
-    <span style={{ display: 'inline-flex', gap: '3px' }}>
-      {[0, 1, 2].map((j) => (
-        <span key={j} style={{ width: '5px', height: '5px', background: 'rgba(255,255,255,0.3)', borderRadius: '50%', animation: `dot-blink 1.2s ${j * 0.2}s ease-in-out infinite` }} />
-      ))}
-    </span>
   )
 }
