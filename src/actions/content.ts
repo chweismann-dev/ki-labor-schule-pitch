@@ -152,24 +152,35 @@ export async function selectItemsByThema(
   if (!parsed.success) {
     return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Ungültige Eingabe' } }
   }
-  try {
-    const itemList = parsed.data.items
-      .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
-      .join('\n')
-    const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${parsed.data.thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
-    const model = genAI.getGenerativeModel({ model: MODEL_ID })
-    const result = await model.generateContent(prompt)
-    const text = result.response.text()
-    const numbers = text.match(/\d+/g)?.map(Number) ?? []
-    const selectedIds = numbers
-      .filter((n) => n >= 1 && n <= parsed.data.items.length)
-      .map((n) => parsed.data.items[n - 1]!.id)
-    if (selectedIds.length === 0) {
-      return { data: null, error: { code: 'AI_ERROR', message: 'Keine passenden Quellen gefunden' } }
+  const itemList = parsed.data.items
+    .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
+    .join('\n')
+  const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${parsed.data.thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
+  // gemini-2.0-flash: stabiler für strukturierte Einzel-Antworten als 2.5-flash
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const result = await model.generateContent(prompt)
+      const text = result.response.text()
+      const numbers = text.match(/\d+/g)?.map(Number) ?? []
+      const selectedIds = numbers
+        .filter((n) => n >= 1 && n <= parsed.data.items.length)
+        .map((n) => parsed.data.items[n - 1]!.id)
+      if (selectedIds.length === 0) {
+        return { data: null, error: { code: 'AI_ERROR', message: 'Keine passenden Quellen gefunden' } }
+      }
+      return { data: selectedIds, error: null }
+    } catch (err) {
+      const isRetryable = err instanceof Error && (err.message.includes('503') || err.message.includes('overloaded') || err.message.includes('high demand'))
+      if (attempt < 3 && isRetryable) {
+        await new Promise((r) => setTimeout(r, attempt * 1500))
+        continue
+      }
+      const detail = err instanceof Error ? err.message : String(err)
+      logger.error({ err, attempt }, 'selectItemsByThema fehlgeschlagen')
+      return { data: null, error: { code: 'AI_ERROR', message: detail } }
     }
-    return { data: selectedIds, error: null }
-  } catch (err) {
-    logger.error({ err }, 'selectItemsByThema fehlgeschlagen')
-    return { data: null, error: { code: 'AI_ERROR', message: 'LAbbI konnte keine Auswahl treffen' } }
   }
+  return { data: null, error: { code: 'AI_ERROR', message: 'Maximale Anzahl an Versuchen erreicht' } }
 }
