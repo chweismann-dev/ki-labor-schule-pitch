@@ -47,6 +47,16 @@ export const generatedDocuments = pgTable('generated_documents', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+export const adminUsers = pgTable('admin_users', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  passwordHash: text('password_hash').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex('admin_users_email_uniq').on(table.email),
+])
+
 export type ContentItem = typeof contentItems.$inferSelect
 export type ResearchSession = typeof researchSessions.$inferSelect
 export type GeneratedDocument = typeof generatedDocuments.$inferSelect
