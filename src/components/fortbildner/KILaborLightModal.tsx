@@ -28,6 +28,7 @@ export function KILaborLightModal({
   const [localSelected, setLocalSelected] = useState<string[]>(initialSelectedIds)
   const [isLaabbiSelecting, setIsLaabbiSelecting] = useState(false)
   const [laabbiMessage, setLaabbiMessage] = useState<string | null>(null)
+  const [laabbiIsError, setLaabbiIsError] = useState(false)
   const [hoveredModule, setHoveredModule] = useState<string | null>(null)
 
   const sortedItems = [...allItems].sort((a, b) => {
@@ -73,12 +74,15 @@ export function KILaborLightModal({
         allItems.map((item) => ({ id: item.id, modul: item.modul, quelle: item.quelle })),
       )
       if (result.error) {
-        setLaabbiMessage(`Fehler: ${result.error.message}`)
+        setLaabbiIsError(true)
+        setLaabbiMessage(result.error.message)
       } else {
+        setLaabbiIsError(false)
         setLocalSelected(result.data)
         setLaabbiMessage(`LAbbI hat ${result.data.length} Quelle${result.data.length !== 1 ? 'n' : ''} vorgeschlagen — bitte prüfe die Auswahl.`)
       }
     } catch {
+      setLaabbiIsError(true)
       setLaabbiMessage('Verbindungsfehler.')
     } finally {
       setIsLaabbiSelecting(false)
@@ -220,7 +224,7 @@ export function KILaborLightModal({
               )}
             </button>
             {laabbiMessage ? (
-              <p style={{ fontSize: '11px', color: '#47403C', margin: 0, lineHeight: 1.4 }}>{laabbiMessage}</p>
+              <p style={{ fontSize: '11px', color: laabbiIsError ? '#b45309' : '#16a34a', margin: 0, lineHeight: 1.4 }}>{laabbiMessage}</p>
             ) : (
               <p style={{ fontSize: '11px', color: '#918C8C', margin: 0, lineHeight: 1.4 }}>
                 LAbbI wählt passende Quellen für <strong style={{ color: '#47403C' }}>&bdquo;{thema}&ldquo;</strong> aus.

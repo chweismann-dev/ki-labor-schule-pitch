@@ -156,8 +156,7 @@ export async function selectItemsByThema(
     .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
     .join('\n')
   const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${parsed.data.thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
-  // gemini-2.0-flash: stabiler für strukturierte Einzel-Antworten als 2.5-flash
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+  const model = genAI.getGenerativeModel({ model: MODEL_ID })
 
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
@@ -172,15 +171,23 @@ export async function selectItemsByThema(
       }
       return { data: selectedIds, error: null }
     } catch (err) {
-      const isRetryable = err instanceof Error && (err.message.includes('503') || err.message.includes('overloaded') || err.message.includes('high demand'))
-      if (attempt < 3 && isRetryable) {
+      const msg = err instanceof Error ? err.message : String(err)
+      const isOverloaded = msg.includes('503') || msg.includes('overloaded') || msg.includes('high demand')
+      const isQuota = msg.includes('429') || msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED')
+      if (attempt < 3 && isOverloaded) {
         await new Promise((r) => setTimeout(r, attempt * 1500))
         continue
       }
-      const detail = err instanceof Error ? err.message : String(err)
       logger.error({ err, attempt }, 'selectItemsByThema fehlgeschlagen')
-      return { data: null, error: { code: 'AI_ERROR', message: detail } }
+      const friendly = isOverloaded
+        ? 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.'
+        : isQuota
+          ? 'Das API-Kontingent ist aufgebraucht — bitte später nochmal versuchen.'
+          : msg.includes('fetch') || msg.includes('network') || msg.includes('ECONNREFUSED')
+            ? 'Verbindungsproblem — bitte Internetverbindung prüfen.'
+            : 'Unbekannter Fehler beim KI-Aufruf — bitte später nochmal versuchen.'
+      return { data: null, error: { code: 'AI_ERROR', message: friendly } }
     }
   }
-  return { data: null, error: { code: 'AI_ERROR', message: 'Maximale Anzahl an Versuchen erreicht' } }
+  return { data: null, error: { code: 'AI_ERROR', message: 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.' } }
 }
