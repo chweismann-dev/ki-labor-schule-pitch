@@ -15,6 +15,7 @@ const bodySchema = z.object({
   typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
   thema: z.string().max(1000),
   itemIds: z.array(z.string().uuid()).min(1).max(200),
+  docText: z.string().max(6000).optional(),
 })
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -40,18 +41,18 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new Response('VALIDATION_ERROR', { status: 400 })
   }
 
-  const { sessionId, typ, thema, itemIds } = parsed.data
+  const { sessionId, typ, thema, itemIds, docText } = parsed.data
 
   try {
     const items = await db.select().from(contentItems).where(inArray(contentItems.id, itemIds))
 
     let pdfBuffer: Buffer
     if (typ === 'OnePager') {
-      pdfBuffer = await renderOnePager(items, thema)
+      pdfBuffer = await renderOnePager(items, thema, docText)
     } else if (typ === 'Fortbildungsplan') {
-      pdfBuffer = await renderFortbildungsplan(items, thema)
+      pdfBuffer = await renderFortbildungsplan(items, thema, docText)
     } else {
-      pdfBuffer = await renderLiteraturuebersicht(items, thema)
+      pdfBuffer = await renderLiteraturuebersicht(items, thema, docText)
     }
 
     const buffer = new Uint8Array(pdfBuffer)

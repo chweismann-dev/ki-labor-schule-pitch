@@ -39,9 +39,10 @@ function formatDate(): string {
 interface Props {
   items: ContentItem[]
   thema: string
+  planText?: string
 }
 
-export function FortbildungsplanDoc({ items, thema }: Props) {
+export function FortbildungsplanDoc({ items, thema, planText }: Props) {
   const moduleGroups = items.reduce<Record<string, ContentItem[]>>((acc, item) => {
     if (!acc[item.modul]) acc[item.modul] = []
     acc[item.modul]!.push(item)
@@ -85,6 +86,13 @@ export function FortbildungsplanDoc({ items, thema }: Props) {
             <Text style={styles.statLbl}>Dokumente & Links</Text>
           </View>
         </View>
+
+        {planText ? (
+          <View style={{ marginBottom: 16 }}>
+            <Text style={[styles.sectionTitle, { marginTop: 0 }]}>Fortbildungsinhalt</Text>
+            <Text style={{ fontSize: 9, color: '#47403C', lineHeight: 1.7 }}>{planText}</Text>
+          </View>
+        ) : null}
 
         <Text style={styles.sectionTitle}>Quellen nach Modul</Text>
 

@@ -23,9 +23,10 @@ const styles = StyleSheet.create({
 interface Props {
   items: ContentItem[]
   thema: string
+  summary?: string
 }
 
-export function OnePagerDoc({ items, thema }: Props) {
+export function OnePagerDoc({ items, thema, summary }: Props) {
   const byModule = items.reduce<Record<string, ContentItem[]>>((acc, item) => {
     acc[item.modul] = [...(acc[item.modul] ?? []), item]
     return acc
@@ -40,6 +41,12 @@ export function OnePagerDoc({ items, thema }: Props) {
             {items.length} Quellen · KI-Labor Schule · {new Date().getFullYear()}
           </Text>
         </View>
+
+        {summary ? (
+          <View style={{ marginBottom: 16, padding: '10 12', backgroundColor: '#F4F3F3', borderLeftWidth: 3, borderLeftColor: '#FFFC00', borderRadius: 2 }}>
+            <Text style={{ fontSize: 9, color: '#47403C', lineHeight: 1.65 }}>{summary}</Text>
+          </View>
+        ) : null}
 
         {Object.entries(byModule).map(([moduleId, moduleItems]) => (
           <View key={moduleId} style={styles.section}>

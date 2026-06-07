@@ -22,12 +22,18 @@ const styles = StyleSheet.create({
   headerCell: { fontSize: 9, color: '#2A2623', fontFamily: 'Helvetica-Bold' },
 })
 
+const einleitungStyle = StyleSheet.create({
+  block: { marginBottom: 16, padding: '8 10', backgroundColor: '#F4F3F3', borderLeftWidth: 3, borderLeftColor: '#FFFC00', borderRadius: 2 },
+  text: { fontSize: 9, color: '#47403C', lineHeight: 1.6 },
+})
+
 interface Props {
   items: ContentItem[]
   thema: string
+  einleitung?: string
 }
 
-export function LiteraturuebersichtDoc({ items, thema }: Props) {
+export function LiteraturuebersichtDoc({ items, thema, einleitung }: Props) {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={styles.page}>
@@ -35,6 +41,11 @@ export function LiteraturuebersichtDoc({ items, thema }: Props) {
         <Text style={styles.subtitle}>
           Thema: {thema} · {items.length} Quellen · KI-Labor Schule
         </Text>
+        {einleitung ? (
+          <View style={einleitungStyle.block}>
+            <Text style={einleitungStyle.text}>{einleitung}</Text>
+          </View>
+        ) : null}
 
         <View style={[styles.row, styles.header]}>
           <View style={styles.col1}><Text style={styles.headerCell}>Quelle (APA 7)</Text></View>

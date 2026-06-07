@@ -1,0 +1,375 @@
+'use client'
+
+import { useState, useEffect, useRef, useCallback } from 'react'
+import type { ContentItem } from '@/db/schema'
+import { MODULE_COLORS } from '@/lib/modules'
+import { buildDocInitialMessage } from '@/agents/labi'
+import { QUOTA_MESSAGE } from '@/lib/quotaError'
+
+type DocTyp = 'Literaturuebersicht' | 'OnePager' | 'Fortbildungsplan'
+
+interface Props {
+  typ: DocTyp
+  thema: string
+  selectedItems: ContentItem[]
+  sessionId: string
+  onClose: () => void
+}
+
+interface ChatMsg { role: 'user' | 'labi'; text: string }
+
+const DOC_LABELS: Record<DocTyp, string> = {
+  Literaturuebersicht: 'Literaturübersicht',
+  OnePager: 'OnePager',
+  Fortbildungsplan: 'Fortbildungsplan',
+}
+
+// ── HTML-Vorschau je Dokumenttyp ─────────────────────────────────────────────
+
+function PreviewLiteraturuebersicht({ items, thema, docText }: { items: ContentItem[]; thema: string; docText: string }) {
+  return (
+    <div style={{ fontFamily: 'Georgia, serif', fontSize: '12px', color: '#2A2623', lineHeight: 1.5 }}>
+      <div style={{ marginBottom: '10px' }}>
+        <div style={{ fontSize: '18px', fontWeight: 700, marginBottom: '3px' }}>Literaturübersicht</div>
+        <div style={{ fontSize: '11px', color: '#6D6766' }}>Thema: {thema} · {items.length} Quellen · KI-Labor Schule</div>
+      </div>
+      {docText && (
+        <div style={{ background: '#F4F3F3', borderLeft: '3px solid #FFFC00', padding: '10px 12px', marginBottom: '14px', fontSize: '11px', color: '#47403C', lineHeight: 1.65 }}>
+          {docText}
+        </div>
+      )}
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
+          <thead>
+            <tr style={{ background: '#F4F3F3' }}>
+              {['Quelle (APA 7)', 'Modul', 'Typ', 'Güte', 'Zusammenfassung'].map((h) => (
+                <th key={h} style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, borderBottom: '2px solid #E4E0E0', color: '#2A2623', whiteSpace: 'nowrap' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {items.slice(0, 8).map((item, i) => (
+              <tr key={item.id} style={{ background: i % 2 === 0 ? '#fff' : '#F9F8F8' }}>
+                <td style={{ padding: '5px 8px', borderBottom: '1px solid #E4E0E0', maxWidth: '200px', color: '#47403C' }}>{item.quelle.slice(0, 80)}{item.quelle.length > 80 ? '…' : ''}</td>
+                <td style={{ padding: '5px 8px', borderBottom: '1px solid #E4E0E0' }}>
+                  <span style={{ background: MODULE_COLORS[item.modul] ?? '#47403C', color: '#fff', fontSize: '9px', fontWeight: 700, padding: '1px 5px', borderRadius: '4px' }}>{item.modul}</span>
+                </td>
+                <td style={{ padding: '5px 8px', borderBottom: '1px solid #E4E0E0', color: '#6D6766' }}>{item.materialform}</td>
+                <td style={{ padding: '5px 8px', borderBottom: '1px solid #E4E0E0', color: '#6D6766' }}>{'★'.repeat(item.sterne)}</td>
+                <td style={{ padding: '5px 8px', borderBottom: '1px solid #E4E0E0', color: '#6D6766', maxWidth: '180px' }}>{(item.zusammenfassung ?? '').slice(0, 100)}{(item.zusammenfassung?.length ?? 0) > 100 ? '…' : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {items.length > 8 && <div style={{ fontSize: '10px', color: '#918C8C', marginTop: '6px', textAlign: 'center' }}>+ {items.length - 8} weitere Quellen im PDF</div>}
+      </div>
+    </div>
+  )
+}
+
+function PreviewOnePager({ items, thema, docText }: { items: ContentItem[]; thema: string; docText: string }) {
+  const byModule = items.reduce<Record<string, ContentItem[]>>((acc, item) => {
+    acc[item.modul] = [...(acc[item.modul] ?? []), item]; return acc
+  }, {})
+
+  return (
+    <div style={{ fontFamily: 'Helvetica, Arial, sans-serif', fontSize: '11px', color: '#2A2623' }}>
+      <div style={{ background: '#2A2623', padding: '16px 18px', borderRadius: '6px', marginBottom: '14px' }}>
+        <div style={{ fontSize: '18px', fontWeight: 700, color: '#FFFC00', marginBottom: '4px' }}>OnePager: {thema.slice(0, 60)}</div>
+        <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.65)' }}>{items.length} Quellen · KI-Labor Schule · {new Date().getFullYear()}</div>
+      </div>
+      {docText ? (
+        <div style={{ background: '#F4F3F3', borderLeft: '3px solid #FFFC00', padding: '12px 14px', marginBottom: '14px', fontSize: '11px', color: '#47403C', lineHeight: 1.7 }}>
+          {docText}
+        </div>
+      ) : (
+        <div style={{ height: '60px', background: '#F4F3F3', borderRadius: '4px', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ color: '#BBB6B5', fontSize: '11px' }}>Zusammenfassung wird generiert…</span>
+        </div>
+      )}
+      {Object.entries(byModule).map(([mod, modItems]) => (
+        <div key={mod} style={{ marginBottom: '10px' }}>
+          <div style={{ fontSize: '11px', fontWeight: 700, color: '#2A2623', borderBottom: '1px solid #FFFC00', paddingBottom: '3px', marginBottom: '6px' }}>{mod} — {modItems.length} Quellen</div>
+          {modItems.slice(0, 2).map((item) => (
+            <div key={item.id} style={{ paddingLeft: '8px', borderLeft: '2px solid #E4E0E0', marginBottom: '5px' }}>
+              <div style={{ fontSize: '9px', fontWeight: 700, color: '#2A2623' }}>{item.quelle.slice(0, 90)}{item.quelle.length > 90 ? '…' : ''}</div>
+              <div style={{ fontSize: '8px', color: '#6D6766' }}>{(item.zusammenfassung ?? '').slice(0, 120)}{(item.zusammenfassung?.length ?? 0) > 120 ? '…' : ''}</div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function PreviewFortbildungsplan({ items, thema, docText }: { items: ContentItem[]; thema: string; docText: string }) {
+  const moduleIds = [...new Set(items.map((i) => i.modul))].sort()
+  const avgSterne = Math.round(items.reduce((s, i) => s + i.sterne, 0) / items.length * 10) / 10
+
+  return (
+    <div style={{ fontFamily: 'Helvetica, Arial, sans-serif', fontSize: '11px', color: '#2A2623' }}>
+      <div style={{ height: '4px', background: '#FFFC00', borderRadius: '2px', marginBottom: '14px' }} />
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: '20px', fontWeight: 700, color: '#2A2623', marginBottom: '3px' }}>Fortbildungsplan</div>
+        <div style={{ fontSize: '11px', color: '#6D6766', marginBottom: '2px' }}>{thema || 'KI in der Bildung'} · {items.length} Quellen aus {moduleIds.length} Modulen</div>
+        <div style={{ fontSize: '9px', color: '#918C8C' }}>KI-Labor Schule · Erstellt am {new Date().toLocaleDateString('de-DE')}</div>
+      </div>
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+        {[
+          { n: items.length, l: 'Quellen' },
+          { n: moduleIds.length, l: 'Module' },
+          { n: avgSterne, l: 'Ø Bewertung' },
+        ].map(({ n, l }) => (
+          <div key={l} style={{ flex: 1, border: '1px solid #E4E0E0', borderRadius: '6px', padding: '8px 10px' }}>
+            <div style={{ fontSize: '16px', fontWeight: 700 }}>{n}</div>
+            <div style={{ fontSize: '8px', color: '#918C8C' }}>{l}</div>
+          </div>
+        ))}
+      </div>
+      {docText ? (
+        <div>
+          <div style={{ fontSize: '12px', fontWeight: 700, borderBottom: '1px solid #E4E0E0', paddingBottom: '4px', marginBottom: '8px' }}>Fortbildungsinhalt</div>
+          <div style={{ fontSize: '11px', color: '#47403C', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{docText}</div>
+        </div>
+      ) : (
+        <div style={{ height: '80px', background: '#F4F3F3', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ color: '#BBB6B5', fontSize: '11px' }}>Fortbildungsplan wird generiert…</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function DocPreviewHtml({ typ, thema, docText, items }: { typ: DocTyp; thema: string; docText: string; items: ContentItem[] }) {
+  if (typ === 'Literaturuebersicht') return <PreviewLiteraturuebersicht items={items} thema={thema} docText={docText} />
+  if (typ === 'OnePager') return <PreviewOnePager items={items} thema={thema} docText={docText} />
+  return <PreviewFortbildungsplan items={items} thema={thema} docText={docText} />
+}
+
+// ── Modal ────────────────────────────────────────────────────────────────────
+
+export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose }: Props) {
+  const [docText, setDocText] = useState('')
+  const [isStreaming, setIsStreaming] = useState(false)
+  const [chatMessages, setChatMessages] = useState<ChatMsg[]>([])
+  const [input, setInput] = useState('')
+  const [downloadLoading, setDownloadLoading] = useState(false)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
+
+  const docTextRef = useRef('')
+  const historyRef = useRef<{ role: 'user' | 'model'; text: string }[]>([])
+  const inputRef = useRef<HTMLInputElement>(null)
+  const bottomRef = useRef<HTMLDivElement>(null)
+
+  // Sync docText into ref so download always has latest
+  useEffect(() => { docTextRef.current = docText }, [docText])
+
+  // ESC closes
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [onClose])
+
+  // Scroll chat to bottom
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [chatMessages])
+
+  const streamResponse = useCallback(async (userMessage: string) => {
+    if (isStreaming) return
+    setIsStreaming(true)
+
+    const history = historyRef.current
+    setChatMessages((prev) => [...prev, { role: 'user', text: userMessage }, { role: 'labi', text: '' }])
+
+    let acc = ''
+    try {
+      const res = await fetch('/api/labi/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userMessage,
+          context: { context: 'doc', typ, thema },
+          history,
+        }),
+      })
+      if (!res.ok || !res.body) throw new Error(res.status === 429 ? 'QUOTA_EXCEEDED' : 'error')
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        acc += decoder.decode(value, { stream: true })
+        setDocText(acc)
+        setChatMessages((prev) => {
+          const next = [...prev]
+          next[next.length - 1] = { role: 'labi', text: acc }
+          return next
+        })
+      }
+      historyRef.current = [
+        ...history,
+        { role: 'user', text: userMessage },
+        { role: 'model', text: acc },
+      ]
+    } catch (err) {
+      const msg = err instanceof Error && err.message === 'QUOTA_EXCEEDED' ? QUOTA_MESSAGE : 'Fehler. Bitte versuche es erneut.'
+      setChatMessages((prev) => {
+        const next = [...prev]
+        next[next.length - 1] = { role: 'labi', text: msg }
+        return next
+      })
+    } finally {
+      setIsStreaming(false)
+      setTimeout(() => inputRef.current?.focus(), 100)
+    }
+  }, [isStreaming, typ, thema])
+
+  // Initial generation on mount
+  const initialMsgRef = useRef(buildDocInitialMessage(typ, thema, selectedItems))
+  const streamRef = useRef(streamResponse)
+  useEffect(() => { streamRef.current = streamResponse }, [streamResponse])
+  useEffect(() => { void streamRef.current(initialMsgRef.current) }, []) // intentional: only on mount
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!input.trim() || isStreaming) return
+    void streamResponse(input)
+    setInput('')
+  }
+
+  const handleDownload = async () => {
+    setDownloadLoading(true)
+    setDownloadError(null)
+    try {
+      const res = await fetch('/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          typ,
+          thema,
+          itemIds: selectedItems.map((i) => i.id),
+          docText: docTextRef.current || undefined,
+        }),
+      })
+      if (!res.ok) throw new Error('PDF-Generierung fehlgeschlagen')
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${DOC_LABELS[typ].replace(/ü/g, 'ue')}-${Date.now()}.pdf`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'Download fehlgeschlagen.')
+    } finally {
+      setDownloadLoading(false)
+    }
+  }
+
+  return (
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
+      onClick={onClose}
+    >
+      <div
+        style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '1100px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.35)' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 20px', borderBottom: '1px solid #E4E0E0', background: '#2A2623', flexShrink: 0 }}>
+          <div style={{ width: '4px', height: '24px', background: '#FFFC00', borderRadius: '2px' }} />
+          <span style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>{DOC_LABELS[typ]} · Vorschau</span>
+          {thema && <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', marginLeft: '4px' }}>– {thema}</span>}
+          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-label="Schließen">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        {/* Body: preview + chat */}
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 340px', overflow: 'hidden', minHeight: 0 }}>
+
+          {/* Left: Document preview */}
+          <div style={{ overflowY: 'auto', padding: '24px', borderRight: '1px solid #E4E0E0' }}>
+            <DocPreviewHtml typ={typ} thema={thema} docText={docText} items={selectedItems} />
+          </div>
+
+          {/* Right: Chat */}
+          <div style={{ display: 'flex', flexDirection: 'column', background: '#F4F3F3', overflow: 'hidden' }}>
+            <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', flexShrink: 0 }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>Mit LAbbI bearbeiten</div>
+              <div style={{ fontSize: '10px', color: '#6D6766', marginTop: '2px' }}>Teile LAbbI mit, was du ändern möchtest. Der Dokumenttext wird aktualisiert.</div>
+            </div>
+
+            <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {chatMessages.map((msg, i) => (
+                <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                  <div style={{
+                    maxWidth: '85%', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '2px 12px 12px 12px',
+                    padding: '8px 11px', fontSize: '11px', lineHeight: 1.55,
+                    background: msg.role === 'user' ? '#2A2623' : '#fff',
+                    color: msg.role === 'user' ? '#fff' : '#2A2623',
+                    border: msg.role === 'labi' ? '1px solid #E4E0E0' : 'none',
+                    boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+                  }}>
+                    {msg.role === 'labi' && !msg.text
+                      ? <span style={{ opacity: 0.4 }}>…</span>
+                      : msg.role === 'labi'
+                        ? <span style={{ fontSize: '10px', color: '#6D6766' }}>Dokument aktualisiert ✓</span>
+                        : msg.text
+                    }
+                  </div>
+                </div>
+              ))}
+              <div ref={bottomRef} />
+            </div>
+
+            <div style={{ padding: '8px 14px', borderTop: '1px solid #E4E0E0', fontSize: '9px', color: '#918C8C', flexShrink: 0 }}>
+              KI-generiert · Inhalte prüfen vor dem Download
+            </div>
+
+            <form onSubmit={handleSubmit} style={{ padding: '10px 14px', display: 'flex', gap: '6px', borderTop: '1px solid #E4E0E0', flexShrink: 0 }}>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="z.B. Formuliere kürzer, füge Lernziel hinzu…"
+                disabled={isStreaming}
+                style={{ flex: 1, background: '#fff', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '7px 10px', fontSize: '11px', color: '#2A2623', outline: 'none', opacity: isStreaming ? 0.6 : 1 }}
+              />
+              <button type="submit" disabled={isStreaming || !input.trim()} style={{ width: 32, height: 32, borderRadius: '8px', background: isStreaming || !input.trim() ? '#E4E0E0' : '#2A2623', border: 'none', cursor: isStreaming || !input.trim() ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label="Senden">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l3 6-3 6 12-6z" fill={isStreaming || !input.trim() ? '#BBB6B5' : '#fff'} /></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Footer: Download */}
+        <div style={{ padding: '12px 20px', borderTop: '1px solid #E4E0E0', display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+          {downloadError && <span style={{ fontSize: '11px', color: '#dc2626', flex: 1 }}>{downloadError}</span>}
+          {!downloadError && <span style={{ fontSize: '10px', color: '#918C8C', flex: 1 }}>Wenn du mit dem Inhalt zufrieden bist, lade das fertige PDF herunter.</span>}
+          <button
+            type="button"
+            onClick={() => void handleDownload()}
+            disabled={downloadLoading || isStreaming || !docText}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '8px',
+              background: downloadLoading || isStreaming || !docText ? '#E4E0E0' : '#2A2623',
+              color: downloadLoading || isStreaming || !docText ? '#918C8C' : '#fff',
+              border: 'none', borderRadius: '10px', padding: '10px 20px',
+              fontWeight: 700, fontSize: '13px',
+              cursor: downloadLoading || isStreaming || !docText ? 'not-allowed' : 'pointer',
+              transition: 'all .15s', flexShrink: 0,
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            {downloadLoading ? 'Generiere PDF…' : 'PDF herunterladen'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

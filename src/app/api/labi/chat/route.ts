@@ -33,6 +33,11 @@ const bodySchema = z.object({
       moduleIds: z.array(z.string()).optional(),
     }),
     z.object({ context: z.literal('chat'), moduleId: z.string().optional() }),
+    z.object({
+      context: z.literal('doc'),
+      typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
+      thema: z.string(),
+    }),
   ]),
   history: z.array(historyItemSchema).max(20).optional(),
 })
