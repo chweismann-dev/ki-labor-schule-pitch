@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 
 vi.mock('@/lib/gemini', () => ({
   genAI: { getGenerativeModel: vi.fn() },
-  MODEL_ID: 'gemini-flash-latest',
+  MODEL_ID: 'gemini-2.5-flash',
 }))
 
 import { buildSystemPrompt } from './labi'
