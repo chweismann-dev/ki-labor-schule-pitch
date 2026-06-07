@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { SourceContext } from '@/agents/labi'
 import { MODULE_COLORS } from '@/lib/modules'
+import { MaterialAnalyseRow } from './MaterialAnalyseRow'
 
 interface Props {
   briefingText: string | null
@@ -228,33 +229,29 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
             )}
           </button>
 
-          {/* Quick links */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-            {[
-              { icon: 'search', label: 'Quellen zu einem Thema finden', sub: 'Recherche starten' },
-              { icon: 'book', label: 'Literaturübersicht erstellen', sub: 'Dokument erzeugen' },
-            ].map((p) => (
-              <Link
-                key={p.icon}
-                href="/labor"
-                style={{ display: 'flex', alignItems: 'center', gap: '9px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '8px 11px', textDecoration: 'none' }}
-              >
-                <span style={{ width: '22px', height: '22px', borderRadius: '5px', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" strokeWidth="2" strokeLinecap="round">
-                    {p.icon === 'search'
-                      ? <><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>
-                      : <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>
-                    }
-                  </svg>
-                </span>
-                <span style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.4, flex: 1 }}>
-                  <strong style={{ color: 'rgba(255,255,255,0.95)', fontWeight: 600, display: 'block' }}>{p.sub}</strong>
-                  {p.label}
-                </span>
-                <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.25)' }}>›</span>
-              </Link>
-            ))}
-          </div>
+          {/* KI-Labor CTA */}
+          <Link
+            href="/labor"
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              background: 'rgba(255,252,0,0.12)', border: '1px solid rgba(255,252,0,0.3)',
+              borderRadius: '8px', padding: '10px 14px', textDecoration: 'none',
+              transition: 'background .15s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,252,0,0.22)' }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,252,0,0.12)' }}
+          >
+            <div>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#fff', display: 'block' }}>KI-Labor öffnen</span>
+              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)' }}>Recherche &amp; Dokumente in 3 Schritten</span>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,252,0,.9)" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </Link>
+
+          {/* Material analyse */}
+          <MaterialAnalyseRow />
         </div>
 
         {/* Input row */}
