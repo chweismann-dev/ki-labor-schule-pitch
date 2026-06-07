@@ -84,7 +84,7 @@ export function MaterialAnalyseRow() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.1)' }} />
           <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap' }}>
-            Material analysieren
+            Webseite oder Datei von LAbbI analysieren lassen
           </span>
           <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.1)' }} />
         </div>
@@ -96,7 +96,8 @@ export function MaterialAnalyseRow() {
             value={urlInput}
             onChange={(e) => { setUrlInput(e.target.value); if (fileSelected) clearFile() }}
             onKeyDown={(e) => { if (e.key === 'Enter') handleAnalyse() }}
-            placeholder="URL einfügen oder Datei wählen…"
+            placeholder="URL einfügen – LAbbI liest, fasst zusammen und beantwortet Fragen"
+            title="Füge eine Webseite (URL) ein oder lade eine PDF/Textdatei hoch. LAbbI analysiert den Inhalt, erklärt seine Relevanz für KI & Bildung und beantwortet deine Fragen dazu."
             disabled={preparing}
             style={{
               flex: 1, background: 'rgba(255,255,255,0.08)',
