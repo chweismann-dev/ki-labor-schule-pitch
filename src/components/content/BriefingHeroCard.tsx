@@ -185,13 +185,6 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
 
         {/* Briefing section */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {/* Section header */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', paddingBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#FFFC00', flexShrink: 0, animation: 'pulse-yellow 2s ease infinite' }} />
-            <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,252,0,0.85)', flex: 1 }}>Daily Briefing</span>
-            <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>{date}</span>
-          </div>
-
           {/* Clickable briefing card — only title as preview */}
           <button
             onClick={() => briefingText && setOpen(true)}
@@ -211,15 +204,16 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
           >
             {title ? (
               <>
+                <span style={{ fontSize: '8px', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,252,0,0.55)', display: 'block', marginBottom: '5px' }}>
+                  Daily Briefing · {date}
+                </span>
                 <p style={{ fontSize: '13px', fontWeight: 700, color: '#fff', lineHeight: 1.45, margin: 0 }}>
                   {title}
                 </p>
-                <p style={{ fontSize: '10px', color: 'rgba(255,252,0,0.6)', marginTop: '6px', letterSpacing: '.04em' }}>
-                  Artikel lesen →
-                </p>
-                <p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', marginTop: '4px', letterSpacing: '.03em' }}>
-                  KI-generiert · Kein Ersatz für Primärquellen
-                </p>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginTop: '6px' }}>
+                  <span style={{ fontSize: '10px', color: 'rgba(255,252,0,0.6)', letterSpacing: '.04em', flexShrink: 0 }}>Artikel lesen →</span>
+                  <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.22)', letterSpacing: '.02em' }}>KI-generiert · Kein Ersatz für Primärquellen</span>
+                </div>
               </>
             ) : (
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.55, fontStyle: 'italic', margin: 0 }}>
