@@ -87,7 +87,7 @@ export function MaterialAnalyseRow() {
             value={urlInput}
             onChange={(e) => { setUrlInput(e.target.value); if (fileSelected) clearFile() }}
             onKeyDown={(e) => { if (e.key === 'Enter') handleAnalyse() }}
-            placeholder="URL einfügen – LAbbI liest, fasst zusammen und beantwortet Fragen"
+            placeholder="URL einfügen oder Datei hochladen – LAbbI liest, fasst zusammen und beantwortet Fragen zum Material"
             title="Füge eine Webseite (URL) ein oder lade eine PDF/Textdatei hoch. LAbbI analysiert den Inhalt, erklärt seine Relevanz für KI & Bildung und beantwortet deine Fragen dazu."
             disabled={preparing}
             style={{
