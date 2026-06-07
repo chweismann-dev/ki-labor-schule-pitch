@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { MODULE_COLORS, MODULES } from '@/lib/modules'
 import { DotLoader } from '@/components/ui/DotLoader'
+import { selectItemsByThema } from '@/actions/content'
 import type { ContentItem } from '@/db/schema'
 
 interface KILaborLightModalProps {
@@ -62,34 +63,16 @@ export function KILaborLightModal({
     setIsLaabbiSelecting(true)
     setLaabbiMessage(null)
     try {
-      const itemList = allItems
-        .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
-        .join('\n')
-      const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
-      const res = await fetch('/api/labi/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: prompt, context: { context: 'general' } }),
-      })
-      if (!res.ok || !res.body) { setLaabbiMessage('Fehler bei der Anfrage.'); return }
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let acc = ''
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        acc += decoder.decode(value, { stream: true })
-      }
-      const numbers = acc.match(/\d+/g)?.map(Number) ?? []
-      const selectedIds = numbers
-        .filter((n) => n >= 1 && n <= allItems.length)
-        .map((n) => allItems[n - 1]!.id)
-      if (selectedIds.length === 0) {
-        setLaabbiMessage('LAbbI konnte keine passenden Quellen bestimmen.')
+      const result = await selectItemsByThema(
+        thema,
+        allItems.map((item) => ({ id: item.id, modul: item.modul, quelle: item.quelle })),
+      )
+      if (result.error) {
+        setLaabbiMessage(`Fehler: ${result.error.message}`)
       } else {
-        setLocalSelected(selectedIds)
+        setLocalSelected(result.data)
         setActiveModules(availableModules)
-        setLaabbiMessage(`LAbbI hat ${selectedIds.length} Quelle${selectedIds.length !== 1 ? 'n' : ''} vorgeschlagen — bitte prüfe die Auswahl.`)
+        setLaabbiMessage(`LAbbI hat ${result.data.length} Quelle${result.data.length !== 1 ? 'n' : ''} vorgeschlagen — bitte prüfe die Auswahl.`)
       }
     } catch {
       setLaabbiMessage('Verbindungsfehler.')

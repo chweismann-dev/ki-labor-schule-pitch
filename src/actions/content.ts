@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { logger } from '@/lib/logger'
+import { genAI, MODEL_ID } from '@/lib/gemini'
 import type { ContentItem } from '@/db/schema'
 
 type ActionResult<T = void> = { data: T; error: null } | { data: null; error: { code: string; message: string } }
@@ -135,5 +136,40 @@ export async function getContentItemsForAdmin(opts: {
   } catch (err) {
     logger.error({ err }, 'getContentItemsForAdmin: DB-Fehler')
     return { data: null, error: { code: 'INTERNAL_ERROR', message: 'Daten konnten nicht geladen werden.' } }
+  }
+}
+
+const selectSchema = z.object({
+  thema: z.string().min(1).max(500),
+  items: z.array(z.object({ id: z.string(), modul: z.string(), quelle: z.string() })).min(1).max(200),
+})
+
+export async function selectItemsByThema(
+  thema: string,
+  items: { id: string; modul: string; quelle: string }[],
+): Promise<ActionResult<string[]>> {
+  const parsed = selectSchema.safeParse({ thema, items })
+  if (!parsed.success) {
+    return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Ungültige Eingabe' } }
+  }
+  try {
+    const itemList = parsed.data.items
+      .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
+      .join('\n')
+    const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${parsed.data.thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
+    const model = genAI.getGenerativeModel({ model: MODEL_ID })
+    const result = await model.generateContent(prompt)
+    const text = result.response.text()
+    const numbers = text.match(/\d+/g)?.map(Number) ?? []
+    const selectedIds = numbers
+      .filter((n) => n >= 1 && n <= parsed.data.items.length)
+      .map((n) => parsed.data.items[n - 1]!.id)
+    if (selectedIds.length === 0) {
+      return { data: null, error: { code: 'AI_ERROR', message: 'Keine passenden Quellen gefunden' } }
+    }
+    return { data: selectedIds, error: null }
+  } catch (err) {
+    logger.error({ err }, 'selectItemsByThema fehlgeschlagen')
+    return { data: null, error: { code: 'AI_ERROR', message: 'LAbbI konnte keine Auswahl treffen' } }
   }
 }
