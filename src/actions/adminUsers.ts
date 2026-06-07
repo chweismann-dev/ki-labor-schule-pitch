@@ -7,6 +7,7 @@ import { adminUsers } from '@/db/schema'
 import { hashPassword } from '@/lib/adminPassword'
 import { getCurrentAdminId } from '@/actions/auth'
 import { logger } from '@/lib/logger'
+import type { ActionResult } from '@/lib/actionResult'
 
 export type AdminUserRow = {
   id: string
@@ -14,8 +15,6 @@ export type AdminUserRow = {
   email: string
   createdAt: Date
 }
-
-type ActionResult<T = void> = { data: T; error: null } | { data: null; error: { code: string; message: string } }
 
 const createSchema = z.object({
   name: z.string().min(1).max(80),

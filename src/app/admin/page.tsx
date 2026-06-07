@@ -1,6 +1,7 @@
 import { count } from 'drizzle-orm'
 import { db } from '@/db/index'
 import { contentItems, adminUsers } from '@/db/schema'
+import { MODULE_COLORS } from '@/lib/modules'
 
 export const metadata = { title: 'Dashboard | KI-Labor Admin' }
 
@@ -21,10 +22,6 @@ export default async function AdminDashboardPage() {
 
   const maxModulCount = Math.max(...byModul.map((r) => Number(r.n)), 1)
 
-  const MODULE_COLORS: Record<string, string> = {
-    M1: '#309AAF', M2: '#68108C', M3: '#DD6F06', M4: '#FD4D4D',
-    M5: '#609D0F', M6: '#C761EC', M7: '#508CF1', M8: '#094954',
-  }
   const FORM_COLORS: Record<string, string> = {
     PDF: '#309AAF', Link: '#DD6F06', Video: '#508CF1', Podcast: '#C761EC',
   }

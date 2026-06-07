@@ -268,9 +268,11 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
       isRunningRef.current = false
       setIsStreaming(false)
     }
-  }, [typ, thema, selectedItems])
+  }, [typ, thema, selectedItems, isLiteratur])
 
   useEffect(() => {
+    // Intentional: streamDocInit is async and called once on mount (protected by isRunningRef)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void streamDocInit()
   }, [streamDocInit])
 
@@ -321,6 +323,121 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
   // Chat panel becomes available once the document text has been generated
   const isChatReady = docText !== '' && !isInitialLoading
 
+  const renderMessageContent = (msg: (typeof chatMessages)[0]) => {
+    const isLabiLoading = msg.role === 'labi' && !msg.text
+    if (isLabiLoading) {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', opacity: 0.8 }}>
+          <svg aria-hidden="true" style={{ animation: 'labi-spin 1.1s linear infinite' }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6D6766" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          <span style={{ fontSize: '10px', color: '#6D6766' }}>LAbbI schreibt…</span>
+        </span>
+      )
+    }
+
+    if (msg.role === 'labi') {
+      return <span style={{ fontSize: '10px', color: '#6D6766' }}>Dokument aktualisiert ✓</span>
+    }
+
+    return msg.text
+  }
+
+  const renderRightPanel = () => {
+    if (isLiteratur) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '16px', padding: '28px 20px', textAlign: 'center' }}>
+          <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#2A2623', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFC00" strokeWidth="2.5" strokeLinecap="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <p style={{ fontSize: '13px', fontWeight: 700, color: '#2A2623', margin: '0 0 6px' }}>Bereit zum Download</p>
+            <p style={{ fontSize: '11px', color: '#6D6766', margin: 0, lineHeight: 1.5 }}>{selectedItems.length} Quellen aus der Wissensdatenbank werden als tabellarische Literaturübersicht exportiert.</p>
+          </div>
+          <p style={{ fontSize: '10px', color: '#BBB6B5', margin: 0 }}>Kein KI-Inhalt — nur kuratierte Quellen</p>
+        </div>
+      )
+    }
+
+    if (isInitialLoading) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '16px', padding: '32px 24px' }}>
+          <LabiSpinner label="LAbbI generiert dein Dokument…" size="md" />
+          <p style={{ fontSize: '10px', color: '#BBB6B5', margin: 0, textAlign: 'center', maxWidth: '180px', lineHeight: 1.5 }}>
+            Das kann einige Sekunden dauern. KI-Inhalte bitte vor dem Download prüfen.
+          </p>
+        </div>
+      )
+    }
+
+    return (
+      <>
+        {isChatReady && (
+          <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', flexShrink: 0 }}>
+            <div style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>Mit LAbbI bearbeiten</div>
+            <div style={{ fontSize: '10px', color: '#6D6766', marginTop: '2px' }}>Teile LAbbI mit, was du ändern möchtest. Der Dokumenttext wird aktualisiert.</div>
+          </div>
+        )}
+
+        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {visibleMessages.map((msg, i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+              <div style={{
+                maxWidth: '85%', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '2px 12px 12px 12px',
+                padding: '8px 11px', fontSize: '11px', lineHeight: 1.55,
+                background: msg.role === 'user' ? '#2A2623' : '#fff',
+                color: msg.role === 'user' ? '#fff' : '#2A2623',
+                border: msg.role === 'labi' ? '1px solid #E4E0E0' : 'none',
+                boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+              }}>
+                {renderMessageContent(msg)}
+              </div>
+            </div>
+          ))}
+          <div ref={bottomRef} />
+        </div>
+
+        <div style={{ padding: '8px 14px', borderTop: '1px solid #E4E0E0', fontSize: '9px', color: '#918C8C', flexShrink: 0 }}>
+          KI-generiert · Inhalte prüfen vor dem Download
+        </div>
+
+        <form onSubmit={handleSubmit} style={{ padding: '8px 14px', borderTop: '1px solid #E4E0E0', display: 'flex', gap: '4px', flexShrink: 0 }}>
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Änderungen mitteilen…"
+            disabled={isStreaming}
+            style={{
+              flex: 1, border: '1px solid #E4E0E0', borderRadius: '4px', padding: '6px 8px',
+              fontSize: '11px', fontFamily: 'inherit', color: '#2A2623',
+              background: isStreaming ? '#E4E0E0' : '#fff',
+              opacity: isStreaming ? 0.6 : 1,
+              cursor: isStreaming ? 'not-allowed' : 'text',
+            }}
+          />
+          <button
+            type="submit"
+            disabled={isStreaming || !input.trim()}
+            style={{
+              background: !isStreaming && input.trim() ? '#FFFC00' : '#E4E0E0',
+              border: 'none', borderRadius: '4px', padding: '6px 10px', fontSize: '11px',
+              fontWeight: 600, color: '#2A2623', cursor: !isStreaming && input.trim() ? 'pointer' : 'not-allowed',
+              transition: 'all 100ms',
+            }}
+          >
+            Senden
+          </button>
+        </form>
+      </>
+    )
+  }
+
   return (
     <div
       style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
@@ -360,90 +477,7 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
 
           {/* Right: info panel (Literaturübersicht) or chat (others) */}
           <div style={{ display: 'flex', flexDirection: 'column', background: '#F4F3F3', overflow: 'hidden' }}>
-            {isLiteratur ? (
-              /* Literaturübersicht: no AI generation — just a summary */
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '16px', padding: '28px 20px', textAlign: 'center' }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#2A2623', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFC00" strokeWidth="2.5" strokeLinecap="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-                  </svg>
-                </div>
-                <div>
-                  <p style={{ fontSize: '13px', fontWeight: 700, color: '#2A2623', margin: '0 0 6px' }}>Bereit zum Download</p>
-                  <p style={{ fontSize: '11px', color: '#6D6766', margin: 0, lineHeight: 1.5 }}>{selectedItems.length} Quellen aus der Wissensdatenbank werden als tabellarische Literaturübersicht exportiert.</p>
-                </div>
-                <p style={{ fontSize: '10px', color: '#BBB6B5', margin: 0 }}>Kein KI-Inhalt — nur kuratierte Quellen</p>
-              </div>
-            ) : isInitialLoading ? (
-              /* Loading state while LAbbI generates the document */
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '16px', padding: '32px 24px' }}>
-                <LabiSpinner label="LAbbI generiert dein Dokument…" size="md" />
-                <p style={{ fontSize: '10px', color: '#BBB6B5', margin: 0, textAlign: 'center', maxWidth: '180px', lineHeight: 1.5 }}>
-                  Das kann einige Sekunden dauern. KI-Inhalte bitte vor dem Download prüfen.
-                </p>
-              </div>
-            ) : (
-              /* Chat panel after generation is complete */
-              <>
-                {isChatReady && (
-                  <div style={{ padding: '12px 14px', borderBottom: '1px solid #E4E0E0', flexShrink: 0 }}>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>Mit LAbbI bearbeiten</div>
-                    <div style={{ fontSize: '10px', color: '#6D6766', marginTop: '2px' }}>Teile LAbbI mit, was du ändern möchtest. Der Dokumenttext wird aktualisiert.</div>
-                  </div>
-                )}
-
-                <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {visibleMessages.map((msg, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                      <div style={{
-                        maxWidth: '85%', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '2px 12px 12px 12px',
-                        padding: '8px 11px', fontSize: '11px', lineHeight: 1.55,
-                        background: msg.role === 'user' ? '#2A2623' : '#fff',
-                        color: msg.role === 'user' ? '#fff' : '#2A2623',
-                        border: msg.role === 'labi' ? '1px solid #E4E0E0' : 'none',
-                        boxShadow: '0 1px 3px rgba(0,0,0,.06)',
-                      }}>
-                        {msg.role === 'labi' && !msg.text
-                          ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', opacity: 0.8 }}>
-                              <svg aria-hidden="true" style={{ animation: 'labi-spin 1.1s linear infinite' }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6D6766" strokeWidth="2.5" strokeLinecap="round">
-                                <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
-                                <circle cx="12" cy="9" r="2.5"/>
-                              </svg>
-                              <span style={{ fontSize: '10px', color: '#6D6766' }}>LAbbI schreibt…</span>
-                            </span>
-                          )
-                          : msg.role === 'labi'
-                            ? <span style={{ fontSize: '10px', color: '#6D6766' }}>Dokument aktualisiert ✓</span>
-                            : msg.text
-                        }
-                      </div>
-                    </div>
-                  ))}
-                  <div ref={bottomRef} />
-                </div>
-
-                <div style={{ padding: '8px 14px', borderTop: '1px solid #E4E0E0', fontSize: '9px', color: '#918C8C', flexShrink: 0 }}>
-                  KI-generiert · Inhalte prüfen vor dem Download
-                </div>
-
-                <form onSubmit={handleSubmit} style={{ padding: '10px 14px', display: 'flex', gap: '6px', borderTop: '1px solid #E4E0E0', flexShrink: 0 }}>
-                  <input
-                    ref={inputRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="z.B. Formuliere kürzer, füge Lernziel hinzu…"
-                    disabled={isStreaming}
-                    style={{ flex: 1, background: '#fff', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '7px 10px', fontSize: '11px', color: '#2A2623', outline: 'none', opacity: isStreaming ? 0.6 : 1 }}
-                  />
-                  <button type="submit" disabled={isStreaming || !input.trim()} style={{ width: 32, height: 32, borderRadius: '8px', background: isStreaming || !input.trim() ? '#E4E0E0' : '#2A2623', border: 'none', cursor: isStreaming || !input.trim() ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label="Senden">
-                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l3 6-3 6 12-6z" fill={isStreaming || !input.trim() ? '#BBB6B5' : '#fff'} /></svg>
-                  </button>
-                </form>
-              </>
-            )}
+            {renderRightPanel()}
           </div>
         </div>
 

@@ -5,11 +5,10 @@ import { z } from 'zod'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { logger } from '@/lib/logger'
-import { genAI, MODEL_ID } from '@/lib/gemini'
+import { genAI, MODEL_ID, callGeminiWithRetry, friendlyGeminiError } from '@/lib/gemini'
 import { getCurrentAdminId } from '@/actions/auth'
 import type { ContentItem } from '@/db/schema'
-
-type ActionResult<T = void> = { data: T; error: null } | { data: null; error: { code: string; message: string } }
+import type { ActionResult } from '@/lib/actionResult'
 
 const MODULS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'] as const
 const KATEGORIEN = ['Handlungsrahmen', 'Evidenzbasiert', 'Qualitaetsgesichert', 'Perspektivgebend', 'Praxiserprobt'] as const
@@ -152,15 +151,6 @@ export async function getContentItemsForAdmin(opts: {
   }
 }
 
-function friendlyAiError(msg: string, isOverloaded: boolean, isQuota: boolean): string {
-  if (isOverloaded) return 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.'
-  if (isQuota) return 'Das API-Kontingent ist aufgebraucht — bitte später nochmal versuchen.'
-  if (msg.includes('fetch') || msg.includes('network') || msg.includes('ECONNREFUSED')) {
-    return 'Verbindungsproblem — bitte Internetverbindung prüfen.'
-  }
-  return 'Unbekannter Fehler beim KI-Aufruf — bitte später nochmal versuchen.'
-}
-
 const selectSchema = z.object({
   thema: z.string().min(1).max(500),
   items: z.array(z.object({ id: z.string(), modul: z.string(), quelle: z.string() })).min(1).max(200),
@@ -180,29 +170,18 @@ export async function selectItemsByThema(
   const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${parsed.data.thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
   const model = genAI.getGenerativeModel({ model: MODEL_ID })
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const result = await model.generateContent(prompt)
-      const text = result.response.text()
-      const numbers = text.match(/\d+/g)?.map(Number) ?? []
-      const selectedIds = numbers
-        .filter((n) => n >= 1 && n <= parsed.data.items.length)
-        .map((n) => parsed.data.items[n - 1]!.id)
-      if (selectedIds.length === 0) {
-        return { data: null, error: { code: 'AI_ERROR', message: 'Keine passenden Quellen gefunden' } }
-      }
-      return { data: selectedIds, error: null }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
-      const isOverloaded = msg.includes('503') || msg.includes('overloaded') || msg.includes('high demand')
-      const isQuota = msg.includes('429') || msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED')
-      if (attempt < 3 && isOverloaded) {
-        await new Promise((r) => setTimeout(r, attempt * 1500))
-        continue
-      }
-      logger.error({ err, attempt }, 'selectItemsByThema fehlgeschlagen')
-      return { data: null, error: { code: 'AI_ERROR', message: friendlyAiError(msg, isOverloaded, isQuota) } }
+  try {
+    const text = await callGeminiWithRetry(model, prompt)
+    const numbers = text.match(/\d+/g)?.map(Number) ?? []
+    const selectedIds = numbers
+      .filter((n) => n >= 1 && n <= parsed.data.items.length)
+      .map((n) => parsed.data.items[n - 1]!.id)
+    if (selectedIds.length === 0) {
+      return { data: null, error: { code: 'AI_ERROR', message: 'Keine passenden Quellen gefunden' } }
     }
+    return { data: selectedIds, error: null }
+  } catch (err) {
+    logger.error({ err }, 'selectItemsByThema fehlgeschlagen')
+    return { data: null, error: { code: 'AI_ERROR', message: friendlyGeminiError(err) } }
   }
-  return { data: null, error: { code: 'AI_ERROR', message: 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.' } }
 }

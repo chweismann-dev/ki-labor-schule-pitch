@@ -55,7 +55,7 @@ function PromptCard({ entry }: { entry: PromptEntry }) {
     startTransition(async () => {
       const result = await savePromptOverride(entry.key, localContent)
       if (result.error) {
-        setSaveMsg({ ok: false, text: result.error })
+        setSaveMsg({ ok: false, text: result.error.message })
       } else {
         setSaveMsg({ ok: true, text: 'Gespeichert' })
         setEditMode(false)
@@ -68,7 +68,7 @@ function PromptCard({ entry }: { entry: PromptEntry }) {
     startTransition(async () => {
       const result = await deletePromptOverride(entry.key)
       if (result.error) {
-        setSaveMsg({ ok: false, text: result.error })
+        setSaveMsg({ ok: false, text: result.error.message })
       } else {
         setLocalContent(entry.defaultText)
         setEditMode(false)

@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import { GoogleGenerativeAI, type GenerativeModel } from '@google/generative-ai'
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY fehlt in den Umgebungsvariablen')
@@ -7,3 +7,43 @@ if (!process.env.GEMINI_API_KEY) {
 export const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
 export const MODEL_ID = 'gemini-2.5-flash'
+
+function classifyGeminiError(err: unknown): { isOverloaded: boolean; isQuota: boolean } {
+  const msg = err instanceof Error ? err.message : String(err)
+  return {
+    isOverloaded: msg.includes('503') || msg.includes('overloaded') || msg.includes('high demand'),
+    isQuota: msg.includes('429') || msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED'),
+  }
+}
+
+export function friendlyGeminiError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err)
+  const { isOverloaded, isQuota } = classifyGeminiError(err)
+  if (isOverloaded) return 'LAbbI ist gerade überlastet — bitte in 1–2 Minuten nochmal versuchen.'
+  if (isQuota) return 'Das API-Kontingent ist aufgebraucht — bitte später nochmal versuchen.'
+  if (msg.includes('fetch') || msg.includes('network') || msg.includes('ECONNREFUSED')) {
+    return 'Verbindungsproblem — bitte Internetverbindung prüfen.'
+  }
+  return 'Unbekannter Fehler beim KI-Aufruf — bitte später nochmal versuchen.'
+}
+
+export async function callGeminiWithRetry(
+  model: GenerativeModel,
+  prompt: string,
+  maxAttempts = 3,
+): Promise<string> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const result = await model.generateContent(prompt)
+      return result.response.text()
+    } catch (err) {
+      const { isOverloaded } = classifyGeminiError(err)
+      if (attempt < maxAttempts && isOverloaded) {
+        await new Promise((r) => setTimeout(r, attempt * 1500))
+        continue
+      }
+      throw err
+    }
+  }
+  throw new Error('Max attempts exceeded')
+}

@@ -39,7 +39,7 @@ function NewDocForm({ onCreated }: { onCreated: () => void }) {
     startTransition(async () => {
       const result = await createRagDocument({ name, description, content, scopes })
       if (result.error) {
-        setError(result.error)
+        setError(result.error.message)
       } else {
         setName('')
         setDescription('')
