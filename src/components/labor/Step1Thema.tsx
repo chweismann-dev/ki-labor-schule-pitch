@@ -16,6 +16,26 @@ const MODULE_LABELS: Record<ModuleId, string> = {
   M5: 'Naturwissenschaften', M6: 'KI & Kreativität', M7: 'KI & Gesellschaft', M8: 'KI-Forschung',
 }
 
+async function readStreamText(body: ReadableStream<Uint8Array>): Promise<string> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    text += decoder.decode(value, { stream: true })
+  }
+  return text
+}
+
+function parseNumberedList(raw: string): string[] {
+  return raw
+    .split('\n')
+    .map((l) => l.replace(/^\d+\.\s*/, '').replace(/\*\*/g, '').trim())
+    .filter((l) => l.length > 5)
+    .slice(0, 3)
+}
+
 async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<string[]> {
   const prompt = thema.trim().length > 0
     ? `Ich möchte "${thema}" als Forschungsthema nutzen. Schlage mir 3 konkrete, wissenschaftliche Themenformulierungen vor (je max. 12 Wörter). Antworte NUR mit einer nummerierten Liste ohne Erklärungen.`
@@ -32,20 +52,102 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
   })
   if (res.status === 429) throw new Error('QUOTA_EXCEEDED')
   if (!res.ok || !res.body) return []
+  const text = await readStreamText(res.body)
+  return parseNumberedList(text)
+}
 
-  const reader = res.body.getReader()
-  const decoder = new TextDecoder()
-  let text = ''
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    text += decoder.decode(value, { stream: true })
-  }
-  return text
-    .split('\n')
-    .map((l) => l.replace(/^\d+\.\s*/, '').replace(/\*\*/g, '').trim())
-    .filter((l) => l.length > 5)
-    .slice(0, 3)
+interface SuggestionsPanelProps {
+  suggestLoading: boolean
+  quotaError: boolean
+  suggestions: string[]
+  onSelect: (s: string) => void
+}
+
+function SuggestionsPanel({ suggestLoading, quotaError, suggestions, onSelect }: SuggestionsPanelProps) {
+  if (!suggestLoading && !quotaError && suggestions.length === 0) return null
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      {suggestLoading && (
+        <div style={{ padding: '8px 0' }}>
+          <LabiSpinner label="LAbbI denkt …" size="sm" />
+        </div>
+      )}
+      {quotaError ? (
+        <div style={{ fontSize: '11px', color: '#DC2626', background: '#FEF2F2', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
+          {QUOTA_MESSAGE}
+        </div>
+      ) : (
+        suggestions.map((s, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onSelect(s)}
+            style={{
+              textAlign: 'left', fontSize: '12px', color: '#47403C',
+              background: '#F4F3F3', border: '1px solid #E4E0E0',
+              borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', transition: 'border-color .12s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2A2623' }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#E4E0E0' }}
+          >
+            {s}
+          </button>
+        ))
+      )}
+    </div>
+  )
+}
+
+function handleSuggestError(
+  err: unknown,
+  setQuotaError: (v: boolean) => void,
+): void {
+  if (err instanceof Error && err.name === 'AbortError') return
+  if (err instanceof Error && err.message === 'QUOTA_EXCEEDED') setQuotaError(true)
+}
+
+interface ModuleSectionProps {
+  selectedModules: ModuleId[]
+  allSelected: boolean
+  onToggle: (id: ModuleId) => void
+  onSelectAll: () => void
+  onClear: () => void
+}
+
+function ModuleSection({ selectedModules, allSelected, onToggle, onSelectAll, onClear }: ModuleSectionProps) {
+  return (
+    <div className="glass rounded-2xl p-6">
+      <div className="flex items-center justify-between mb-4">
+        <label className="text-sm font-semibold text-bw-gray6">
+          Relevante Forschungsschwerpunkte
+          <span className="ml-1 text-xs font-normal text-bw-gray4">(Mehrfachauswahl möglich)</span>
+        </label>
+        <button
+          type="button"
+          onClick={allSelected ? onClear : onSelectAll}
+          style={{
+            fontSize: '11px', fontWeight: 600, cursor: 'pointer',
+            color: allSelected ? '#2A2623' : '#6D6766',
+            background: allSelected ? '#FFFC00' : 'transparent',
+            border: '1px solid', borderColor: allSelected ? '#FFFC00' : '#BBB6B5',
+            borderRadius: '12px', padding: '3px 10px', transition: 'all .15s',
+          }}
+        >
+          {allSelected ? 'Auswahl aufheben' : 'Alle auswählen'}
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {ALL_MODULES.map((id) => (
+          <ModuleChip key={id} moduleId={id} selected={selectedModules.includes(id)} onClick={() => onToggle(id)} />
+        ))}
+      </div>
+      {selectedModules.length > 0 && (
+        <p className="mt-3 text-xs text-bw-gray4">
+          {selectedModules.map((m) => MODULE_LABELS[m]).join(' · ')}
+        </p>
+      )}
+    </div>
+  )
 }
 
 export function Step1Thema() {
@@ -67,15 +169,13 @@ export function Step1Thema() {
 
     fetchSuggestions(thema, abortRef.current.signal)
       .then((results) => { setSuggestions(results) })
-      .catch((err: unknown) => {
-        if (err instanceof Error && err.name === 'AbortError') return
-        if (err instanceof Error && err.message === 'QUOTA_EXCEEDED') setQuotaError(true)
-      })
+      .catch((err: unknown) => handleSuggestError(err, setQuotaError))
       .finally(() => { setSuggestLoading(false) })
   }
 
   const allSelected = selectedModules.length === 8
-  const fillPercent = ((selectedModules.length + (thema.trim().length > 0 ? 1 : 0)) / 9) * 100
+  const hasThema = thema.trim().length > 0
+  const fillPercent = ((selectedModules.length + (hasThema ? 1 : 0)) / 9) * 100
   const canStart = selectedModules.length > 0
 
   const handleStart = async () => {
@@ -142,71 +242,21 @@ export function Step1Thema() {
             maxLength={1000}
             className="w-full text-sm border border-bw-gray2 rounded-lg px-4 py-3 focus:outline-none focus:border-bw-black resize-none"
           />
-
-          {(suggestLoading || quotaError || suggestions.length > 0) && (
-            <div className="mt-3 flex flex-col gap-2">
-              {suggestLoading && (
-                <div style={{ padding: '8px 0' }}>
-                  <LabiSpinner label="LAbbI denkt …" size="sm" />
-                </div>
-              )}
-              {quotaError ? (
-                <div style={{ fontSize: '11px', color: '#DC2626', background: '#FEF2F2', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
-                  {QUOTA_MESSAGE}
-                </div>
-              ) : (
-                suggestions.map((s, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => { setThema(s); setSuggestions([]) }}
-                    style={{
-                      textAlign: 'left', fontSize: '12px', color: '#47403C',
-                      background: '#F4F3F3', border: '1px solid #E4E0E0',
-                      borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', transition: 'border-color .12s',
-                    }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2A2623' }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#E4E0E0' }}
-                  >
-                    {s}
-                  </button>
-                ))
-              )}
-            </div>
-          )}
+          <SuggestionsPanel
+            suggestLoading={suggestLoading}
+            quotaError={quotaError}
+            suggestions={suggestions}
+            onSelect={(s) => { setThema(s); setSuggestions([]) }}
+          />
         </div>
 
-        <div className="glass rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <label className="text-sm font-semibold text-bw-gray6">
-              Relevante Forschungsschwerpunkte
-              <span className="ml-1 text-xs font-normal text-bw-gray4">(Mehrfachauswahl möglich)</span>
-            </label>
-            <button
-              type="button"
-              onClick={allSelected ? clearModules : selectAllModules}
-              style={{
-                fontSize: '11px', fontWeight: 600, cursor: 'pointer',
-                color: allSelected ? '#2A2623' : '#6D6766',
-                background: allSelected ? '#FFFC00' : 'transparent',
-                border: '1px solid', borderColor: allSelected ? '#FFFC00' : '#BBB6B5',
-                borderRadius: '12px', padding: '3px 10px', transition: 'all .15s',
-              }}
-            >
-              {allSelected ? 'Auswahl aufheben' : 'Alle auswählen'}
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {ALL_MODULES.map((id) => (
-              <ModuleChip key={id} moduleId={id} selected={selectedModules.includes(id)} onClick={() => toggleModule(id)} />
-            ))}
-          </div>
-          {selectedModules.length > 0 && (
-            <p className="mt-3 text-xs text-bw-gray4">
-              {selectedModules.map((m) => MODULE_LABELS[m]).join(' · ')}
-            </p>
-          )}
-        </div>
+        <ModuleSection
+          selectedModules={selectedModules}
+          allSelected={allSelected}
+          onToggle={toggleModule}
+          onSelectAll={selectAllModules}
+          onClear={clearModules}
+        />
 
         {error && (
           <p className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-2">{error}</p>
