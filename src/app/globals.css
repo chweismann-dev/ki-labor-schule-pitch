@@ -40,6 +40,11 @@
   40%           { opacity: 1;   transform: scale(1);   }
 }
 
+@keyframes labi-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
 @layer utilities {
   .glass {
     background: rgba(255, 255, 255, 0.75);
