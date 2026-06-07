@@ -326,11 +326,8 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
       style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
       onClick={onClose}
     >
-      {/* dot-blink and labi-spin keyframes scoped inside the modal */}
-      <style>{`
-  @keyframes dot-blink { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
-  @keyframes labi-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-`}</style>
+      {/* dot-blink keyframe scoped inside the modal */}
+      <style>{`@keyframes dot-blink { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }`}</style>
 
       <div
         style={{
