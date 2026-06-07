@@ -7,6 +7,7 @@ import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { desc } from 'drizzle-orm'
 import { LabiFAB } from '@/components/labi/LabiFAB'
+import { WelcomeModal } from '@/components/labi/WelcomeModal'
 
 export const metadata: Metadata = {
   title: 'KI-Zentrum Schule',
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className="flex-1">{children}</main>
         <Footer />
         <LabiFAB />
+        <WelcomeModal />
       </body>
     </html>
   )
