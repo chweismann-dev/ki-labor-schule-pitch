@@ -102,6 +102,7 @@ export function Step1Thema() {
               type="button"
               onClick={handleLabiClick}
               disabled={suggestLoading}
+              title="LAbbI schlägt dir sofort 3 passende Forschungsthemen vor – mit oder ohne eigene Eingabe"
               style={{
                 display: 'flex', alignItems: 'center', gap: '5px',
                 fontSize: '11px', fontWeight: 600,

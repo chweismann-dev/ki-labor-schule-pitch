@@ -15,6 +15,7 @@ export function LabiFAB() {
         className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow relative"
         style={{ background: '#2A2623', border: '2px solid #FFFC00' }}
         aria-label={open ? 'LAbbI schließen' : 'LAbbI öffnen'}
+        title={open ? 'LAbbI schließen' : 'LAbbI – Deine KI-Assistentin. Stelle Fragen zur App, zu Inhalten oder zur Recherche.'}
       >
         <Image
           src="/labi-hell.png"

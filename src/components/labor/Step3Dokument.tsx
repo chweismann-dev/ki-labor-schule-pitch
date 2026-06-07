@@ -223,6 +223,7 @@ export function Step3Dokument({ allItems }: Step3Props) {
               type="button"
               onClick={generateEinleitung}
               disabled={einleitungLoading || selectedItems.length === 0}
+              title="LAbbI schreibt eine wissenschaftliche Einleitung für dein Dokument basierend auf den gewählten Quellen – du kannst den Text danach bearbeiten"
               style={{
                 fontSize: '11px', fontWeight: 600, cursor: einleitungLoading || selectedItems.length === 0 ? 'default' : 'pointer',
                 background: einleitungGenerated ? '#F4F3F3' : '#FFFC00',

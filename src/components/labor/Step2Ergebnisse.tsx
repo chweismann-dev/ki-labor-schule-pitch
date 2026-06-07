@@ -188,6 +188,7 @@ function SourceCard({ item, selected, thema, onToggle }: SourceCardProps) {
               type="button"
               onClick={() => { request(item.quelle, item.zusammenfassung).catch(() => undefined) }}
               disabled={loading}
+              title="LAbbI bewertet in 2–3 Sätzen, warum diese Quelle für dein Forschungsthema relevant ist"
               style={{
                 display: 'flex', alignItems: 'center', gap: '4px',
                 fontSize: '10px', fontWeight: 600,
@@ -284,6 +285,7 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
         type="button"
         onClick={() => { run().catch(() => undefined) }}
         disabled={loading || selectedModules.length === 0}
+        title="LAbbI analysiert, welche inhaltlichen Perspektiven in deiner Modulauswahl noch fehlen"
         style={{
           width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
           fontSize: '12px', fontWeight: 600, cursor: loading || selectedModules.length === 0 ? 'default' : 'pointer',
