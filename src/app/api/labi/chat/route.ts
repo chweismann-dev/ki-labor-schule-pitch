@@ -29,7 +29,7 @@ const historyItemSchema = z.object({
 })
 
 const bodySchema = z.object({
-  message: z.string().max(2000),
+  message: z.string().max(12000),
   context: z.discriminatedUnion('context', [
     z.object({ context: z.literal('general') }),
     z.object({ context: z.literal('module'), moduleId: z.string() }),

@@ -63,9 +63,9 @@ export function KILaborLightModal({
     setLaabbiMessage(null)
     try {
       const itemList = allItems
-        .map((item, i) => `${i + 1}. [${item.modul}] ${item.quelle.slice(0, 100)} (${item.sterne}★)`)
+        .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
         .join('\n')
-      const prompt = `Du bist ein Assistent für Fortbildungsplanung. Wähle aus der folgenden Quellenliste die am besten passenden Quellen für eine Fortbildung zum Thema "${thema}" aus.\n\nQuellen:\n${itemList}\n\nAntworte NUR mit einer kommaseparierten Liste der Nummern der passenden Quellen (z.B. "1, 3, 7, 12"). Keine Erklärungen, keine anderen Texte.`
+      const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
       const res = await fetch('/api/labi/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
