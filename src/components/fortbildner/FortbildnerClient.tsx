@@ -355,6 +355,7 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
         <KILaborLightModal
           allItems={allItems}
           initialSelectedIds={selectedItemIds}
+          thema={thema}
           onConfirm={handleLaborLightConfirm}
           onClose={() => setShowKILaborLight(false)}
         />

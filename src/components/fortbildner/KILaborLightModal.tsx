@@ -2,11 +2,13 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { MODULE_COLORS, MODULES } from '@/lib/modules'
+import { DotLoader } from '@/components/ui/DotLoader'
 import type { ContentItem } from '@/db/schema'
 
 interface KILaborLightModalProps {
   allItems: ContentItem[]
   initialSelectedIds: string[]
+  thema?: string
   onConfirm: (selectedIds: string[]) => void
   onClose: () => void
 }
@@ -14,6 +16,7 @@ interface KILaborLightModalProps {
 export function KILaborLightModal({
   allItems,
   initialSelectedIds,
+  thema,
   onConfirm,
   onClose,
 }: KILaborLightModalProps) {
@@ -23,6 +26,8 @@ export function KILaborLightModal({
 
   const [activeModules, setActiveModules] = useState<string[]>(availableModules)
   const [localSelected, setLocalSelected] = useState<string[]>(initialSelectedIds)
+  const [isLaabbiSelecting, setIsLaabbiSelecting] = useState(false)
+  const [laabbiMessage, setLaabbiMessage] = useState<string | null>(null)
 
   const filteredItems = allItems
     .filter((item) => activeModules.includes(item.modul))
@@ -32,17 +37,65 @@ export function KILaborLightModal({
     })
 
   const toggleModule = (moduleId: string): void => {
-    setActiveModules((prev) =>
-      prev.includes(moduleId)
-        ? prev.filter((m) => m !== moduleId)
-        : [...prev, moduleId],
-    )
+    const moduleItemIds = allItems
+      .filter((item) => item.modul === moduleId)
+      .map((item) => item.id)
+
+    if (activeModules.includes(moduleId)) {
+      setActiveModules((prev) => prev.filter((m) => m !== moduleId))
+      setLocalSelected((prev) => prev.filter((id) => !moduleItemIds.includes(id)))
+    } else {
+      setActiveModules((prev) => [...prev, moduleId])
+      setLocalSelected((prev) => [...new Set([...prev, ...moduleItemIds])])
+    }
+    setLaabbiMessage(null)
   }
 
   const toggleLocalSelected = (id: string): void => {
     setLocalSelected((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     )
+  }
+
+  const runLaabbiSelect = async (): Promise<void> => {
+    if (isLaabbiSelecting || !thema?.trim()) return
+    setIsLaabbiSelecting(true)
+    setLaabbiMessage(null)
+    try {
+      const itemList = allItems
+        .map((item, i) => `${i + 1}. [${item.modul}] ${item.quelle.slice(0, 100)} (${item.sterne}★)`)
+        .join('\n')
+      const prompt = `Du bist ein Assistent für Fortbildungsplanung. Wähle aus der folgenden Quellenliste die am besten passenden Quellen für eine Fortbildung zum Thema "${thema}" aus.\n\nQuellen:\n${itemList}\n\nAntworte NUR mit einer kommaseparierten Liste der Nummern der passenden Quellen (z.B. "1, 3, 7, 12"). Keine Erklärungen, keine anderen Texte.`
+      const res = await fetch('/api/labi/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: prompt, context: { context: 'general' } }),
+      })
+      if (!res.ok || !res.body) { setLaabbiMessage('Fehler bei der Anfrage.'); return }
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let acc = ''
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        acc += decoder.decode(value, { stream: true })
+      }
+      const numbers = acc.match(/\d+/g)?.map(Number) ?? []
+      const selectedIds = numbers
+        .filter((n) => n >= 1 && n <= allItems.length)
+        .map((n) => allItems[n - 1]!.id)
+      if (selectedIds.length === 0) {
+        setLaabbiMessage('LAbbI konnte keine passenden Quellen bestimmen.')
+      } else {
+        setLocalSelected(selectedIds)
+        setActiveModules(availableModules)
+        setLaabbiMessage(`LAbbI hat ${selectedIds.length} Quelle${selectedIds.length !== 1 ? 'n' : ''} vorgeschlagen — bitte prüfe die Auswahl.`)
+      }
+    } catch {
+      setLaabbiMessage('Verbindungsfehler.')
+    } finally {
+      setIsLaabbiSelecting(false)
+    }
   }
 
   const handleConfirm = (): void => {
@@ -189,6 +242,49 @@ export function KILaborLightModal({
             })}
           </div>
         </div>
+
+        {/* LAbbI-Auswahl */}
+        {thema?.trim() && (
+          <div style={{ padding: '10px 20px', borderBottom: '1px solid #E4E0E0', flexShrink: 0, background: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              type="button"
+              onClick={() => { void runLaabbiSelect() }}
+              disabled={isLaabbiSelecting}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '6px',
+                fontSize: '12px', fontWeight: 700,
+                background: isLaabbiSelecting ? '#F4F3F3' : '#2A2623',
+                color: isLaabbiSelecting ? '#918C8C' : '#FFFC00',
+                border: 'none', borderRadius: '8px', padding: '7px 14px',
+                cursor: isLaabbiSelecting ? 'default' : 'pointer', flexShrink: 0,
+              }}
+            >
+              {isLaabbiSelecting ? (
+                <>
+                  <DotLoader />
+                  LAbbI wählt aus…
+                </>
+              ) : (
+                <>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+                  </svg>
+                  LAbbI auswählen lassen
+                </>
+              )}
+            </button>
+            {laabbiMessage ? (
+              <p style={{ fontSize: '11px', color: '#47403C', margin: 0, lineHeight: 1.4 }}>
+                {laabbiMessage}
+              </p>
+            ) : (
+              <p style={{ fontSize: '11px', color: '#918C8C', margin: 0, lineHeight: 1.4 }}>
+                LAbbI wählt passende Quellen für <strong style={{ color: '#47403C' }}>&bdquo;{thema}&ldquo;</strong> aus.
+                <span style={{ marginLeft: '5px', fontSize: '10px', color: '#BBB6B5' }}>KI kann Fehler machen — bitte prüfen.</span>
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Quellen-Liste */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px' }}>
