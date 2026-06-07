@@ -181,6 +181,7 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
               <span style={{ fontSize: '11px', color: '#22C55E', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>Aktiv</span>
             </div>
           </div>
+          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', letterSpacing: '.03em', flexShrink: 0 }}>{date}</span>
         </div>
 
         {/* Briefing section */}
@@ -205,7 +206,7 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
             {title ? (
               <>
                 <span style={{ fontSize: '8px', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,252,0,0.55)', display: 'block', marginBottom: '5px' }}>
-                  Daily Briefing · {date}
+                  Daily Briefing
                 </span>
                 <p style={{ fontSize: '13px', fontWeight: 700, color: '#fff', lineHeight: 1.45, margin: 0 }}>
                   {title}
