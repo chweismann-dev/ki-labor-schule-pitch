@@ -42,7 +42,7 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
   }
   return text
     .split('\n')
-    .map((l) => l.replace(/^\d+\.\s*/, '').trim())
+    .map((l) => l.replace(/^\d+\.\s*/, '').replace(/\*\*/g, '').trim())
     .filter((l) => l.length > 5)
     .slice(0, 3)
 }
@@ -134,6 +134,9 @@ export function Step1Thema() {
 
           {(suggestLoading || quotaError || suggestions.length > 0) && (
             <div className="mt-3 flex flex-col gap-2">
+              {suggestLoading && (
+                <DotLoader label="LAbbI denkt …" />
+              )}
               {quotaError ? (
                 <div style={{ fontSize: '11px', color: '#DC2626', background: '#FEF2F2', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
                   {QUOTA_MESSAGE}
