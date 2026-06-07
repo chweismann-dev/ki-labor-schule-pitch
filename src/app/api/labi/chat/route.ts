@@ -17,6 +17,11 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get('x-real-ip') ?? 'unknown'
 }
 
+const historyItemSchema = z.object({
+  role: z.enum(['user', 'model']),
+  text: z.string().max(4000),
+})
+
 const bodySchema = z.object({
   message: z.string().min(1).max(2000),
   context: z.discriminatedUnion('context', [
@@ -27,7 +32,9 @@ const bodySchema = z.object({
       thema: z.string(),
       moduleIds: z.array(z.string()).optional(),
     }),
+    z.object({ context: z.literal('chat'), moduleId: z.string().optional() }),
   ]),
+  history: z.array(historyItemSchema).max(20).optional(),
 })
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -51,12 +58,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new Response(JSON.stringify({ error: 'VALIDATION_ERROR' }), { status: 400 })
   }
 
-  const { message, context } = parsed.data
+  const { message, context, history } = parsed.data
   const systemPrompt = buildSystemPrompt(context)
   const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt })
 
   try {
-    const chat = model.startChat({ history: [] })
+    const chatHistory = history?.map((h) => ({ role: h.role, parts: [{ text: h.text }] })) ?? []
+    const chat = model.startChat({ history: chatHistory })
     const result = await chat.sendMessageStream(message)
 
     const stream = new ReadableStream({

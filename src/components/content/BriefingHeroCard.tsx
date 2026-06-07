@@ -6,6 +6,7 @@ import Link from 'next/link'
 import type { SourceContext } from '@/agents/labi'
 import { MODULE_COLORS } from '@/lib/modules'
 import { MaterialAnalyseRow } from './MaterialAnalyseRow'
+import { LabiChatModal } from '@/components/labi/LabiChatModal'
 
 interface Props {
   briefingText: string | null
@@ -155,6 +156,7 @@ function BriefingModal({ text, sources, onClose }: { text: string; sources: Sour
 
 export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
   const [open, setOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
   const title = briefingText ? extractTitle(briefingText) : null
   const date = formatDate()
 
@@ -254,28 +256,28 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
           <MaterialAnalyseRow />
         </div>
 
-        {/* Input row */}
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <input
-            type="text"
-            placeholder="Unterhalte Dich mit LAbbI über KI und Bildung..."
-            disabled
-            style={{ flex: 1, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '20px', padding: '8px 14px', fontSize: '12px', color: '#fff', outline: 'none', cursor: 'not-allowed', opacity: 0.6 }}
-          />
-          <button
-            disabled
-            style={{ width: '34px', height: '34px', borderRadius: '50%', background: '#FFFC00', border: 'none', cursor: 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: 0.6 }}
-            aria-label="Senden"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        {/* Chat row */}
+        <button
+          type="button"
+          onClick={() => setChatOpen(true)}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '20px', padding: '8px 8px 8px 14px', fontSize: '12px', color: 'rgba(255,255,255,0.55)', outline: 'none', cursor: 'pointer', width: '100%', textAlign: 'left', transition: 'background .15s' }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.16)' }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.1)' }}
+        >
+          <span>Unterhalte Dich mit LAbbI über KI und Bildung…</span>
+          <span style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#FFFC00', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path d="M14 8L2 2l3 6-3 6 12-6z" fill="#2A2623" />
             </svg>
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
 
       {open && briefingText && (
         <BriefingModal text={briefingText} sources={sources} onClose={() => setOpen(false)} />
+      )}
+      {chatOpen && (
+        <LabiChatModal mode="general" onClose={() => setChatOpen(false)} />
       )}
     </>
   )

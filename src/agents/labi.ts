@@ -4,6 +4,7 @@ export type LabiContext =
   | { context: 'general' }
   | { context: 'module'; moduleId: string }
   | { context: 'research'; thema: string; moduleIds?: string[] }
+  | { context: 'chat'; moduleId?: string }
 
 export function buildSystemPrompt(ctx: LabiContext): string {
   const base = `Du bist LAbbI, die KI-Assistentin der Plattform "KI-Labor Schule".
@@ -31,6 +32,19 @@ Beziehe dich auf die Inhalte dieses Moduls und beantworte fachspezifische Fragen
 
 Aktueller Kontext: Der Nutzer recherchiert zum Thema "${ctx.thema}".${moduleHint}
 Kommentiere die gefundenen Quellen, erkläre Zusammenhänge und empfehle weiterführende Schritte.`
+  }
+
+  if (ctx.context === 'chat') {
+    const moduleCtx = ctx.moduleId ? `\nAktuell wird Modul ${ctx.moduleId} besprochen.` : ''
+    return `${base}
+
+Aktueller Kontext: Wissenschaftliche Diskussion über KI & Bildung.${moduleCtx}
+Halte dich strikt an diese Regeln:
+- Antworte präzise und wissenschaftlich fundiert
+- Nenne bei sachlichen Aussagen immer Quellen (Autor, Jahr) im APA-7-Format
+- Wenn keine konkrete Quellenangabe verfügbar ist, weise explizit darauf hin und empfehle dem Nutzer, die Aussage zu überprüfen
+- Strukturiere Antworten klar (Absätze, ggf. Aufzählungen)
+- Bleibe auf KI & Bildung fokussiert`
   }
 
   return `${base}

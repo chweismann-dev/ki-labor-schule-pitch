@@ -62,12 +62,6 @@ export default async function HomePage() {
               </span>
             ))}
           </div>
-          <Link
-            href="/labor"
-            style={{ display: 'inline-block', background: '#FFFC00', color: '#2A2623', borderRadius: '2px', padding: '10px 22px', fontSize: '14px', fontWeight: 700, letterSpacing: '.02em', textDecoration: 'none' }}
-          >
-            KI-Labor starten
-          </Link>
         </div>
 
         {/* Right — LAbbI Card */}
