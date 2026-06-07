@@ -80,15 +80,6 @@ export function MaterialAnalyseRow() {
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
-        {/* Section divider */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.1)' }} />
-          <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap' }}>
-            Webseite oder Datei von LAbbI analysieren lassen
-          </span>
-          <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.1)' }} />
-        </div>
-
         {/* Input row */}
         <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
           <input
