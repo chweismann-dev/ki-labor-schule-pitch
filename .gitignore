@@ -46,6 +46,10 @@ next-env.d.ts
 Mockups/
 Design/
 Archiv_temp/
+Dokumente/
+Server Deploy/
+scripts/create_admin_doc.py
+scripts/create_workflow_doc.py
 *.xlsx
 *.ase
 .superpowers/
