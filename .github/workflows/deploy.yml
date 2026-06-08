@@ -31,22 +31,21 @@ jobs:
           cp -r .next/static  .next/standalone/.next/static
           cp -r public        .next/standalone/public
 
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
       - name: Deploy
         env:
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           HOST: ${{ secrets.SSH_HOST }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s' "$SSH_KEY" | tr -d '\r' > ~/.ssh/key
-          chmod 600 ~/.ssh/key
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
 
           rsync -az --delete \
-            -e "ssh -i ~/.ssh/key" \
             .next/standalone/ \
             root@$HOST:/opt/ki-labor-schule/.next/standalone/
 
-          ssh -i ~/.ssh/key root@$HOST "
+          ssh root@$HOST "
             systemctl restart ki-labor-schule
             for i in 1 2 3 4 5; do
               HTTP=\$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 3 http://127.0.0.1:8766/api/health || echo 000)
