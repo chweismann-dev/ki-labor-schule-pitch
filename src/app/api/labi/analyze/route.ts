@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
-import { genAI, MODEL_ID } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG } from '@/lib/gemini'
 import { getEffectiveAnalyzePrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const systemInstruction = await getSystemInstruction()
-  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction })
+  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction, generationConfig: DEFAULT_GENERATION_CONFIG })
 
   try {
     let streamResult: Awaited<ReturnType<typeof model.generateContentStream>>

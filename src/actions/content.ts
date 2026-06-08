@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import { logger } from '@/lib/logger'
-import { genAI, MODEL_ID, callGeminiWithRetry, friendlyGeminiError } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, callGeminiWithRetry, friendlyGeminiError } from '@/lib/gemini'
 import { getCurrentAdminId } from '@/actions/auth'
 import { checkRateLimit } from '@/lib/rateLimit'
 import type { ContentItem } from '@/db/schema'
@@ -182,7 +182,7 @@ export async function selectItemsByThema(
     .map((item, i) => `${i + 1}.[${item.modul}] ${item.quelle.slice(0, 70)}`)
     .join('\n')
   const prompt = `Wähle passende Quellen für eine Fortbildung zum Thema "${parsed.data.thema}".\n\nQuellen:\n${itemList}\n\nAntworte NUR mit kommaseparierten Nummern (z.B. "1, 3, 7"). Kein weiterer Text.`
-  const model = genAI.getGenerativeModel({ model: MODEL_ID })
+  const model = genAI.getGenerativeModel({ model: MODEL_ID, generationConfig: DEFAULT_GENERATION_CONFIG })
 
   try {
     const text = await callGeminiWithRetry(model, prompt)

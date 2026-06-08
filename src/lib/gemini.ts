@@ -8,6 +8,10 @@ export const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
 export const MODEL_ID = 'gemini-2.5-flash'
 
+export const DEFAULT_GENERATION_CONFIG = {
+  maxOutputTokens: 2048,
+} as const
+
 function classifyGeminiError(err: unknown): { isOverloaded: boolean; isQuota: boolean } {
   const msg = err instanceof Error ? err.message : String(err)
   return {

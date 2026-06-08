@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
-import { genAI, MODEL_ID } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG } from '@/lib/gemini'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import {
@@ -9,19 +9,10 @@ import {
   getEffectiveDocInitialMessage,
 } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
-import { checkRateLimit } from '@/lib/rateLimit'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
 
 export const runtime = 'nodejs'
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for')
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim()
-    if (first) return first
-  }
-  return req.headers.get('x-real-ip') ?? 'unknown'
-}
 
 const historyItemSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -97,7 +88,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const systemPrompt = await getEffectiveSystemPrompt(
     effectiveContext as Exclude<typeof effectiveContext, { context: 'doc-init' }>,
   )
-  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt })
+  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt, generationConfig: DEFAULT_GENERATION_CONFIG })
 
   try {
     const chatHistory = history?.map((h) => ({ role: h.role, parts: [{ text: h.text }] })) ?? []

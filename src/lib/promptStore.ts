@@ -109,8 +109,10 @@ export async function getEffectiveDocInitialMessage(
       })
       .join('\n')
     const moduleCount = new Set(sources.map((s) => s.modul)).size
+    // Sanitize user-supplied thema before substituting into admin prompt template
+    const safeTema = (thema || 'KI in der Bildung').replace(/[{}\\]/g, '').slice(0, 200)
     return override
-      .replace(/{thema}/g, thema || 'KI in der Bildung')
+      .replace(/{thema}/g, safeTema)
       .replace(/{quellenList}/g, quellenList)
       .replace(/{quellenzahl}/g, String(sources.length))
       .replace(/{moduleCount}/g, String(moduleCount))
