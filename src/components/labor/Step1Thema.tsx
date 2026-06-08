@@ -22,10 +22,12 @@ async function readStreamText(body: ReadableStream<Uint8Array>): Promise<string>
   let text = ''
   while (true) {
     const { done, value } = await reader.read()
-    if (done) break
+    if (done) {
+      const tail = decoder.decode()
+      return tail ? text + tail : text
+    }
     text += decoder.decode(value, { stream: true })
   }
-  return text
 }
 
 function parseNumberedList(raw: string): string[] {

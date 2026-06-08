@@ -186,7 +186,7 @@ export function Station2({ thema, selectedQuellenItems }: Station2Props) {
               {lernziele.loading ? 'Erstelle…' : 'Plan erstellen'}
             </button>
           </div>
-          <div style={{ padding: '12px 14px', minHeight: '120px' }}>
+          <div style={{ padding: '12px 14px', minHeight: '120px', maxHeight: '480px', overflowY: 'auto' }}>
             <StreamBody text={lernziele.text} loading={lernziele.loading} placeholder="LAbbI erstellt Plan …" />
           </div>
         </div>
@@ -205,7 +205,7 @@ export function Station2({ thema, selectedQuellenItems }: Station2Props) {
               {handout.loading ? 'Erstelle…' : 'Handout erstellen'}
             </button>
           </div>
-          <div style={{ padding: '12px 14px', minHeight: '120px' }}>
+          <div style={{ padding: '12px 14px', minHeight: '120px', maxHeight: '480px', overflowY: 'auto' }}>
             <StreamBody text={handout.text} loading={handout.loading} placeholder="LAbbI erstellt Handout …" />
           </div>
         </div>

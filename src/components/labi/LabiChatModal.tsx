@@ -83,7 +83,11 @@ export function LabiChatModal(props: Props) {
         let acc = ''
         for (;;) {
           const { done, value } = await reader.read()
-          if (done) break
+          if (done) {
+            const tail = decoder.decode()
+            if (tail) { acc += tail; updateLastMessage(acc) }
+            break
+          }
           acc += decoder.decode(value, { stream: true })
           updateLastMessage(acc)
         }

@@ -259,7 +259,7 @@ function StreamBlock({ step, title, btnLabel, text, loading, onRun, hint, wide, 
           {loading ? 'LAbbI denkt…' : btnLabel}
         </button>
       </div>
-      <div style={{ padding: '12px 14px', minHeight: '80px' }}>
+      <div style={{ padding: '12px 14px', minHeight: '80px', maxHeight: '400px', overflowY: 'auto' }}>
         <StreamBlockBody text={text} loading={loading} btnLabel={btnLabel} />
       </div>
     </div>

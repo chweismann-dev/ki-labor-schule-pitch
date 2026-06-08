@@ -8,17 +8,14 @@ export const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
 export const MODEL_ID = 'gemini-2.5-flash'
 
+// Navigation und kurze Erklärungen (general, module)
 export const DEFAULT_GENERATION_CONFIG = {
   maxOutputTokens: 2048,
 } as const
 
-// Analyse, Diskussion, Fortbildungstools
-export const CHAT_GENERATION_CONFIG = {
-  maxOutputTokens: 4096,
-} as const
-
-// Dokumente (OnePager, Fortbildungsplan) brauchen mehr Ausgabe-Tokens
-export const DOC_GENERATION_CONFIG = {
+// Alle inhaltsgenerierenden Kontexte: Analyse, Fortbildungsplan, Dokumente
+// Gemini 2.5 Flash unterstützt bis 65 536 Output-Tokens — 8192 deckt jeden realistischen Plan ab
+export const CONTENT_GENERATION_CONFIG = {
   maxOutputTokens: 8192,
 } as const
 

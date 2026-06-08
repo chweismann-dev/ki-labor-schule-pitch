@@ -170,7 +170,7 @@ export function Station3({ thema }: Station3Props) {
               {lernziele.loading ? 'Generiere…' : 'Generieren'}
             </button>
           </div>
-          <div style={{ padding: '12px 14px', minHeight: '100px' }}>
+          <div style={{ padding: '12px 14px', minHeight: '100px', maxHeight: '380px', overflowY: 'auto' }}>
             <StreamBody text={lernziele.text} loading={lernziele.loading} loadingLabel="LAbbI formuliert Lernziele …" />
           </div>
         </div>
@@ -193,7 +193,7 @@ export function Station3({ thema }: Station3Props) {
             <div style={{ padding: '8px 14px 0' }}>
               <input type="text" value={evalFokus} onChange={(e) => setEvalFokus(e.target.value)} placeholder="Bewertungsfokus (optional)" style={{ width: '100%', fontSize: '11px', border: '1px solid #E4E0E0', borderRadius: '6px', padding: '5px 8px', color: '#2A2623', outline: 'none', boxSizing: 'border-box' }} />
             </div>
-            <div style={{ padding: '10px 14px', minHeight: '80px' }}>
+            <div style={{ padding: '10px 14px', minHeight: '80px', maxHeight: '400px', overflowY: 'auto' }}>
               <StreamBody text={evaluation.text} loading={evaluation.loading} loadingLabel="LAbbI erstellt Bogen …" />
             </div>
           </div>

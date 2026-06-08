@@ -44,7 +44,11 @@ function useSourceRelevanz(thema: string) {
       let acc = ''
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setText(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }
@@ -276,7 +280,11 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
       let acc = ''
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setText(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }

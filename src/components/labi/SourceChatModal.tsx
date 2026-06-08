@@ -89,7 +89,19 @@ export function SourceChatModal({ source, onClose }: Props) {
 
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) {
+            accumulated += tail
+            const finalText = accumulated
+            setMessages((prev) => {
+              const updated = [...prev]
+              updated[updated.length - 1] = { role: 'model', content: finalText }
+              return updated
+            })
+          }
+          break
+        }
         accumulated += decoder.decode(value, { stream: true })
         const finalText = accumulated
         setMessages((prev) => {
