@@ -260,6 +260,9 @@ export function LabiChatModal(props: Props) {
           <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)', letterSpacing: '.04em', margin: 0, textAlign: 'center' }}>
             KI-generiert · LAbbI kann Fehler machen · Alle Angaben bitte eigenständig überprüfen
           </p>
+          <p style={{ fontSize: '10px', color: 'rgba(255,252,0,0.45)', letterSpacing: '.03em', margin: '4px 0 0', textAlign: 'center' }}>
+            Keine personenbezogenen Daten eingeben (Schülernamen, E-Mails u. ä.) — Nachrichten werden an Google Gemini übermittelt.
+          </p>
         </div>
 
         {/* Input */}

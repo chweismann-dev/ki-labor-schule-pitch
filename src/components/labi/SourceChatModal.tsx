@@ -197,6 +197,13 @@ export function SourceChatModal({ source, onClose }: Props) {
           <div ref={bottomRef} />
         </div>
 
+        {/* PII-Hinweis */}
+        <div style={{ padding: '6px 20px', borderTop: '1px solid #E4E0E0', background: '#FFFDE0' }}>
+          <p style={{ fontSize: '10px', color: '#6D6766', margin: 0, letterSpacing: '.03em' }}>
+            Keine personenbezogenen Daten eingeben — Nachrichten werden an Google Gemini übermittelt.
+          </p>
+        </div>
+
         {/* Input */}
         <div style={{ padding: '12px 20px', borderTop: '1px solid #E4E0E0', display: 'flex', gap: '8px' }}>
           <input
