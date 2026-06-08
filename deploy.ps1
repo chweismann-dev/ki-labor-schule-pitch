@@ -55,7 +55,7 @@ if ($unpushed) {
 # ── Server-Deploy ──────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "▶ 2/3  Server-Deploy läuft..." -ForegroundColor Cyan
-Invoke-Expression "$SSH 'bash /opt/ki-labor-schule/scripts/deploy.sh'"
+& ssh -i "$HOME\.ssh\id_ed25519" root@188.245.203.167 'bash /opt/ki-labor-schule/scripts/deploy.sh'
 
 # ── Fertig ─────────────────────────────────────────────────────────────────
 Write-Host ""
