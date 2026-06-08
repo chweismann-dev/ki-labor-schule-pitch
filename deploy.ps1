@@ -17,7 +17,7 @@ Write-Host "══════════════════════�
 Write-Host "  KI Labor Schule — Deploy $(Get-Date -Format 'dd.MM.yyyy HH:mm')" -ForegroundColor White
 Write-Host "══════════════════════════════════════════" -ForegroundColor DarkGray
 
-# ── Prüfen ob uncommitted changes vorhanden ────────────────────────────────
+# ── Uncommitted changes committen ─────────────────────────────────────────
 $status = git status --porcelain
 if ($status) {
     if ($Message -eq "") {
@@ -32,15 +32,24 @@ if ($status) {
         }
     }
     Write-Host ""
-    Write-Host "▶ 1/3  Commit & Push..." -ForegroundColor Cyan
+    Write-Host "▶ 1/3  Commit..." -ForegroundColor Cyan
     git add -A
     git commit -m $Message
+    Write-Host "     ✓  Committed." -ForegroundColor Green
+} else {
+    Write-Host ""
+    Write-Host "▶ 1/3  Keine uncommitted Änderungen." -ForegroundColor DarkGray
+}
+
+# ── Unpushed commits pushen ────────────────────────────────────────────────
+$unpushed = git log origin/main..HEAD --oneline 2>$null
+if ($unpushed) {
+    Write-Host ""
+    Write-Host "     Pushe $(($unpushed | Measure-Object -Line).Lines) Commit(s) zu origin/main..." -ForegroundColor Cyan
     git push origin main
     Write-Host "     ✓  Gepusht." -ForegroundColor Green
 } else {
-    Write-Host ""
-    Write-Host "▶ 1/3  Keine lokalen Änderungen — Push übersprungen." -ForegroundColor DarkGray
-    Write-Host "       (Wird trotzdem auf dem Server deployed)" -ForegroundColor DarkGray
+    Write-Host "     Keine neuen Commits zum Pushen." -ForegroundColor DarkGray
 }
 
 # ── Server-Deploy ──────────────────────────────────────────────────────────
