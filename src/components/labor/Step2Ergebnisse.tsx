@@ -7,6 +7,7 @@ import { QUOTA_MESSAGE } from '@/lib/quotaError'
 import { MODULE_COLORS } from '@/lib/modules'
 import { LabiSpinner } from '@/components/ui/LabiSpinner'
 import { selectItemsByThema } from '@/actions/content'
+import { stripMarkdown } from '@/lib/stripMarkdown'
 
 const KATEGORIE_LABELS: Record<string, string> = {
   Handlungsrahmen: 'Handlungsrahmen',
@@ -232,7 +233,7 @@ function SourceCard({ item, selected, thema, onToggle }: SourceCardProps) {
               fontSize: '12px', color: '#47403C', lineHeight: 1.65,
               whiteSpace: 'pre-wrap',
             }}>
-              {text || (
+              {text ? stripMarkdown(text) : (
                 <div style={{ padding: '4px 0' }}>
                   <LabiSpinner label="Analysiere Relevanz…" size="sm" />
                 </div>
@@ -332,7 +333,7 @@ function LueckenAnalyse({ selectedModules, thema }: { selectedModules: string[],
           borderRadius: '0 8px 8px 0', padding: '10px 12px',
           fontSize: '11px', color: '#47403C', lineHeight: 1.65, whiteSpace: 'pre-wrap',
         }}>
-          {text}
+          {stripMarkdown(text)}
           <span style={{ display: 'block', marginTop: '6px', fontSize: '9px', color: '#918C8C', letterSpacing: '.04em' }}>
             KI-generiert · Kein Ersatz für Primärquellen
           </span>

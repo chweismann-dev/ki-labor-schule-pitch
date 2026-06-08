@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import Image from 'next/image'
 import { MODULES, MODULE_COLORS } from '@/lib/modules'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
+import { stripMarkdown } from '@/lib/stripMarkdown'
 
 type MaterialBody =
   | { type: 'url'; url: string }
@@ -14,13 +15,6 @@ type Props =
   | { onClose: () => void; mode: 'material'; body: MaterialBody; name: string }
 
 interface Message { role: 'user' | 'labi'; text: string }
-
-function stripMarkdown(text: string): string {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/\*(.*?)\*/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-}
 
 export function LabiChatModal(props: Props) {
   const { onClose } = props

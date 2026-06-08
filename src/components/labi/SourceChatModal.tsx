@@ -5,6 +5,7 @@ import Image from 'next/image'
 import type { ContentItem } from '@/db/schema'
 import { QUOTA_MESSAGE } from '@/lib/quotaError'
 import { MODULE_COLORS } from '@/lib/modules'
+import { stripMarkdown } from '@/lib/stripMarkdown'
 
 interface Message {
   role: 'user' | 'model'
@@ -191,7 +192,7 @@ export function SourceChatModal({ source, onClose }: Props) {
                 lineHeight: 1.55,
                 whiteSpace: 'pre-wrap',
               }}>
-                {msg.content || (loading && i === messages.length - 1 ? (
+                {msg.role === 'model' ? stripMarkdown(msg.content) : msg.content || (loading && i === messages.length - 1 ? (
                   <span style={{ display: 'inline-flex', gap: '4px', alignItems: 'center' }}>
                     <span className="dot-pulse" />
                   </span>
