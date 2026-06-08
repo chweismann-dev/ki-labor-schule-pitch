@@ -22,7 +22,7 @@ if ($status) {
         }
     }
     git add -A
-    git commit -m $Message
+    git commit -m "$Message"
 }
 
 # ── Push → GitHub Actions übernimmt ───────────────────────────────────────
