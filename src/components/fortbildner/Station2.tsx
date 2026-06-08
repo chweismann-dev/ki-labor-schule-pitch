@@ -18,7 +18,10 @@ function useStreamingText() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, context: { context: 'chat' } }),
       })
-      if (!res.ok || !res.body) { setText('Fehler.'); return }
+      if (!res.ok || !res.body) {
+        setText(res.status === 429 ? 'Zu viele Anfragen — bitte kurz warten.' : 'Fehler beim Generieren. Bitte erneut versuchen.')
+        return
+      }
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
       let acc = ''
@@ -32,7 +35,8 @@ function useStreamingText() {
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }
-    } catch { setText('Verbindungsfehler.') }
+      if (!acc) setText('Keine Antwort erhalten — bitte erneut versuchen.')
+    } catch { setText('Verbindungsfehler. Bitte erneut versuchen.') }
     finally { setLoading(false) }
   }
 
@@ -42,7 +46,7 @@ function useStreamingText() {
 function StreamBody({ text, loading, placeholder }: { text: string; loading: boolean; placeholder: string }) {
   if (text) {
     return (
-      <pre style={{ fontSize: '11px', color: '#47403C', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
+      <pre style={{ fontSize: '11px', color: '#47403C', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
         {text}
         <span style={{ display: 'block', marginTop: '8px', fontSize: '9px', color: '#918C8C', letterSpacing: '.04em' }}>
           KI-generiert · Inhaltlich prüfen

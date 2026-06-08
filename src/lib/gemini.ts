@@ -12,6 +12,11 @@ export const DEFAULT_GENERATION_CONFIG = {
   maxOutputTokens: 2048,
 } as const
 
+// Analyse, Diskussion, Fortbildungstools
+export const CHAT_GENERATION_CONFIG = {
+  maxOutputTokens: 4096,
+} as const
+
 // Dokumente (OnePager, Fortbildungsplan) brauchen mehr Ausgabe-Tokens
 export const DOC_GENERATION_CONFIG = {
   maxOutputTokens: 8192,

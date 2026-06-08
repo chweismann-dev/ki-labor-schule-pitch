@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
-import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, DOC_GENERATION_CONFIG } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, CHAT_GENERATION_CONFIG, DOC_GENERATION_CONFIG } from '@/lib/gemini'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import {
@@ -88,8 +88,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   const systemPrompt = await getEffectiveSystemPrompt(
     effectiveContext as Exclude<typeof effectiveContext, { context: 'doc-init' }>,
   )
-  const isDocContext = effectiveContext.context === 'doc'
-  const generationConfig = isDocContext ? DOC_GENERATION_CONFIG : DEFAULT_GENERATION_CONFIG
+  const ctx = effectiveContext.context
+  const generationConfig =
+    ctx === 'doc' ? DOC_GENERATION_CONFIG :
+    ctx === 'chat' || ctx === 'research' ? CHAT_GENERATION_CONFIG :
+    DEFAULT_GENERATION_CONFIG
   const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt, generationConfig })
 
   try {

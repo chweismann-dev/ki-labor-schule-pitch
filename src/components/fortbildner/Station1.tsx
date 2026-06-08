@@ -18,7 +18,10 @@ function useStreamingText() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, context: { context: 'chat' } }),
       })
-      if (!res.ok || !res.body) { setText('Fehler.'); return }
+      if (!res.ok || !res.body) {
+        setText(res.status === 429 ? 'Zu viele Anfragen — bitte kurz warten.' : 'Fehler beim Generieren. Bitte erneut versuchen.')
+        return
+      }
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
       let acc = ''
@@ -32,7 +35,8 @@ function useStreamingText() {
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }
-    } catch { setText('Verbindungsfehler.') }
+      if (!acc) setText('Keine Antwort erhalten — bitte erneut versuchen.')
+    } catch { setText('Verbindungsfehler. Bitte erneut versuchen.') }
     finally { setLoading(false) }
   }
 
@@ -52,9 +56,11 @@ const WORKFLOW_STEPS = [
   { n: 3, label: 'Quellen clustern (optional)' },
 ]
 
+const MAX_QUELLEN_ANALYSE = 10
+
 function buildQuellenBlock(items: QuellenItem[]): string {
   if (items.length === 0) return 'Keine Quellen geladen — antworte allgemein zum Thema.'
-  return items.slice(0, 10).map((item, i) => {
+  return items.slice(0, MAX_QUELLEN_ANALYSE).map((item, i) => {
     const summary = item.zusammenfassung?.trim() ? `\n   Zusammenfassung: ${item.zusammenfassung.slice(0, 200)}` : ''
     return `${i + 1}. [${item.modul}] ${item.quelle}${summary}`
   }).join('\n')
@@ -67,6 +73,7 @@ export function Station1({ selectedQuellenItems, thema }: Station1Props) {
 
   const quellenBlock = buildQuellenBlock(selectedQuellenItems)
   const hasQuellen = selectedQuellenItems.length > 0
+  const isCapped = selectedQuellenItems.length > MAX_QUELLEN_ANALYSE
 
   const runAnalyse = () => {
     const quellenHinweis = hasQuellen ? 'Die folgenden kuratierten Quellen (mit Zusammenfassungen) stehen zur Analyse bereit:' : 'Keine Quellen geladen — antworte allgemein zum Thema.'
@@ -111,6 +118,14 @@ export function Station1({ selectedQuellenItems, thema }: Station1Props) {
       </div>
 
       {/* Quellen-Status */}
+      {isCapped && (
+        <div style={{ background: '#FEF3C7', border: '1px solid #FCD34D', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#92400e', display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#92400e" strokeWidth="2" strokeLinecap="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Für die Analyse werden die ersten {MAX_QUELLEN_ANALYSE} von {selectedQuellenItems.length} Quellen verwendet. Für bessere Ergebnisse empfehlen sich 5–{MAX_QUELLEN_ANALYSE} Quellen.
+        </div>
+      )}
       {selectedQuellenItems.length === 0 && (
         <div style={{ background: '#F4F3F3', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#6D6766', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#918C8C" strokeWidth="2" strokeLinecap="round">
@@ -185,7 +200,7 @@ interface StreamBlockProps {
 function StreamBlockBody({ text, loading, btnLabel }: { text: string; loading: boolean; btnLabel: string }) {
   if (text) {
     return (
-      <p style={{ fontSize: '12px', color: '#47403C', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap' }}>
+      <p style={{ fontSize: '12px', color: '#47403C', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
         {text}
         <span style={{ display: 'block', marginTop: '8px', fontSize: '9px', color: '#918C8C', letterSpacing: '.04em' }}>
           KI-generiert · Kein Ersatz für Primärquellen
