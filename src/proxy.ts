@@ -3,7 +3,7 @@ import { verifySessionToken } from '@/lib/adminSession'
 
 const PUBLIC_PATHS = ['/admin/login']
 
-export async function middleware(req: NextRequest): Promise<NextResponse> {
+export async function proxy(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl
 
   if (!pathname.startsWith('/admin')) return NextResponse.next()

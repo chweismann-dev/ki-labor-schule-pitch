@@ -133,7 +133,11 @@ export function LabiChatModal(props: Props) {
       const decoder = new TextDecoder()
       for (;;) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; updateLastMessage(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         updateLastMessage(acc)
       }
@@ -184,7 +188,7 @@ export function LabiChatModal(props: Props) {
         {/* Header */}
         <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
           <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Image src="/labi-hell.png" alt="LAbbI" width={30} height={30} style={{ objectFit: 'contain' }} />
+            <Image src="/labi-hell.png" alt="LAbbI" width={30} height={30} className="object-contain" />
           </span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>LAbbI</div>
@@ -236,7 +240,7 @@ export function LabiChatModal(props: Props) {
             <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start', gap: '8px' }}>
               {msg.role === 'labi' && (
                 <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
-                  <Image src="/labi-hell.png" alt="LAbbI" width={20} height={20} style={{ objectFit: 'contain' }} />
+                  <Image src="/labi-hell.png" alt="LAbbI" width={20} height={20} className="object-contain" />
                 </span>
               )}
               <div style={{

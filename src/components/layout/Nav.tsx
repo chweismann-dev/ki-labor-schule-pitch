@@ -5,7 +5,7 @@ export function Nav() {
   return (
     <nav className="sticky top-0 z-40 flex h-[60px] items-center border-b-2 border-bw-black bg-white px-8">
       <Link href="/" className="flex flex-shrink-0 items-center no-underline">
-        <Image src="/logo.png" alt="KI-Zentrum Schule" height={34} width={120} style={{ height: '34px', width: 'auto' }} />
+        <Image src="/logo.png" alt="KI-Zentrum Schule" height={34} width={120} className="h-[34px] w-auto" />
       </Link>
 
       <div className="flex flex-1 justify-center gap-0">

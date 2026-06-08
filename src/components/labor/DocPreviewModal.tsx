@@ -199,7 +199,19 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
       const decoder = new TextDecoder()
       for (;;) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) {
+            acc += tail
+            setDocText(acc)
+            setChatMessages((prev) => {
+              const next = [...prev]
+              next[next.length - 1] = { role: 'labi', text: acc }
+              return next
+            })
+          }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setDocText(acc)
         setChatMessages((prev) => {
@@ -252,7 +264,11 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
       const decoder = new TextDecoder()
       for (;;) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setDocText(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setDocText(acc)
       }

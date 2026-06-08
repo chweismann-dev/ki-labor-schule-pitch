@@ -16,7 +16,7 @@ function useStreamingText() {
       const res = await fetch('/api/labi/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, context: { context: 'general' } }),
+        body: JSON.stringify({ message, context: { context: 'chat' } }),
       })
       if (!res.ok || !res.body) { setText('Fehler.'); return }
       const reader = res.body.getReader()
@@ -24,7 +24,11 @@ function useStreamingText() {
       let acc = ''
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setText(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }

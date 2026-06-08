@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
-import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, DOC_GENERATION_CONFIG } from '@/lib/gemini'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import {
@@ -88,7 +88,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   const systemPrompt = await getEffectiveSystemPrompt(
     effectiveContext as Exclude<typeof effectiveContext, { context: 'doc-init' }>,
   )
-  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt, generationConfig: DEFAULT_GENERATION_CONFIG })
+  const isDocContext = effectiveContext.context === 'doc'
+  const generationConfig = isDocContext ? DOC_GENERATION_CONFIG : DEFAULT_GENERATION_CONFIG
+  const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt, generationConfig })
 
   try {
     const rawHistory = history?.map((h) => ({ role: h.role, parts: [{ text: h.text }] })) ?? []

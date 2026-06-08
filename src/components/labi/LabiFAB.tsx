@@ -22,7 +22,7 @@ export function LabiFAB() {
           alt="LAbbI"
           width={34}
           height={34}
-          style={{ objectFit: 'contain' }}
+          className="object-contain"
         />
         <span
           className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border-2 border-white animate-pulse"

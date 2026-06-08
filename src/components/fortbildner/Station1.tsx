@@ -16,7 +16,7 @@ function useStreamingText() {
       const res = await fetch('/api/labi/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, context: { context: 'general' } }),
+        body: JSON.stringify({ message, context: { context: 'chat' } }),
       })
       if (!res.ok || !res.body) { setText('Fehler.'); return }
       const reader = res.body.getReader()
@@ -24,7 +24,11 @@ function useStreamingText() {
       let acc = ''
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setText(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }
@@ -35,8 +39,10 @@ function useStreamingText() {
   return { text, loading, run }
 }
 
+type QuellenItem = { quelle: string; zusammenfassung: string | null; modul: string }
+
 interface Station1Props {
-  selectedQuellenTitles: string[]
+  selectedQuellenItems: QuellenItem[]
   thema: string
 }
 
@@ -46,27 +52,35 @@ const WORKFLOW_STEPS = [
   { n: 3, label: 'Quellen clustern (optional)' },
 ]
 
-export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
+function buildQuellenBlock(items: QuellenItem[]): string {
+  if (items.length === 0) return 'Keine Quellen geladen — antworte allgemein zum Thema.'
+  return items.slice(0, 10).map((item, i) => {
+    const summary = item.zusammenfassung?.trim() ? `\n   Zusammenfassung: ${item.zusammenfassung.slice(0, 200)}` : ''
+    return `${i + 1}. [${item.modul}] ${item.quelle}${summary}`
+  }).join('\n')
+}
+
+export function Station1({ selectedQuellenItems, thema }: Station1Props) {
   const analyse = useStreamingText()
   const fragen = useStreamingText()
   const clustering = useStreamingText()
 
-  const quellenBlock = selectedQuellenTitles.length > 0
-    ? selectedQuellenTitles.slice(0, 10).map((t, i) => `${i + 1}. ${t}`).join('\n')
-    : 'Keine Quellen geladen — LAbbI antwortet allgemein zum Thema.'
+  const quellenBlock = buildQuellenBlock(selectedQuellenItems)
+  const hasQuellen = selectedQuellenItems.length > 0
 
   const runAnalyse = () => {
-    const msg = `Analysiere die folgenden Quellen zum Thema "${thema || 'KI in der Bildung'}" und fasse ihre Kernaussagen zusammen. Was sagen die Quellen gemeinsam? Wo gibt es Unterschiede?\n\nQuellen:\n${quellenBlock}\n\nAntworte strukturiert in max. 300 Wörtern.`
+    const quellenHinweis = hasQuellen ? 'Die folgenden kuratierten Quellen (mit Zusammenfassungen) stehen zur Analyse bereit:' : 'Keine Quellen geladen — antworte allgemein zum Thema.'
+    const msg = `Analysiere die Kernaussagen der folgenden Quellen zum Thema "${thema || 'KI in der Bildung'}". Was sagen die Quellen gemeinsam aus? Wo gibt es Unterschiede oder Spannungsfelder?\n\n${quellenHinweis}\n${quellenBlock}\n\nAntworte strukturiert in max. 300 Wörtern. Kein Markdown.`
     analyse.run(msg).catch(() => undefined)
   }
 
   const runFragen = () => {
-    const msg = `Generiere 5 wissenschaftlich fundierte Diskussionsfragen für eine Fortbildung zum Thema "${thema || 'KI in der Bildung'}" basierend auf diesen Quellen:\n${quellenBlock}\n\nDie Fragen sollen zum kritischen Nachdenken anregen und für Lehrkräfte und Fortbildner relevant sein.`
+    const msg = `Generiere 5 wissenschaftlich fundierte Diskussionsfragen für eine Fortbildung zum Thema "${thema || 'KI in der Bildung'}" auf Basis dieser Quellen:\n${quellenBlock}\n\nDie Fragen sollen zum kritischen Nachdenken anregen und für Lehrkräfte und Fortbildner in BaWü relevant sein. Kein Markdown.`
     fragen.run(msg).catch(() => undefined)
   }
 
   const runClustering = () => {
-    const msg = `Gruppiere die folgenden Quellen thematisch in 2–4 Cluster. Gib jedem Cluster einen prägnanten Titel und liste die zugehörigen Quellen auf.\n\nQuellen:\n${quellenBlock}`
+    const msg = `Gruppiere die folgenden Quellen thematisch in 2–4 Cluster. Gib jedem Cluster einen prägnanten Titel und liste die zugehörigen Quellentitel auf.\n\nQuellen:\n${quellenBlock}\n\nKein Markdown.`
     clustering.run(msg).catch(() => undefined)
   }
 
@@ -97,7 +111,7 @@ export function Station1({ selectedQuellenTitles, thema }: Station1Props) {
       </div>
 
       {/* Quellen-Status */}
-      {selectedQuellenTitles.length === 0 && (
+      {selectedQuellenItems.length === 0 && (
         <div style={{ background: '#F4F3F3', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#6D6766', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#918C8C" strokeWidth="2" strokeLinecap="round">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>

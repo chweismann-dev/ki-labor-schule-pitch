@@ -59,7 +59,7 @@ function BriefingModal({ text, sources, onClose }: { text: string; sources: Sour
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', flexShrink: 0 }}>
-              <Image src="/labi-hell.png" alt="LAbbI" width={30} height={30} style={{ objectFit: 'contain' }} />
+              <Image src="/labi-hell.png" alt="LAbbI" width={30} height={30} className="object-contain" />
             </span>
             <div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>LAbbI · Daily Briefing</div>
@@ -172,7 +172,7 @@ export function BriefingHeroCard({ briefingText, sources, itemCount }: Props) {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', flexShrink: 0 }}>
-            <Image src="/labi-hell.png" alt="LAbbI" width={40} height={40} style={{ objectFit: 'contain' }} />
+            <Image src="/labi-hell.png" alt="LAbbI" width={40} height={40} className="object-contain" />
           </span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>LAbbI</div>

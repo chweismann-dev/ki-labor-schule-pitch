@@ -44,7 +44,7 @@ Erstelle präzise, wissenschaftlich fundierte Prompts die der Nutzer direkt in e
       const res = await fetch('/api/labi/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, context: { context: 'general' } }),
+        body: JSON.stringify({ message, context: { context: 'chat' } }),
       })
       if (!res.ok || !res.body) { setResult('Fehler beim Generieren.'); return }
 
@@ -53,7 +53,11 @@ Erstelle präzise, wissenschaftlich fundierte Prompts die der Nutzer direkt in e
       let acc = ''
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setResult(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setResult(acc)
       }

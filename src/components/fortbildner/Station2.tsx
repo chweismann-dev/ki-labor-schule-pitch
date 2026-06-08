@@ -16,7 +16,7 @@ function useStreamingText() {
       const res = await fetch('/api/labi/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, context: { context: 'general' } }),
+        body: JSON.stringify({ message, context: { context: 'chat' } }),
       })
       if (!res.ok || !res.body) { setText('Fehler.'); return }
       const reader = res.body.getReader()
@@ -24,7 +24,11 @@ function useStreamingText() {
       let acc = ''
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        if (done) {
+          const tail = decoder.decode()
+          if (tail) { acc += tail; setText(acc) }
+          break
+        }
         acc += decoder.decode(value, { stream: true })
         setText(acc)
       }
@@ -62,19 +66,24 @@ const WORKFLOW_STEPS = [
   { n: 3, label: 'Handout erstellen' },
 ]
 
+type QuellenItem = { quelle: string; zusammenfassung: string | null; modul: string }
+
 interface Station2Props {
   thema: string
-  selectedQuellenTitles: string[]
+  selectedQuellenItems: QuellenItem[]
 }
 
-export function Station2({ thema, selectedQuellenTitles }: Station2Props) {
+export function Station2({ thema, selectedQuellenItems }: Station2Props) {
   const [fortbildungsDauer, setFortbildungsDauer] = useState('90')
   const [zielgruppe, setZielgruppe] = useState('')
   const lernziele = useStreamingText()
   const handout = useStreamingText()
 
-  const quellenBlock = selectedQuellenTitles.length > 0
-    ? '\n\nEmpfohlene Quellen für diesen Fortbildungsplan:\n' + selectedQuellenTitles.slice(0, 8).map((t, i) => `${i + 1}. ${t}`).join('\n')
+  const quellenBlock = selectedQuellenItems.length > 0
+    ? '\n\nEmpfohlene Quellen (mit kuratierten Zusammenfassungen):\n' + selectedQuellenItems.slice(0, 8).map((item, i) => {
+        const summary = item.zusammenfassung?.trim() ? ` – ${item.zusammenfassung.slice(0, 150)}` : ''
+        return `${i + 1}. [${item.modul}] ${item.quelle}${summary}`
+      }).join('\n')
     : ''
 
   const runLernziele = () => {

@@ -77,7 +77,7 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
   const { thema, setThema, selectedItemIds, selectAllItems } = useLabStore()
 
   const selectedItems = allItems.filter((i) => selectedItemIds.includes(i.id))
-  const selectedQuellenTitles = selectedItems.map((i) => i.quelle)
+  const selectedQuellenItems = selectedItems.map((i) => ({ quelle: i.quelle, zusammenfassung: i.zusammenfassung, modul: i.modul }))
   const selectedModuleIds = [...new Set(selectedItems.map((i) => i.modul))].sort()
 
   const isReady = !!thema.trim() && selectedItemIds.length > 0
@@ -306,10 +306,10 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
                 {isActive && (
                   <div style={{ padding: '24px 20px', borderTop: '1px solid #E4E0E0' }}>
                     {station.id === 1 && (
-                      <Station1 selectedQuellenTitles={selectedQuellenTitles} thema={thema} />
+                      <Station1 selectedQuellenItems={selectedQuellenItems} thema={thema} />
                     )}
                     {station.id === 2 && (
-                      <Station2 thema={thema} selectedQuellenTitles={selectedQuellenTitles} />
+                      <Station2 thema={thema} selectedQuellenItems={selectedQuellenItems} />
                     )}
                     {station.id === 3 && <Station3 thema={thema} />}
 

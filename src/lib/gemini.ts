@@ -12,6 +12,11 @@ export const DEFAULT_GENERATION_CONFIG = {
   maxOutputTokens: 2048,
 } as const
 
+// Dokumente (OnePager, Fortbildungsplan) brauchen mehr Ausgabe-Tokens
+export const DOC_GENERATION_CONFIG = {
+  maxOutputTokens: 8192,
+} as const
+
 function classifyGeminiError(err: unknown): { isOverloaded: boolean; isQuota: boolean } {
   const msg = err instanceof Error ? err.message : String(err)
   return {

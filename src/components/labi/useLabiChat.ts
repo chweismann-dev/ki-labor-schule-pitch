@@ -57,7 +57,18 @@ export function useLabiChat(defaultContext: LabiContextInput = { context: 'gener
 
         while (true) {
           const { done, value } = await reader.read()
-          if (done) break
+          if (done) {
+            const tail = decoder.decode()
+            if (tail) {
+              accumulated += tail
+              addMessages((prev) => {
+                const next = [...prev]
+                next[next.length - 1] = { role: 'labi', text: accumulated }
+                return next
+              })
+            }
+            break
+          }
           accumulated += decoder.decode(value, { stream: true })
           addMessages((prev) => {
             const next = [...prev]
