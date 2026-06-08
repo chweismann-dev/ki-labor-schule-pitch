@@ -8,7 +8,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 $AppDir = $PSScriptRoot
-$SSH = "ssh -i $HOME\.ssh\id_ed25519 root@188.245.203.167"
 
 Set-Location $AppDir
 
