@@ -72,6 +72,53 @@ ssh -i ~/.ssh/id_ed25519 root@188.245.203.167 "
 "
 ```
 
+### Node.js / Next.js (Production Build)
+
+Next.js muss nach dem Install kompiliert werden. Außerdem `.env.local` mit echten Secrets anlegen:
+
+```bash
+# 1. .env.local auf Server erstellen (Secrets eintragen):
+ssh -i ~/.ssh/id_ed25519 root@188.245.203.167 "cat > /opt/APP_NAME/.env.local << 'EOF'
+DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+GEMINI_API_KEY=dein-echter-api-key
+ADMIN_SESSION_SECRET=dein-64-zeichen-hex-secret
+ADMIN_BOOTSTRAP_EMAIL=admin@kilabor-schule.de
+ADMIN_BOOTSTRAP_PASSWORD=starkes-einmal-passwort
+EOF
+"
+
+# 2. Production Build ausführen:
+ssh -i ~/.ssh/id_ed25519 root@188.245.203.167 "
+  cd /opt/APP_NAME &&
+  npm run build &&
+  echo BUILD_DONE
+"
+
+# 3. Datenbank-Schema anlegen (einmalig, oder nach Schema-Änderungen):
+ssh -i ~/.ssh/id_ed25519 root@188.245.203.167 "
+  cd /opt/APP_NAME &&
+  npm run db:push &&
+  echo DB_DONE
+"
+```
+
+Systemd-Service für Next.js (statt Python-Version):
+
+```ini
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/APP_NAME
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=APP_PORT
+# ENV_VARS_HERE
+```
+
+> Für Updates immer: `git pull && npm install --production && npm run build && npm run db:push && systemctl restart APP_NAME`
+
 ---
 
 ## Schritt 4 — Systemd-Service erstellen
@@ -226,6 +273,7 @@ ssh -i ~/.ssh/id_ed25519 root@188.245.203.167 "ls /opt/APP_NAME/"
 | App | Pfad | Port | Service | Domain |
 |---|---|---|---|---|
 | ZSL Fortbildungsfinder | `/opt/zsl-fortbildungsfinder/` | 8765 | `zsl-fortbildungsfinder` | `fortbildungsfinder-bw.de` |
+| KI Labor Schule | `/opt/ki-labor-schule/` | 8766 | `ki-labor-schule` | `kilabor-schule.de` |
 
 ---
 
