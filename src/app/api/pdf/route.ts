@@ -6,7 +6,7 @@ import { inArray } from 'drizzle-orm'
 import { renderLiteraturuebersicht, renderOnePager, renderFortbildungsplan } from '@/lib/pdf/render'
 import { createGeneratedDocument } from '@/actions/documents'
 import { logger } from '@/lib/logger'
-import { checkRateLimit } from '@/lib/rateLimit'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 export const runtime = 'nodejs'
 
@@ -19,9 +19,7 @@ const bodySchema = z.object({
 })
 
 export async function POST(req: NextRequest): Promise<Response> {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    ?? req.headers.get('x-real-ip') ?? 'unknown'
-  const rl = checkRateLimit(ip, 10)
+  const rl = checkRateLimit(getClientIp(req), 10)
   if (!rl.allowed) {
     return new Response('RATE_LIMIT', {
       status: 429,

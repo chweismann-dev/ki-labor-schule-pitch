@@ -1,5 +1,6 @@
 'use server'
 
+import { timingSafeEqual } from 'crypto'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -10,6 +11,17 @@ import { hashPassword, verifyPassword } from '@/lib/adminPassword'
 import { createSessionToken, verifySessionToken } from '@/lib/adminSession'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { logger } from '@/lib/logger'
+
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a)
+  const bufB = Buffer.from(b)
+  if (bufA.length !== bufB.length) {
+    // Consume equal time even when lengths differ
+    timingSafeEqual(bufA, bufA)
+    return false
+  }
+  return timingSafeEqual(bufA, bufB)
+}
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -51,7 +63,9 @@ export async function loginAdmin(prev: LoginState, formData: FormData): Promise<
       return { error: 'Keine Admin-Konfiguration vorhanden. ADMIN_BOOTSTRAP_* in .env.local setzen.' }
     }
 
-    if (email !== bootstrapEmail || password !== bootstrapPassword) {
+    const emailMatch = timingSafeStringEqual(email, bootstrapEmail)
+    const passwordMatch = timingSafeStringEqual(password, bootstrapPassword)
+    if (!emailMatch || !passwordMatch) {
       return { error: 'E-Mail oder Passwort falsch.' }
     }
 

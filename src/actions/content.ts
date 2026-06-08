@@ -1,5 +1,6 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { eq, ilike, or, count, desc } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/db/index'
@@ -7,6 +8,7 @@ import { contentItems } from '@/db/schema'
 import { logger } from '@/lib/logger'
 import { genAI, MODEL_ID, callGeminiWithRetry, friendlyGeminiError } from '@/lib/gemini'
 import { getCurrentAdminId } from '@/actions/auth'
+import { checkRateLimit } from '@/lib/rateLimit'
 import type { ContentItem } from '@/db/schema'
 import type { ActionResult } from '@/lib/actionResult'
 
@@ -160,6 +162,16 @@ export async function selectItemsByThema(
   thema: string,
   items: { id: string; modul: string; quelle: string }[],
 ): Promise<ActionResult<string[]>> {
+  const headersList = await headers()
+  const ip =
+    headersList.get('x-real-ip') ??
+    headersList.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
+    'unknown'
+  const rl = checkRateLimit(`select-thema:${ip}`, 10)
+  if (!rl.allowed) {
+    return { data: null, error: { code: 'RATE_LIMIT', message: 'Zu viele Anfragen. Bitte kurz warten.' } }
+  }
+
   const parsed = selectSchema.safeParse({ thema, items })
   if (!parsed.success) {
     return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Ungültige Eingabe' } }

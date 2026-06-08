@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { genAI, MODEL_ID } from '@/lib/gemini'
 import { getEffectiveAnalyzePrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
-import { checkRateLimit } from '@/lib/rateLimit'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
 
 export const runtime = 'nodejs'
@@ -23,13 +23,6 @@ async function getSystemInstruction(): Promise<string> {
   return getEffectiveAnalyzePrompt()
 }
 
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get('x-real-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
-    'unknown'
-  )
-}
 
 const PRIVATE_PATTERNS = [
   /^localhost$/i,
@@ -67,8 +60,13 @@ async function fetchUrlContent(url: URL): Promise<string> {
   try {
     const fetchRes = await fetch(url.href, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: { 'User-Agent': 'KI-Labor-Schule-Bot/1.0 (educational)' },
     })
+    // Block redirects to prevent SSRF via open redirects to internal hosts
+    if (fetchRes.status >= 300 && fetchRes.status < 400) {
+      return '[Inhalt nicht abrufbar – Weiterleitungen sind nicht erlaubt]'
+    }
     const ct = fetchRes.headers.get('content-type') ?? ''
     const raw = await fetchRes.text()
     return ct.includes('html') ? stripHtml(raw) : raw.slice(0, 8000)
