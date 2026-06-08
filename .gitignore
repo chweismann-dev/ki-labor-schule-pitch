@@ -43,13 +43,7 @@ next-env.d.ts
 
 # project-specific
 .env.local
-Mockups/
-Design/
-Archiv_temp/
-Dokumente/
-Server Deploy/
-scripts/create_admin_doc.py
-scripts/create_workflow_doc.py
+docs/
 *.xlsx
 *.ase
 .superpowers/
