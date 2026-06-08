@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$AppDir = "C:\Users\c_wei\Desktop\KI Labor Schule"
+$AppDir = $PSScriptRoot
 $SSH = "ssh -i $HOME\.ssh\id_ed25519 root@188.245.203.167"
 
 Set-Location $AppDir

@@ -48,3 +48,5 @@ docs/
 *.ase
 .superpowers/
 .claude/
+CLAUDE.md
+AGENTS.md
