@@ -157,10 +157,13 @@ export async function streamSourceChat(
     generationConfig: DEFAULT_GENERATION_CONFIG,
   })
 
-  const history = messages.slice(0, -1).map((m) => ({
+  const rawHistory = messages.slice(0, -1).map((m) => ({
     role: m.role,
     parts: [{ text: m.content }],
   }))
+  // Gemini rejects history that starts with a model turn (e.g. welcome message)
+  const firstUserIdx = rawHistory.findIndex((m) => m.role === 'user')
+  const history = firstUserIdx >= 0 ? rawHistory.slice(firstUserIdx) : []
 
   const lastMessage = messages.at(-1)
   if (!lastMessage) throw new Error('Keine Nachricht vorhanden')

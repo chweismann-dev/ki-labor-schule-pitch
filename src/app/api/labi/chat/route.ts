@@ -91,7 +91,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   const model = genAI.getGenerativeModel({ model: MODEL_ID, systemInstruction: systemPrompt, generationConfig: DEFAULT_GENERATION_CONFIG })
 
   try {
-    const chatHistory = history?.map((h) => ({ role: h.role, parts: [{ text: h.text }] })) ?? []
+    const rawHistory = history?.map((h) => ({ role: h.role, parts: [{ text: h.text }] })) ?? []
+    // Gemini rejects history that starts with a model turn (e.g. welcome message)
+    const firstUserIdx = rawHistory.findIndex((m) => m.role === 'user')
+    const chatHistory = firstUserIdx >= 0 ? rawHistory.slice(firstUserIdx) : []
     const chat = model.startChat({ history: chatHistory })
     const result = await chat.sendMessageStream(message)
 
