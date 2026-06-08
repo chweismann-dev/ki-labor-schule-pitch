@@ -8,6 +8,6 @@ export const metadata = {
 }
 
 export default async function FortbildnerPage() {
-  const items = await db.select().from(contentItems)
+  const items = await db.select().from(contentItems).limit(500)
   return <FortbildnerClient allItems={items} />
 }

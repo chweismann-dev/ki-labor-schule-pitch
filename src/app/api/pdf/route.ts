@@ -14,7 +14,7 @@ const bodySchema = z.object({
   sessionId: z.string().uuid(),
   typ: z.enum(['Literaturuebersicht', 'OnePager', 'Fortbildungsplan']),
   thema: z.string().max(1000),
-  itemIds: z.array(z.string().uuid()).min(1).max(200),
+  itemIds: z.array(z.string().uuid()).min(1).max(50),
   docText: z.string().max(6000).optional(),
 })
 

@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { eq } from 'drizzle-orm'
 import { db } from '@/db/index'
 import { promptOverrides, ragDocuments } from '@/db/schema'
@@ -27,11 +28,17 @@ async function getOverride(key: string): Promise<string | null> {
   return row?.content ?? null
 }
 
-async function ragSuffix(scope: string): Promise<string> {
-  const docs = await db
+const getActiveRagDocs = unstable_cache(
+  async () => db
     .select({ name: ragDocuments.name, content: ragDocuments.content, scopes: ragDocuments.scopes })
     .from(ragDocuments)
-    .where(eq(ragDocuments.active, true))
+    .where(eq(ragDocuments.active, true)),
+  ['rag-docs-active'],
+  { revalidate: 3600 },
+)
+
+async function ragSuffix(scope: string): Promise<string> {
+  const docs = await getActiveRagDocs()
 
   const isDocScope = scope.startsWith('labi.doc')
   const relevant = docs.filter(

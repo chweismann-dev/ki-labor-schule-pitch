@@ -41,9 +41,10 @@ export async function callGeminiWithRetry(
       const result = await model.generateContent(prompt)
       return result.response.text()
     } catch (err) {
-      const { isOverloaded } = classifyGeminiError(err)
-      if (attempt < maxAttempts && isOverloaded) {
-        await new Promise((r) => setTimeout(r, attempt * 1500))
+      const { isOverloaded, isQuota } = classifyGeminiError(err)
+      if (attempt < maxAttempts && (isOverloaded || isQuota)) {
+        const delay = Math.min(30_000, attempt * 2_000 * (0.5 + Math.random()))
+        await new Promise((r) => setTimeout(r, delay))
         continue
       }
       throw err
