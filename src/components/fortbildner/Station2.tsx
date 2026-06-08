@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PromptGenerator } from './PromptGenerator'
 import { DotLoader } from '@/components/ui/DotLoader'
+import { MarkdownOutput } from '@/components/ui/MarkdownOutput'
 
 function useStreamingText() {
   const [text, setText] = useState('')
@@ -45,14 +46,7 @@ function useStreamingText() {
 
 function StreamBody({ text, loading, placeholder }: { text: string; loading: boolean; placeholder: string }) {
   if (text) {
-    return (
-      <pre style={{ fontSize: '11px', color: '#47403C', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
-        {text}
-        <span style={{ display: 'block', marginTop: '8px', fontSize: '9px', color: '#918C8C', letterSpacing: '.04em' }}>
-          KI-generiert · Inhaltlich prüfen
-        </span>
-      </pre>
-    )
+    return <MarkdownOutput text={text} fontSize="11px" />
   }
   if (loading) {
     return (

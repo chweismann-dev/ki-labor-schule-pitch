@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PromptGenerator } from './PromptGenerator'
 import { DotLoader } from '@/components/ui/DotLoader'
+import { MarkdownOutput } from '@/components/ui/MarkdownOutput'
 
 function useStreamingText() {
   const [text, setText] = useState('')
@@ -199,14 +200,7 @@ interface StreamBlockProps {
 
 function StreamBlockBody({ text, loading, btnLabel }: { text: string; loading: boolean; btnLabel: string }) {
   if (text) {
-    return (
-      <p style={{ fontSize: '12px', color: '#47403C', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
-        {text}
-        <span style={{ display: 'block', marginTop: '8px', fontSize: '9px', color: '#918C8C', letterSpacing: '.04em' }}>
-          KI-generiert · Kein Ersatz für Primärquellen
-        </span>
-      </p>
-    )
+    return <MarkdownOutput text={text} />
   }
   if (loading) {
     return (
