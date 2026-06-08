@@ -9,6 +9,8 @@ import { desc } from 'drizzle-orm'
 import { LabiFAB } from '@/components/labi/LabiFAB'
 import { WelcomeModal } from '@/components/labi/WelcomeModal'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'KI-Zentrum Schule',
   description: 'Wissenschaftsplattform für KI in der Bildung',
