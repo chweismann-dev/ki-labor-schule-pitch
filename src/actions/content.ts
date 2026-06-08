@@ -24,6 +24,8 @@ const itemSchema = z.object({
   materialform: z.enum(MATERIALFORMEN),
   sterne: z.coerce.number().int().min(1).max(5),
   zusammenfassung: z.string().max(2000).optional(),
+  isRetracted: z.string().optional().transform((v) => v === 'on'),
+  retractedReason: z.string().max(500).optional(),
 })
 
 export async function createContentItem(

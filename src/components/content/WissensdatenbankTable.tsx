@@ -175,7 +175,12 @@ export function WissensdatenbankTable({ items }: Props) {
                   onMouseLeave={(e) => { (e.currentTarget as HTMLTableRowElement).style.background = idx % 2 === 1 ? '#F4F3F3' : '' }}
                 >
                   <td style={{ padding: '11px 16px', maxWidth: '280px' }}>
-                    <div style={{ fontWeight: 600, color: '#2A2623', fontSize: '13px', lineHeight: 1.35 }}>
+                    {item.isRetracted && (
+                      <div style={{ fontSize: '10px', fontWeight: 700, color: '#FD4D4D', background: 'rgba(253,77,77,0.08)', border: '1px solid rgba(253,77,77,0.3)', borderRadius: '6px', padding: '2px 7px', display: 'inline-block', marginBottom: '4px' }}>
+                        ⚠ Zurückgezogen{item.retractedReason ? ` — ${item.retractedReason}` : ''}
+                      </div>
+                    )}
+                    <div style={{ fontWeight: 600, color: item.isRetracted ? '#918C8C' : '#2A2623', fontSize: '13px', lineHeight: 1.35, textDecoration: item.isRetracted ? 'line-through' : 'none' }}>
                       {title.length > 70 ? `${title.slice(0, 70)}…` : title}
                     </div>
                     {author && (

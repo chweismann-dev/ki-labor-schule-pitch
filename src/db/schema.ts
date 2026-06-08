@@ -29,6 +29,8 @@ export const contentItems = pgTable('content_items', {
   materialform: materialformEnum('materialform').notNull(),
   sterne: smallint('sterne').notNull(),
   zusammenfassung: text('zusammenfassung'),
+  isRetracted: boolean('is_retracted').notNull().default(false),
+  retractedReason: text('retracted_reason'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 }, (table) => [
   uniqueIndex('content_items_url_modul_uniq').on(table.url, table.modul),

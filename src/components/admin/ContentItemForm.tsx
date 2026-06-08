@@ -4,6 +4,7 @@ import { useState, useActionState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ContentItem } from '@/db/schema'
 import type { ActionResult } from '@/components/admin/contentFormTypes'
+import { EVIDENCE_SCALE } from '@/lib/evidenceScale'
 
 export type ContentItemFormProps = {
   action: (prev: ActionResult<ContentItem> | null, formData: FormData) => Promise<ActionResult<ContentItem>>
@@ -51,6 +52,7 @@ export function ContentItemForm({ action, initialData }: ContentItemFormProps) {
   const [titel, setTitel] = useState('')
   const [verlag, setVerlag] = useState('')
   const [sterne, setSterne] = useState(initialData?.sterne ?? 3)
+  const [isRetracted, setIsRetracted] = useState(initialData?.isRetracted ?? false)
 
   const router = useRouter()
   const [state, formAction, isPending] = useActionState<ActionResult<ContentItem> | null, FormData>(
@@ -209,13 +211,14 @@ export function ContentItemForm({ action, initialData }: ContentItemFormProps) {
           </select>
         </Field>
         <div>
-          <span style={LABEL}>Bewertung</span>
+          <span style={LABEL}>Bewertung (Evidenzstufe)</span>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center', height: '36px' }}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => setSterne(n)}
+                title={`${n} Stern${n > 1 ? 'e' : ''}: ${EVIDENCE_SCALE[n as keyof typeof EVIDENCE_SCALE].label} — ${EVIDENCE_SCALE[n as keyof typeof EVIDENCE_SCALE].description}`}
                 style={{
                   fontSize: '22px', background: 'none', border: 'none',
                   cursor: 'pointer', padding: '0', lineHeight: 1,
@@ -226,6 +229,9 @@ export function ContentItemForm({ action, initialData }: ContentItemFormProps) {
               </button>
             ))}
             <input type="hidden" name="sterne" value={sterne} />
+          </div>
+          <div style={{ fontSize: '11px', color: '#918C8C', marginTop: '4px' }}>
+            {EVIDENCE_SCALE[sterne as keyof typeof EVIDENCE_SCALE].label}: {EVIDENCE_SCALE[sterne as keyof typeof EVIDENCE_SCALE].description}
           </div>
         </div>
       </div>
@@ -240,6 +246,34 @@ export function ContentItemForm({ action, initialData }: ContentItemFormProps) {
           style={{ ...FIELD, resize: 'vertical' }}
         />
       </Field>
+
+      {/* Retracted */}
+      <div style={{ padding: '14px', borderRadius: '8px', border: `1px solid ${isRetracted ? '#FD4D4D' : '#E4E0E0'}`, background: isRetracted ? 'rgba(253,77,77,0.04)' : '#fff' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            name="isRetracted"
+            checked={isRetracted}
+            onChange={(e) => setIsRetracted(e.target.checked)}
+            style={{ width: 16, height: 16, accentColor: '#FD4D4D', cursor: 'pointer' }}
+          />
+          <span style={{ fontSize: '13px', fontWeight: 600, color: isRetracted ? '#FD4D4D' : '#47403C' }}>
+            Zurückgezogen / Retracted Paper
+          </span>
+        </label>
+        {isRetracted && (
+          <div style={{ marginTop: '10px' }}>
+            <span style={{ ...LABEL, color: '#FD4D4D', marginBottom: '6px' }}>Grund (optional)</span>
+            <input
+              type="text"
+              name="retractedReason"
+              defaultValue={initialData?.retractedReason ?? ''}
+              placeholder="z. B. Datenfälschung, Methodenfehler, ersetzt durch neuere Studie …"
+              style={{ ...FIELD, borderColor: '#FD4D4D' }}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Actions */}
       <div style={{ display: 'flex', gap: '10px', paddingTop: '4px' }}>
