@@ -51,13 +51,12 @@ function StreamBody({ text, loading, loadingLabel }: { text: string; loading: bo
   if (loading) {
     return <DotLoader label={loadingLabel} />
   }
-  return <p style={{ fontSize: '12px', color: '#BBB6B5', fontStyle: 'italic', margin: 0 }}>Thema eingeben und generieren.</p>
+  return <p style={{ fontSize: '12px', color: '#BBB6B5', fontStyle: 'italic', margin: 0 }}>Auf &ldquo;Generieren&rdquo; klicken um zu starten.</p>
 }
 
 const WORKFLOW_STEPS = [
   { n: 1, label: 'Lernziele formulieren' },
   { n: 2, label: 'Evaluationsbogen erstellen' },
-  { n: 3, label: 'Präsentationsmodus starten' },
 ]
 
 interface Station3Props {
@@ -65,49 +64,20 @@ interface Station3Props {
 }
 
 export function Station3({ thema }: Station3Props) {
-  const [lernzielThema, setLernzielThema] = useState(thema)
   const [evalFokus, setEvalFokus] = useState('')
-  const [praesMode, setPraesMode] = useState(false)
   const lernziele = useStreamingText()
   const evaluation = useStreamingText()
+  const themaLabel = thema.trim() || 'KI in der Bildung'
 
   const runLernziele = () => {
-    const msg = `Erstelle 4 SMART-Lernziele für eine Fortbildung zum Thema "${lernzielThema || 'KI in der Bildung'}".\n\nSMART bedeutet: Spezifisch, Messbar, Attraktiv, Realistisch, Terminiert.\nFormat: Für jedes Lernziel eine Zeile, beginnend mit "Die Teilnehmenden können …"\nNiveau: Fortbildung für Lehrkräfte, anspruchsvoll aber praxisnah.`
+    const msg = `Erstelle 4 SMART-Lernziele für eine Fortbildung zum Thema "${themaLabel}".\n\nSMART bedeutet: Spezifisch, Messbar, Attraktiv, Realistisch, Terminiert.\nFormat: Für jedes Lernziel eine Zeile, beginnend mit "Die Teilnehmenden können …"\nNiveau: Fortbildung für Lehrkräfte, anspruchsvoll aber praxisnah.`
     lernziele.run(msg).catch(() => undefined)
   }
 
   const runEvaluation = () => {
     const fokusHint = evalFokus ? `\nBewertungsfokus: ${evalFokus}` : ''
-    const msg = `Erstelle einen Evaluationsbogen für eine Fortbildung zu "${lernzielThema || 'KI in der Bildung'}".${fokusHint}\n\nDer Bogen soll enthalten:\n1. Bewertung der Fortbildungsinhalte (Skala 1–5, 4 Items)\n2. Bewertung der Methodik (Skala 1–5, 3 Items)\n3. Transferbezug: Was nehme ich in meinen Unterricht mit? (offen)\n4. Gesamtnote und freier Kommentar\n\nFormat: tabellarisch, für Papierausdruck geeignet.`
+    const msg = `Erstelle einen Evaluationsbogen für eine Fortbildung zu "${themaLabel}".${fokusHint}\n\nDer Bogen soll enthalten:\n1. Bewertung der Fortbildungsinhalte (Skala 1–5, 4 Items)\n2. Bewertung der Methodik (Skala 1–5, 3 Items)\n3. Transferbezug: Was nehme ich in meinen Unterricht mit? (offen)\n4. Gesamtnote und freier Kommentar\n\nFormat: tabellarisch, für Papierausdruck geeignet.`
     evaluation.run(msg).catch(() => undefined)
-  }
-
-  if (praesMode) {
-    return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#1a1816', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px' }}>
-        <div style={{ maxWidth: '800px', width: '100%', textAlign: 'center' }}>
-          <p style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.15em', textTransform: 'uppercase', color: 'rgba(255,252,0,0.7)', marginBottom: '20px' }}>
-            Präsentationsmodus · KI-Labor Schule
-          </p>
-          <h1 style={{ fontSize: '48px', fontWeight: 900, color: '#fff', lineHeight: 1.2, marginBottom: '24px' }}>
-            {lernzielThema || 'KI in der Bildung'}
-          </h1>
-          <div style={{ height: '3px', background: '#FFFC00', width: '80px', margin: '0 auto 32px' }} />
-          {lernziele.text && (
-            <div style={{ textAlign: 'left', background: 'rgba(255,255,255,0.06)', borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
-              <p style={{ fontSize: '14px', fontWeight: 700, color: 'rgba(255,252,0,0.8)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '.06em' }}>Lernziele</p>
-              <pre style={{ fontSize: '15px', color: 'rgba(255,255,255,0.9)', lineHeight: 1.8, margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
-                {lernziele.text}
-              </pre>
-            </div>
-          )}
-          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.2)', letterSpacing: '.06em' }}>KI-generiert · Kein Ersatz für Primärquellen</p>
-        </div>
-        <button onClick={() => setPraesMode(false)} style={{ position: 'fixed', top: '20px', right: '20px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', padding: '8px 14px', color: '#fff', fontSize: '12px', cursor: 'pointer', fontWeight: 600 }}>
-          ✕ Beenden
-        </button>
-      </div>
-    )
   }
 
   return (
@@ -134,20 +104,6 @@ export function Station3({ thema }: Station3Props) {
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Thema-Eingabe */}
-      <div>
-        <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#47403C', marginBottom: '4px' }}>
-          Fortbildungsthema
-        </label>
-        <input
-          type="text"
-          value={lernzielThema}
-          onChange={(e) => setLernzielThema(e.target.value)}
-          placeholder="z.B. KI-Tools kritisch beurteilen"
-          style={{ width: '100%', fontSize: '13px', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '9px 12px', color: '#2A2623', outline: 'none', boxSizing: 'border-box' }}
-        />
       </div>
 
       {/* Schritt 1 + 2 */}
@@ -194,25 +150,6 @@ export function Station3({ thema }: Station3Props) {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Schritt 3: Präsentationsmodus */}
-      <div style={{ background: '#1a1816', borderRadius: '14px', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <span style={{
-          width: 26, height: 26, borderRadius: '50%', background: 'rgba(255,252,0,0.15)', border: '1.5px solid rgba(255,252,0,0.4)',
-          color: '#FFFC00', fontSize: '11px', fontWeight: 900,
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        }}>3</span>
-        <div style={{ flex: 1 }}>
-          <p style={{ fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 2px' }}>Präsentationsmodus</p>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', margin: 0 }}>Vollbild — minimales UI, Thema und Lernziele im Fokus</p>
-        </div>
-        <button type="button" onClick={() => setPraesMode(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, background: '#FFFC00', color: '#2A2623', border: 'none', borderRadius: '10px', padding: '10px 20px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-          </svg>
-          Vollbild starten
-        </button>
       </div>
 
       <PromptGenerator
