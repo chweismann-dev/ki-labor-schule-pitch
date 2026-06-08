@@ -2,14 +2,12 @@ import { NextRequest } from 'next/server'
 import { db } from '@/db/index'
 import { contentItems, modulEnum } from '@/db/schema'
 import { inArray } from 'drizzle-orm'
-import { checkRateLimit } from '@/lib/rateLimit'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest): Promise<Response> {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    ?? req.headers.get('x-real-ip') ?? 'unknown'
-  const rl = checkRateLimit(ip)
+  const rl = checkRateLimit(getClientIp(req))
   if (!rl.allowed) {
     return Response.json({ ids: [] }, {
       status: 429,

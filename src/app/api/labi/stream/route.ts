@@ -6,16 +6,8 @@ import { eq } from 'drizzle-orm'
 import { streamSourceChat } from '@/agents/labi'
 import { getEffectiveSourceSystemPrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
-import { checkRateLimit } from '@/lib/rateLimit'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
-
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get('x-real-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
-    'unknown'
-  )
-}
 
 const RequestSchema = z.object({
   sourceId: z.string().uuid(),

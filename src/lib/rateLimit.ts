@@ -1,3 +1,18 @@
+import type { NextRequest } from 'next/server'
+
+/**
+ * Extract client IP from an incoming NextRequest.
+ * Trusts only X-Real-IP (set by nginx to $remote_addr, not spoofable).
+ * Falls back to the rightmost XFF value (last trusted proxy hop) if X-Real-IP absent.
+ */
+export function getClientIp(req: NextRequest): string {
+  return (
+    req.headers.get('x-real-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
+    'unknown'
+  )
+}
+
 interface RateLimitEntry {
   count: number
   resetAt: number
