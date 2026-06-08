@@ -37,7 +37,7 @@ jobs:
           HOST: ${{ secrets.SSH_HOST }}
         run: |
           mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/key
+          printf '%s' "$SSH_KEY" | tr -d '\r' > ~/.ssh/key
           chmod 600 ~/.ssh/key
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
 
