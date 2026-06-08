@@ -46,18 +46,20 @@ export default function DatenschutzPage() {
             <p style={{ fontSize: '13px', color: '#6D6766', lineHeight: 1.7, margin: 0 }}>
               Beim Aufruf der Website werden technisch notwendige Logdaten erfasst
               (Zeitstempel, aufgerufene URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser-Typ).
-              Diese Daten enthalten <strong>keine persistente Nutzer-ID und keine IP-Adresse</strong> in
-              Protokolldateien. Serverlogdateien werden nach spätestens 7 Tagen automatisch gelöscht.
+              Die <strong>Anwendungslogs enthalten keine IP-Adressen und keine persistente Nutzer-ID</strong>.
+              Auf Ebene des Webservers (nginx) können IP-Adressen in Server-Zugriffsprotokollen
+              erscheinen; diese werden nach spätestens 7 Tagen automatisch gelöscht.
               Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Betrieb und Sicherheit).
             </p>
           </div>
           <div style={{ background: '#F4F3F3', borderRadius: '10px', padding: '16px 18px' }}>
             <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: '0 0 6px' }}>Forschungssitzungen (KI-Labor)</p>
             <p style={{ fontSize: '13px', color: '#6D6766', lineHeight: 1.7, margin: 0 }}>
-              Wenn Sie eine Recherche-Sitzung starten, wird das gewählte Thema und die Modulauswahl
-              gespeichert. Es werden <strong>keine IP-Adressen und keine Nutzer-IDs</strong> mit
-              Sitzungsdaten verknüpft. Diese Daten dienen ausschließlich der Anzeige Ihrer Auswahl
-              innerhalb der Sitzung.
+              Wenn Sie eine Recherche-Sitzung starten, werden das gewählte Thema und die Modulauswahl
+              in der Datenbank gespeichert. Es werden <strong>keine IP-Adressen und keine Nutzer-IDs</strong> mit
+              Sitzungsdaten verknüpft. Die Speicherung erfolgt anonym und dient der Verbesserung
+              der Plattform. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse
+              an Qualitätssicherung und Weiterentwicklung).
             </p>
           </div>
           <div style={{ background: '#F4F3F3', borderRadius: '10px', padding: '16px 18px' }}>
