@@ -47,3 +47,4 @@ docs/
 *.xlsx
 *.ase
 .superpowers/
+.claude/
