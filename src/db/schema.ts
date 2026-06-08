@@ -6,6 +6,7 @@ import {
   timestamp,
   pgEnum,
   uniqueIndex,
+  index,
   boolean,
 } from 'drizzle-orm/pg-core'
 
@@ -34,6 +35,8 @@ export const contentItems = pgTable('content_items', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 }, (table) => [
   uniqueIndex('content_items_url_modul_uniq').on(table.url, table.modul),
+  index('content_items_modul_idx').on(table.modul),
+  index('content_items_kategorie_idx').on(table.kategorie),
 ])
 
 export const researchSessions = pgTable('research_sessions', {
@@ -45,7 +48,9 @@ export const researchSessions = pgTable('research_sessions', {
 
 export const generatedDocuments = pgTable('generated_documents', {
   id: uuid('id').defaultRandom().primaryKey(),
-  sessionId: uuid('session_id').references(() => researchSessions.id),
+  sessionId: uuid('session_id')
+    .notNull()
+    .references(() => researchSessions.id, { onDelete: 'cascade' }),
   typ: dokumentTypEnum('typ').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })

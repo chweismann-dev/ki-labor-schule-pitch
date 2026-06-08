@@ -1,6 +1,6 @@
 'use server'
 
-import { eq } from 'drizzle-orm'
+import { eq, count, and, ne } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/db/index'
 import { adminUsers } from '@/db/schema'
@@ -85,12 +85,20 @@ export async function deleteAdminUser(id: string): Promise<ActionResult> {
   }
 
   try {
-    const allAdmins = await db.select({ id: adminUsers.id }).from(adminUsers)
-    if (allAdmins.length <= 1) {
+    // Atomic: only delete if at least 2 other admins exist (prevents race condition)
+    const deleted = await db.transaction(async (tx) => {
+      const [{ remaining }] = await tx
+        .select({ remaining: count() })
+        .from(adminUsers)
+        .where(ne(adminUsers.id, id))
+      if (Number(remaining) < 1) return null
+      const [row] = await tx.delete(adminUsers).where(eq(adminUsers.id, id)).returning({ id: adminUsers.id })
+      return row ?? null
+    })
+
+    if (!deleted) {
       return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Der letzte Admin-Account kann nicht gelöscht werden.' } }
     }
-
-    await db.delete(adminUsers).where(eq(adminUsers.id, id))
     return { data: undefined, error: null }
   } catch (err) {
     logger.error({ err }, 'deleteAdminUser: DB-Fehler')

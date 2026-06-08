@@ -70,12 +70,20 @@ export async function loginAdmin(prev: LoginState, formData: FormData): Promise<
     }
 
     const passwordHash = await hashPassword(bootstrapPassword)
-    const [newAdmin] = await db
-      .insert(adminUsers)
-      .values({ name: 'Admin', email: bootstrapEmail, passwordHash })
-      .returning({ id: adminUsers.id })
+    try {
+      const [newAdmin] = await db
+        .insert(adminUsers)
+        .values({ name: 'Admin', email: bootstrapEmail, passwordHash })
+        .returning({ id: adminUsers.id })
 
-    await createAndSetSession(newAdmin.id)
+      await createAndSetSession(newAdmin.id)
+    } catch (err: unknown) {
+      if (err instanceof Error && (err.message.includes('unique') || (err as { code?: string }).code === '23505')) {
+        return { error: 'Admin wurde bereits eingerichtet. Bitte erneut versuchen.' }
+      }
+      logger.error({ err }, 'Bootstrap-Admin-Insert fehlgeschlagen')
+      return { error: 'Interner Fehler bei der Admin-Einrichtung.' }
+    }
     redirect('/admin')
   }
 

@@ -53,7 +53,7 @@ export async function createContentItem(
     const [item] = await db.insert(contentItems).values(parsed.data).returning()
     return { data: item, error: null }
   } catch (err: unknown) {
-    if (err instanceof Error && err.message.includes('unique')) {
+    if ((err as { code?: string }).code === '23505' || (err instanceof Error && err.message.includes('unique'))) {
       return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Ein Eintrag mit dieser URL und diesem Modul existiert bereits.' } }
     }
     logger.error({ err }, 'createContentItem: DB-Fehler')
@@ -93,6 +93,9 @@ export async function updateContentItem(
     return { data: item, error: null }
   } catch (err: unknown) {
     if (err instanceof Error && err.message.includes('unique')) {
+      return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Ein Eintrag mit dieser URL und diesem Modul existiert bereits.' } }
+    }
+    if ((err as { code?: string }).code === '23505' || (err instanceof Error && err.message.includes('unique'))) {
       return { data: null, error: { code: 'VALIDATION_ERROR', message: 'Ein Eintrag mit dieser URL und diesem Modul existiert bereits.' } }
     }
     logger.error({ err }, 'updateContentItem: DB-Fehler')
