@@ -29,8 +29,8 @@ export default function ImpressumPage() {
         </h2>
         <p style={{ fontSize: '15px', color: '#2A2623', lineHeight: 1.8, margin: 0 }}>
           E-Mail:{' '}
-          <a href="mailto:ki-labor-schule@zsl.de" style={{ color: '#2A2623', fontWeight: 600 }}>
-            ki-labor-schule@zsl.de
+          <a href="mailto:christian.weismann@zsl-rsfr.de" style={{ color: '#2A2623', fontWeight: 600 }}>
+            christian.weismann@zsl-rsfr.de
           </a>
         </p>
       </section>
