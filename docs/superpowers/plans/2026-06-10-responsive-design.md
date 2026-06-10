@@ -527,7 +527,7 @@ Both files share the same outer wrapper pattern.
   <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-8 items-start">
   ```
 
-- [ ] **Step 2: FlaskAnimation — scale on mobile instead of hide (lines ~282–284)**
+- [ ] **Step 2: FlaskAnimation — hide on mobile (lines ~282–284)**
 
   **Before:**
   ```tsx
@@ -537,13 +537,11 @@ Both files share the same outer wrapper pattern.
   ```
   **After:**
   ```tsx
-  <div className="flex justify-center md:block">
-    <div className="scale-75 md:scale-100 origin-center">
-      <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
-    </div>
+  <div className="hidden md:block">
+    <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
   </div>
   ```
-  (75% scale on mobile keeps the brand element visible; wrapper `flex justify-center` centers it)
+  (`scale-75` klingt verlockend, aber CSS transform reduziert nur die visuelle Größe — der Layoutraum bleibt 100%. FlaskAnimation hat Padding + SVG + Progressbar ≈ 330px Höhe. Das würde eine 330px-Lücke auf Mobile erzeugen. Das Element ist dekorativ — `hidden md:block` ist korrekt.)
 
 - [ ] **Step 3: Run build check**
   ```bash
