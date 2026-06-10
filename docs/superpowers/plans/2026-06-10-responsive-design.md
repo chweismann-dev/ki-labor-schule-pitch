@@ -4,15 +4,19 @@
 
 **Goal:** Make every public-facing page of KI Labor Schule fully usable on mobile (320px+) by converting fixed-pixel inline-style layouts to responsive Tailwind classes.
 
-**Architecture:** Mobile-first Tailwind v4 with `md:` (768px) as the sole main breakpoint. Layout properties (display, grid, flex, padding, margin, width) migrate from inline styles to Tailwind classes. Decorative inline styles (color, background, border-radius, box-shadow) stay untouched. Blocks A, B, D are independent and run in parallel. Block C must wait for Block B (LaborClient padding must be done first).
+**Architecture:** Mobile-first Tailwind v4 with `md:` (768px) as the sole main breakpoint. Layout properties (display, grid, flex, padding, margin, width) migrate from inline styles to Tailwind classes. Decorative inline styles (color, background, border-radius, box-shadow) stay untouched. Blocks A, B, D are independent and can run in parallel. Block C must wait for Block B (LaborClient padding must land first so Step padding inherits correct context).
 
-**Tech Stack:** Next.js 14 App Router, TypeScript, Tailwind CSS v4 (CSS-first `@theme {}` in `globals.css` — no `tailwind.config.ts`). Dev server on port 3099.
+**Tech Stack:** Next.js 14 App Router, TypeScript, Tailwind CSS v4 (CSS-first `@theme {}` in `globals.css` — no `tailwind.config.ts`). Dev server: `npm run dev -- -p 3099`.
 
 ---
 
-**Critical Rule before every task:** When you move a CSS property from `style={{}}` to a Tailwind class, delete that property from `style={{}}` completely. Inline styles always override Tailwind on the same property, even with `!important`. If `style={{}}` becomes empty after the migration, remove the `style` attribute entirely.
+**Critical rule before every task:** When you move a CSS property from `style={{}}` to Tailwind, delete that exact property from `style={{}}` completely. Inline styles always win over Tailwind on the same property. If `style={{}}` becomes empty after migration, remove the `style` attribute entirely.
 
-**Build check for every task:** `npm run build && npm run lint` — must produce 0 errors. Pre-existing Tailwind-plugin warnings about `bw-*` custom tokens are expected and acceptable.
+**Build check after every task:**
+```bash
+npm run build && npm run lint
+```
+`npm run build` also runs TypeScript type checking (Next.js calls `tsc --noEmit` as part of the build). 0 errors required. Pre-existing Tailwind-plugin warnings about unrecognised `bw-*` tokens are expected and acceptable.
 
 ---
 
@@ -21,37 +25,37 @@
 | File | Task | Change |
 |---|---|---|
 | `src/app/page.tsx` | 1, 2 | Hero grid, h1 clamp, sections padding, CTA block |
-| `src/components/content/ModuleGrid.tsx` | 3 | grid-cols-4 → 2 on mobile |
-| `src/components/content/WissensdatenbankTable.tsx` | 4 | overflow-x-auto wrapper pattern |
+| `src/components/content/ModuleGrid.tsx` | 3 | `grid-cols-4` → `grid-cols-2` on mobile |
+| `src/components/content/WissensdatenbankTable.tsx` | 4 | `overflow-x-auto` wrapper pattern |
 | `src/components/layout/Nav.tsx` | 5 | Link padding responsive |
 | `src/components/labi/LabiFAB.tsx` | 5 | Safe-area bottom offset |
 | `src/components/labor/LaborClient.tsx` | 6 | Padding responsive |
-| `src/components/labor/StepIndicator.tsx` | 6 | Connector + label compact |
-| `src/app/impressum/page.tsx` | 7 | Outer padding Tailwind |
-| `src/app/datenschutz/page.tsx` | 7 | Outer padding Tailwind |
-| `src/components/labi/WelcomeModal.tsx` | 8 | InfoCards + padding clamp |
-| `src/components/labi/SourceChatModal.tsx` | 9 | height: min(600px, 85vh) |
+| `src/components/labor/StepIndicator.tsx` | 6 | Labels hidden on mobile (numbers only at xs) |
+| `src/app/impressum/page.tsx` | 7 | Outer padding → Tailwind |
+| `src/app/datenschutz/page.tsx` | 7 | Outer padding → Tailwind |
+| `src/components/labi/WelcomeModal.tsx` | 8 | InfoCards stack + padding clamp |
+| `src/components/labi/SourceChatModal.tsx` | 9 | `height: min(600px, 85vh)` |
 | `src/components/labor/Step1Thema.tsx` | 10 | Grid + FlaskAnimation scaled |
-| `src/components/labor/Step2Ergebnisse.tsx` | 11 | Grid + sticky fix |
-| `src/components/labor/Step3Dokument.tsx` | 12 | Grid + sticky fix |
+| `src/components/labor/Step2Ergebnisse.tsx` | 11 | Grid + sticky top fix |
+| `src/components/labor/Step3Dokument.tsx` | 12 | Grid + sticky top fix |
 | `src/components/labor/DocPreviewModal.tsx` | 13 | Stacked mobile layout |
 | `src/components/fortbildner/FortbildnerClient.tsx` | 14 | Padding + tool grid |
-| `src/components/fortbildner/Station1.tsx` | 15 | 2-col grid mobile |
-| `src/components/fortbildner/Station2.tsx` | 15 | 2-col grids (×2) mobile |
-| `src/components/fortbildner/Station3.tsx` | 15 | 2-col grid mobile |
+| `src/components/fortbildner/Station1.tsx` | 15 | 2-col grid → single on mobile |
+| `src/components/fortbildner/Station2.tsx` | 15 | 2-col grids (×2) → single on mobile |
+| `src/components/fortbildner/Station3.tsx` | 15 | 2-col grid → single on mobile |
 
 ---
 
 ## Task 1 — Block A: page.tsx — Hero section
 
 **Files:**
-- Modify: `src/app/page.tsx` (lines ~41-71)
+- Modify: `src/app/page.tsx` (lines ~41–71)
 
-**Context:** The hero `<section>` has `className="grid items-center gap-12"` and a `style` with `gridTemplateColumns: '60% 1fr'` and `padding: '56px 64px'`. On mobile, this creates a 2-column layout inside a 375px viewport — unreadable.
+**Context:** The hero `<section>` has `className="grid items-center gap-12"` with a `style` prop that adds `gridTemplateColumns: '60% 1fr'` and `padding: '56px 64px'`. On mobile this forces a 2-column layout inside 375px — text becomes unreadable.
 
 - [ ] **Step 1: Apply hero section change**
 
-  **Before (line 41-43):**
+  **Before (line ~43):**
   ```tsx
   <section
     className="grid items-center gap-12"
@@ -65,7 +69,7 @@
     style={{ background: '#2A2623' }}
   >
   ```
-  (Remove `padding` and `gridTemplateColumns` from `style`. Keep only `background`.)
+  Deleted from `style`: `padding`, `gridTemplateColumns`. Kept: `background`.
 
 - [ ] **Step 2: Apply H1 font-size clamp**
 
@@ -73,20 +77,17 @@
   ```tsx
   <h1 style={{ fontSize: '48px', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
   ```
-  **After:** Change only `fontSize`:
+  **After** (change only `fontSize`):
   ```tsx
   <h1 style={{ fontSize: 'clamp(28px, 7vw, 48px)', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
   ```
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
-  Expected: 0 errors
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/app/page.tsx
   git commit -m "Responsive: hero grid cols + H1 clamp font"
@@ -97,9 +98,9 @@
 ## Task 2 — Block A: page.tsx — Sections, divider, CTA block
 
 **Files:**
-- Modify: `src/app/page.tsx` (lines ~74, 90, 93, 106-130)
+- Modify: `src/app/page.tsx` (lines ~74, 90, 93, 106–130)
 
-- [ ] **Step 1: Apply module section padding (line ~74)**
+- [ ] **Step 1: Module section padding (line ~74)**
 
   **Before:**
   ```tsx
@@ -110,7 +111,7 @@
   <section className="px-4 py-10 md:px-16 md:py-14">
   ```
 
-- [ ] **Step 2: Apply divider margin (line ~90)**
+- [ ] **Step 2: Divider margin (line ~90)**
 
   **Before:**
   ```tsx
@@ -121,7 +122,7 @@
   <hr className="mx-4 md:mx-16" style={{ border: 'none', borderTop: '2px solid #2A2623' }} />
   ```
 
-- [ ] **Step 3: Apply Wissensdatenbank section padding (line ~93)**
+- [ ] **Step 3: Wissensdatenbank section padding (line ~93)**
 
   **Before:**
   ```tsx
@@ -132,7 +133,7 @@
   <section id="wissensdatenbank" className="px-4 py-10 md:px-16 md:py-12">
   ```
 
-- [ ] **Step 4: Apply CTA outer wrapper (line ~106)**
+- [ ] **Step 4: CTA outer wrapper (line ~106)**
 
   **Before:**
   ```tsx
@@ -140,10 +141,14 @@
   ```
   **After:**
   ```tsx
-  <div className="mx-4 mb-10 md:mx-16 md:mb-14 flex flex-col md:flex-row" style={{ borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 32px rgba(42,38,35,.12)' }}>
+  <div
+    className="mx-4 mb-10 md:mx-16 md:mb-14 flex flex-col md:flex-row"
+    style={{ borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 32px rgba(42,38,35,.12)' }}
+  >
   ```
+  Deleted from `style`: `margin`, `display`. Kept: `borderRadius`, `overflow`, `boxShadow`.
 
-- [ ] **Step 5: Apply CTA left part (line ~108)**
+- [ ] **Step 5: CTA left part (line ~108)**
 
   **Before:**
   ```tsx
@@ -151,10 +156,10 @@
   ```
   **After:**
   ```tsx
-  <div className="w-full md:w-[65%] p-6 md:p-11 md:px-12" style={{ background: '#2A2623' }}>
+  <div className="w-full md:w-[65%] py-8 px-6 md:py-11 md:px-12" style={{ background: '#2A2623' }}>
   ```
 
-- [ ] **Step 6: Apply CTA right part (lines ~122-126)**
+- [ ] **Step 6: CTA right part (lines ~122–126)**
 
   **Before:**
   ```tsx
@@ -175,14 +180,11 @@
   ```
 
 - [ ] **Step 7: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
-  Expected: 0 errors
 
 - [ ] **Step 8: Commit**
-
   ```bash
   git add src/app/page.tsx
   git commit -m "Responsive: page.tsx sections + CTA block stacked"
@@ -207,13 +209,11 @@
   ```
 
 - [ ] **Step 2: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 3: Commit**
-
   ```bash
   git add src/components/content/ModuleGrid.tsx
   git commit -m "Responsive: ModuleGrid 2 cols on mobile"
@@ -224,13 +224,17 @@
 ## Task 4 — Block A: WissensdatenbankTable.tsx
 
 **Files:**
-- Modify: `src/components/content/WissensdatenbankTable.tsx` (lines ~131-142)
+- Modify: `src/components/content/WissensdatenbankTable.tsx` (lines ~131–142)
 
-**Context:** The table container has `overflow: 'hidden'` for border-radius clipping. This blocks horizontal scroll on mobile. Solution: add a new outer wrapper that owns the scroll, then remove `overflow: hidden` from the inner container.
+**Context:** The table container at line ~131 uses `overflow: 'hidden'` for `border-radius` clipping, which blocks horizontal scroll on mobile. The fix: add a new outer div that owns the scroll, and change the inner div to `overflow: 'visible'` (the outer div's `rounded-[14px]` now handles clipping). Add `minWidth` to the table so columns don't collapse.
 
-- [ ] **Step 1: Add outer scroll wrapper and fix inner container**
+- [ ] **Step 1: Locate the container**
 
-  **Before (lines ~131-142):**
+  Find the div that starts with `style={{ background: 'rgba(255,255,255,0.8)', backdropFilter: 'blur(20px)', ...` and has `overflow: 'hidden'`. This is the table wrapper.
+
+- [ ] **Step 2: Wrap it and fix overflow**
+
+  **Before:**
   ```tsx
   <div
     style={{
@@ -261,21 +265,17 @@
     >
       <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse' }}>
   ```
-  Changes: (1) add new outer `<div className="overflow-x-auto rounded-[14px]">`, (2) change `overflow: 'hidden'` to `overflow: 'visible'`, (3) add `minWidth: '640px'` to table.
 
-- [ ] **Step 2: Add closing `</div>` for the outer wrapper**
+- [ ] **Step 3: Add closing tag**
 
-  Find the `</div>` that closes the original container div (the one that now has `overflow: 'visible'`). After that `</div>`, add a new `</div>` to close the outer scroll wrapper.
+  Find the `</div>` that closes the inner container (the one with `overflow: 'visible'`). Directly after it, add one more `</div>` to close the new outer scroll wrapper.
 
-- [ ] **Step 3: Run build check**
-
+- [ ] **Step 4: Run build check**
   ```bash
   npm run build && npm run lint
   ```
-  Expected: 0 errors
 
-- [ ] **Step 4: Commit**
-
+- [ ] **Step 5: Commit**
   ```bash
   git add src/components/content/WissensdatenbankTable.tsx
   git commit -m "Responsive: WissensdatenbankTable horizontal scroll"
@@ -286,20 +286,20 @@
 ## Task 5 — Block B: Nav.tsx + LabiFAB.tsx
 
 **Files:**
-- Modify: `src/components/layout/Nav.tsx` (lines ~8, 14, 20, 26)
+- Modify: `src/components/layout/Nav.tsx` (lines ~14, 20, 26)
 - Modify: `src/components/labi/LabiFAB.tsx` (line ~11)
 
-- [ ] **Step 1: Nav.tsx — All 3 navigation links: px-5 → px-2 sm:px-5**
+- [ ] **Step 1: Nav.tsx — All 3 navigation links: `px-5` → `px-2 sm:px-5`**
 
-  The 3 nav links at lines ~14, ~20, ~26 each contain `px-5`. Change all 3 to `px-2 sm:px-5`.
+  Lines ~14, ~20, ~26 each contain `px-5`. Change all 3 occurrences:
 
-  **Before (same pattern on lines ~14, ~20, ~26):**
+  **Before:**
   ```tsx
-  className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
+  className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-5 text-sm font-medium ..."
   ```
   **After:**
   ```tsx
-  className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-2 sm:px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
+  className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-2 sm:px-5 text-sm font-medium ..."
   ```
 
 - [ ] **Step 2: LabiFAB.tsx — Safe-area bottom offset**
@@ -312,16 +312,14 @@
   ```tsx
   <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end gap-3">
   ```
-  (96px instead of 80px — prevents FAB from hiding behind iOS Safari browser toolbar)
+  (`bottom-24` = 96px, prevents FAB from hiding behind the iOS Safari browser toolbar at 80px)
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/components/layout/Nav.tsx src/components/labi/LabiFAB.tsx
   git commit -m "Responsive: Nav link padding + LabiFAB safe-area"
@@ -346,7 +344,9 @@
   <div className="px-4 py-6 md:px-12 md:py-10 max-w-7xl mx-auto">
   ```
 
-- [ ] **Step 2: StepIndicator.tsx — Label text size**
+- [ ] **Step 2: StepIndicator.tsx — Hide labels on xs, show on sm+**
+
+  The labels are "Thema & Module", "Ergebnisse", "Dokument". At 320px with `text-xs` these still overflow. The correct fix: show only the numbered circles on xs, labels appear from `sm:` (640px) upwards.
 
   **Before (line ~24):**
   ```tsx
@@ -354,10 +354,10 @@
   ```
   **After:**
   ```tsx
-  <span className="text-xs sm:text-sm font-medium text-bw-gray6">{step.label}</span>
+  <span className="hidden sm:inline text-sm font-medium text-bw-gray6">{step.label}</span>
   ```
 
-- [ ] **Step 3: StepIndicator.tsx — Connector line width**
+- [ ] **Step 3: StepIndicator.tsx — Connector line (optional tightening)**
 
   **Before (line ~27):**
   ```tsx
@@ -365,20 +365,18 @@
   ```
   **After:**
   ```tsx
-  <div className={`w-6 sm:w-12 h-px mx-1 sm:mx-3 ${currentStep > step.n ? 'bg-bw-black' : 'bg-bw-gray2'}`} />
+  <div className={`w-4 sm:w-12 h-px mx-2 sm:mx-3 ${currentStep > step.n ? 'bg-bw-black' : 'bg-bw-gray2'}`} />
   ```
 
 - [ ] **Step 4: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 5: Commit**
-
   ```bash
   git add src/components/labor/LaborClient.tsx src/components/labor/StepIndicator.tsx
-  git commit -m "Responsive: LaborClient padding + StepIndicator compact"
+  git commit -m "Responsive: LaborClient padding + StepIndicator labels hidden on xs"
   ```
 
 ---
@@ -389,9 +387,9 @@
 - Modify: `src/app/impressum/page.tsx` (line ~9)
 - Modify: `src/app/datenschutz/page.tsx` (line ~9)
 
-Both files share the identical outer wrapper pattern.
+Both files share the same outer wrapper pattern.
 
-- [ ] **Step 1: impressum/page.tsx — outer wrapper**
+- [ ] **Step 1: impressum/page.tsx**
 
   **Before (line ~9):**
   ```tsx
@@ -401,20 +399,17 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="max-w-[720px] mx-auto px-4 py-10 md:px-12 md:py-16">
   ```
-  (Remove `style` attribute entirely)
 
-- [ ] **Step 2: datenschutz/page.tsx — outer wrapper**
+- [ ] **Step 2: datenschutz/page.tsx**
 
   Apply the identical change to `src/app/datenschutz/page.tsx` line ~9.
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/app/impressum/page.tsx src/app/datenschutz/page.tsx
   git commit -m "Responsive: Impressum + Datenschutz outer padding"
@@ -425,9 +420,9 @@ Both files share the identical outer wrapper pattern.
 ## Task 8 — Block B: WelcomeModal.tsx
 
 **Files:**
-- Modify: `src/components/labi/WelcomeModal.tsx` (lines ~84-89, ~150, ~170)
+- Modify: `src/components/labi/WelcomeModal.tsx` (lines ~84, ~150, ~170)
 
-- [ ] **Step 1: Header padding → clamp (line ~84-89)**
+- [ ] **Step 1: Header padding → clamp (line ~84)**
 
   **Before:**
   ```tsx
@@ -438,7 +433,7 @@ Both files share the identical outer wrapper pattern.
     position: 'relative',
   }}>
   ```
-  **After:** Change only `padding`:
+  **After** (change only `padding`):
   ```tsx
   <div style={{
     background: 'radial-gradient(ellipse at 50% 140%, #3D3430 0%, #2A2623 55%)',
@@ -459,7 +454,7 @@ Both files share the identical outer wrapper pattern.
   <div style={{ padding: 'clamp(16px, 5vw, 28px)' }}>
   ```
 
-- [ ] **Step 3: InfoCards div → Tailwind (line ~170)**
+- [ ] **Step 3: InfoCards → Tailwind (line ~170)**
 
   **Before:**
   ```tsx
@@ -469,19 +464,16 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="flex flex-col sm:flex-row gap-[10px] mb-[22px]">
   ```
-  (Remove `style` attribute entirely)
 
 - [ ] **Step 4: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 5: Commit**
-
   ```bash
   git add src/components/labi/WelcomeModal.tsx
-  git commit -m "Responsive: WelcomeModal InfoCards + padding clamp"
+  git commit -m "Responsive: WelcomeModal InfoCards stack + padding clamp"
   ```
 
 ---
@@ -491,27 +483,25 @@ Both files share the identical outer wrapper pattern.
 **Files:**
 - Modify: `src/components/labi/SourceChatModal.tsx` (line ~136)
 
-**Context:** `height: '600px'` ist auf Landscape-Viewports (568×320) zu groß und schneidet das Modal ab.
+**Context:** `height: '600px'` on a 320px landscape viewport (320px height) results in `min(600px, 85vh) = 272px`. That is tight but functional — the header (~80px) + input (~50px) + 2 chat bubbles fit. Still requires a screenshot check at 568×320 in Task 16.
 
-- [ ] **Step 1: Change fixed height to viewport-aware value (line ~136)**
+- [ ] **Step 1: Viewport-aware height (line ~136)**
 
   **Before:**
   ```tsx
-  style={{ width: '720px', maxWidth: '95vw', height: '600px', maxHeight: '90vh', background: '#fff', borderRadius: '16px', boxShadow: '0 24px 80px rgba(42,38,35,.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+  style={{ width: '720px', maxWidth: '95vw', height: '600px', maxHeight: '90vh', ... }}
   ```
-  **After:** Change only `height`:
+  **After** (change only `height`):
   ```tsx
-  style={{ width: '720px', maxWidth: '95vw', height: 'min(600px, 85vh)', maxHeight: '90vh', background: '#fff', borderRadius: '16px', boxShadow: '0 24px 80px rgba(42,38,35,.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+  style={{ width: '720px', maxWidth: '95vw', height: 'min(600px, 85vh)', maxHeight: '90vh', ... }}
   ```
 
 - [ ] **Step 2: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 3: Commit**
-
   ```bash
   git add src/components/labi/SourceChatModal.tsx
   git commit -m "Responsive: SourceChatModal height viewport-aware"
@@ -524,7 +514,7 @@ Both files share the identical outer wrapper pattern.
 **Prerequisite:** Task 6 (LaborClient) must be done first.
 
 **Files:**
-- Modify: `src/components/labor/Step1Thema.tsx` (lines ~205, ~281-284)
+- Modify: `src/components/labor/Step1Thema.tsx` (lines ~205, ~282–284)
 
 - [ ] **Step 1: Grid layout (line ~205)**
 
@@ -537,7 +527,7 @@ Both files share the identical outer wrapper pattern.
   <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-8 items-start">
   ```
 
-- [ ] **Step 2: FlaskAnimation — scale on mobile instead of hide (lines ~281-284)**
+- [ ] **Step 2: FlaskAnimation — scale on mobile instead of hide (lines ~282–284)**
 
   **Before:**
   ```tsx
@@ -553,16 +543,14 @@ Both files share the identical outer wrapper pattern.
     </div>
   </div>
   ```
-  (The flask animation is the app's visual identity — shown at 75% scale on mobile, full size on desktop)
+  (75% scale on mobile keeps the brand element visible; wrapper `flex justify-center` centers it)
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/components/labor/Step1Thema.tsx
   git commit -m "Responsive: Step1 grid + FlaskAnimation scaled on mobile"
@@ -577,7 +565,7 @@ Both files share the identical outer wrapper pattern.
 **Files:**
 - Modify: `src/components/labor/Step2Ergebnisse.tsx` (lines ~484, ~615)
 
-**Accessibility note:** Use `flex-col` (NOT `flex-col-reverse`). `flex-col-reverse` reverses DOM order, breaking tab navigation and screenreaders. On mobile, the sidebar (with CTA) appears below the source list — the correct accessible reading order (content first, then action).
+**Accessibility note:** `flex-col` (NOT `flex-col-reverse`). `flex-col-reverse` inverts DOM order, breaking tab navigation and screenreaders. On mobile, sidebar appears below the source list — content first, then actions. This is correct accessible order.
 
 - [ ] **Step 1: Main grid (line ~484)**
 
@@ -589,7 +577,6 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="flex flex-col md:grid md:grid-cols-[1fr_360px] gap-7 items-start">
   ```
-  (Remove `style` attribute entirely — it had only layout properties)
 
 - [ ] **Step 2: Sticky sidebar (line ~615)**
 
@@ -601,19 +588,17 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="md:sticky md:top-[100px] flex flex-col gap-[14px]">
   ```
-  (Remove `style` attribute entirely. `top: 100px` fixes existing bug: Nav 60px + Ticker 34px + 6px buffer = 100px, not 80px)
+  (`top-[100px]` fixes existing bug: Nav 60px + Ticker 34px + 6px buffer = 100px, not 80px. Sticky only activates at `md:` — scrolls normally on mobile.)
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/components/labor/Step2Ergebnisse.tsx
-  git commit -m "Responsive: Step2 grid + sticky top bug fix"
+  git commit -m "Responsive: Step2 grid + sticky top bug fix (80→100px)"
   ```
 
 ---
@@ -635,7 +620,6 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="flex flex-col md:grid md:grid-cols-[1fr_360px] gap-7 items-start">
   ```
-  (Remove `style` attribute entirely)
 
 - [ ] **Step 2: Sticky sidebar (line ~123)**
 
@@ -649,16 +633,14 @@ Both files share the identical outer wrapper pattern.
   ```
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/components/labor/Step3Dokument.tsx
-  git commit -m "Responsive: Step3 grid + sticky top bug fix"
+  git commit -m "Responsive: Step3 grid + sticky top bug fix (80→100px)"
   ```
 
 ---
@@ -674,7 +656,7 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
   ```
-  **After:** Change only `padding`:
+  **After** (change only `padding`):
   ```tsx
   style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: 'clamp(8px, 3vw, 20px)' }}
   ```
@@ -689,7 +671,6 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="flex flex-col md:grid md:grid-cols-[1fr_340px] overflow-hidden min-h-0 flex-1">
   ```
-  (Remove `style` attribute entirely)
 
 - [ ] **Step 3: Left panel (line ~490)**
 
@@ -701,7 +682,7 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="overflow-auto p-6 border-b md:border-b-0 md:border-r border-[#E4E0E0] min-h-0 max-h-[45vh] md:max-h-none">
   ```
-  (Remove `style` attribute entirely. `max-h-[45vh]` on mobile prevents preview from taking the full screen)
+  (`max-h-[45vh]` on mobile prevents preview from consuming the full screen height)
 
 - [ ] **Step 4: Right panel (line ~495)**
 
@@ -715,13 +696,11 @@ Both files share the identical outer wrapper pattern.
   ```
 
 - [ ] **Step 5: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 6: Commit**
-
   ```bash
   git add src/components/labor/DocPreviewModal.tsx
   git commit -m "Responsive: DocPreviewModal stacked mobile layout"
@@ -744,7 +723,6 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div className="max-w-[860px] mx-auto px-4 py-8 md:px-12 md:py-10">
   ```
-  (Remove `style` attribute entirely)
 
 - [ ] **Step 2: Tool-Grid (line ~248)**
 
@@ -756,16 +734,13 @@ Both files share the identical outer wrapper pattern.
   ```tsx
   <div id="tools-grid" className="grid grid-cols-1 sm:grid-cols-3 gap-[10px] mb-4">
   ```
-  (Remove `style` attribute entirely)
 
 - [ ] **Step 3: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 4: Commit**
-
   ```bash
   git add src/components/fortbildner/FortbildnerClient.tsx
   git commit -m "Responsive: FortbildnerClient padding + tool grid"
@@ -780,7 +755,7 @@ Both files share the identical outer wrapper pattern.
 - Modify: `src/components/fortbildner/Station2.tsx` (lines ~137, ~168)
 - Modify: `src/components/fortbildner/Station3.tsx` (line ~110)
 
-- [ ] **Step 1: Station1.tsx — 2-column grid (line ~140)**
+- [ ] **Step 1: Station1.tsx — line ~140**
 
   **Before:**
   ```tsx
@@ -791,7 +766,7 @@ Both files share the identical outer wrapper pattern.
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
   ```
 
-- [ ] **Step 2: Station2.tsx — First grid (line ~137)**
+- [ ] **Step 2: Station2.tsx — line ~137**
 
   **Before:**
   ```tsx
@@ -802,7 +777,7 @@ Both files share the identical outer wrapper pattern.
   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-[14px]">
   ```
 
-- [ ] **Step 3: Station2.tsx — Second grid (line ~168)**
+- [ ] **Step 3: Station2.tsx — line ~168**
 
   **Before:**
   ```tsx
@@ -813,7 +788,7 @@ Both files share the identical outer wrapper pattern.
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
   ```
 
-- [ ] **Step 4: Station3.tsx — 2-column grid (line ~110)**
+- [ ] **Step 4: Station3.tsx — line ~110**
 
   **Before:**
   ```tsx
@@ -825,13 +800,11 @@ Both files share the identical outer wrapper pattern.
   ```
 
 - [ ] **Step 5: Run build check**
-
   ```bash
   npm run build && npm run lint
   ```
 
 - [ ] **Step 6: Commit**
-
   ```bash
   git add src/components/fortbildner/Station1.tsx src/components/fortbildner/Station2.tsx src/components/fortbildner/Station3.tsx
   git commit -m "Responsive: Station1/2/3 grids single-column on mobile"
@@ -841,76 +814,104 @@ Both files share the identical outer wrapper pattern.
 
 ## Task 16 — Finale Verifikation
 
-**Prerequisite:** All tasks 1–15 complete.
+**Prerequisite:** All tasks 1–15 complete and the dev server is running (`npm run dev -- -p 3099`).
 
-- [ ] **Step 1: Full build + lint**
+### Step 1 — Residual overflow audit
 
-  ```bash
-  npm run build && npm run lint
-  ```
-  Expected: 0 errors, 0 new warnings (pre-existing bw-* token warnings are acceptable)
+Run these greps and inspect any result not already addressed in tasks 1–15:
 
-- [ ] **Step 2: Take Playwright screenshots at 375×812**
+```bash
+cd src && grep -rn "gridTemplateColumns" components app --include="*.tsx" | grep -v admin | grep -v pdf
+grep -rn "overflow: 'hidden'" components app --include="*.tsx" | grep -v admin | grep -v pdf | grep -v "border-radius\|card\|card\|labi\|Labi\|modal\|Modal"
+```
 
-  Save this as `test-responsive.js` in the project root (delete after use):
+Expected: all `gridTemplateColumns` entries are now Tailwind classes. Any remaining `overflow: 'hidden'` should be only decorative card borders (not scrollable containers).
 
-  ```js
-  const { chromium } = require('./node_modules/playwright')
-  ;(async () => {
-    const browser = await chromium.launch()
-    const ctx = await browser.newContext({
-      viewport: { width: 375, height: 812 },
-      storageState: {
-        cookies: [],
-        origins: [{
-          origin: 'http://localhost:3099',
-          localStorage: [{ name: 'ki-labor-welcomed-v1', value: '1' }]
-        }]
-      }
-    })
+### Step 2 — Playwright screenshots
+
+Save this as `test-responsive.js` in the project root (delete after use):
+
+```js
+const { chromium } = require('./node_modules/playwright')
+;(async () => {
+  const browser = await chromium.launch()
+  const storage = {
+    cookies: [],
+    origins: [{ origin: 'http://localhost:3099', localStorage: [{ name: 'ki-labor-welcomed-v1', value: '1' }] }]
+  }
+  const viewports = [
+    { width: 320, height: 568, name: '320-portrait' },
+    { width: 375, height: 812, name: '375-portrait' },
+    { width: 568, height: 320, name: '568-landscape' },
+    { width: 812, height: 375, name: '812-landscape' },
+  ]
+  for (const vp of viewports) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, storageState: storage })
     const page = await ctx.newPage()
     await page.goto('http://localhost:3099')
     await page.waitForLoadState('networkidle')
-    await page.screenshot({ path: 'ss-375-home.png', fullPage: true })
+    await page.screenshot({ path: `ss-${vp.name}-home.png`, fullPage: true })
     await page.goto('http://localhost:3099/labor')
     await page.waitForLoadState('networkidle')
-    await page.screenshot({ path: 'ss-375-labor.png', fullPage: true })
-    await page.goto('http://localhost:3099/impressum')
-    await page.waitForLoadState('networkidle')
-    await page.screenshot({ path: 'ss-375-impressum.png', fullPage: true })
-    await browser.close()
-    console.log('Screenshots saved.')
-  })()
-  ```
+    await page.screenshot({ path: `ss-${vp.name}-labor.png` })
+    await ctx.close()
+  }
+  await browser.close()
+  console.log('Screenshots saved.')
+})()
+```
 
-  Run: `node test-responsive.js`
-  (Dev server must be running on port 3099: `npm run dev -- -p 3099`)
+```bash
+node test-responsive.js
+```
 
-- [ ] **Step 3: Verify screenshots**
+- [ ] **320-portrait — home:** Hero is single column, ModuleGrid 2-col, table shows scroll affordance, CTA stacked
+- [ ] **320-portrait — labor:** StepIndicator shows 3 circles (no labels) without overflow — no horizontal scroll
+- [ ] **375-portrait — home:** CTA arrow uses clamp font, yellow block fills full width
+- [ ] **568-landscape — home:** Hero 1-col (768px breakpoint not met), all text readable
+- [ ] **568-landscape — labor:** StepIndicator + LaborClient no overflow
 
-  Open each screenshot and confirm:
-  - `ss-375-home.png`: Hero is single column, ModuleGrid shows 2 columns, CTA is stacked (KI-Labor text above, yellow arrow below), table has scroll indicator
-  - `ss-375-labor.png`: LaborClient has full-width layout with small padding, StepIndicator fits 3 steps, no horizontal overflow
-  - `ss-375-impressum.png`: Content has comfortable reading margin, no clipped text
+### Step 3 — SourceChatModal at 568×320
 
-- [ ] **Step 4: Delete test artifacts**
+Open http://localhost:3099 in Chrome DevTools device simulation at **568×320 (landscape)**. Click any entry in the knowledge base table to open SourceChatModal. Verify:
+- Modal fits within viewport height (`min(600px, 85vh)` = 272px)
+- Chat input is visible and reachable
+- Modal can be closed with ESC or the ✕ button
 
-  ```bash
-  del test-responsive.js ss-375-home.png ss-375-labor.png ss-375-impressum.png
-  ```
+### Step 4 — Nav at 320px and 200% browser zoom
 
-- [ ] **Step 5: Accessibility spot-check**
+- **320px:** Verify logo + 3 nav links fit in one row without overlap
+- **200% zoom (Startseite):** Increase browser zoom to 200% (Cmd/Ctrl +). Verify Hero, ModuleGrid, CTA remain usable. No text clips, no horizontal overflow on `<body>`.
 
-  Open http://localhost:3099/labor in Chrome DevTools → Device mode (375px).
-  - Tab through Step2: focus moves in DOM order (Quellenlist → then Sidebar), not reversed
-  - StepIndicator: all 3 step labels visible without overflow
-  - LabiFAB: button is visible above the browser toolbar
+### Step 5 — DocPreviewModal with virtual keyboard
 
-- [ ] **Step 6: Final commit if any cleanup**
+Open http://localhost:3099/labor, run a research session (Step 1 → Step 2 → Step 3), open the doc preview. In DevTools mobile simulation, tap the chat input. Verify the input field remains visible above the simulated keyboard area.
 
-  ```bash
-  git status
-  # Only commit if there are actual changes
-  git add -A
-  git commit -m "Responsive design complete: all public pages mobile-ready"
-  ```
+### Step 6 — CLS measurement
+
+```bash
+# In a separate terminal with the dev server running:
+npx lighthouse http://localhost:3099 --only-categories=performance --output=json --output-path=./lighthouse-report.json 2>/dev/null
+node -e "const r=require('./lighthouse-report.json'); console.log('CLS:', r.audits['cumulative-layout-shift'].displayValue)"
+```
+
+Expected: CLS < 0.1 (all layout changes are pure CSS/SSR — no JS-triggered reflows).
+
+### Step 7 — Cleanup and final commit
+
+```bash
+del test-responsive.js lighthouse-report.json
+for /f "wildcard" %f in (ss-*.png) do del "%f"
+git status
+# Only commit if there are cleanup changes
+```
+
+---
+
+## Parallel execution note
+
+Blocks A (tasks 1–4), B (tasks 5–9), and D (tasks 13–15) have no shared files and can run concurrently. Block C (tasks 10–12) must wait for Task 6 (LaborClient) from Block B. Recommended order when using subagent-driven development:
+
+1. Start A + B + D in parallel
+2. Once Task 6 is complete, start C
+3. Run Task 16 after everything lands
