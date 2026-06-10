@@ -21,7 +21,7 @@ export default function DatenschutzPage() {
           Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:<br />
           <span style={{ color: '#2A2623', fontWeight: 600 }}>Christian Weismann</span><br />
           Keltenweg 3, 79664 Wehr<br />
-          E-Mail: <span style={{ color: '#2A2623' }}>christian.weismann [at] zsl-rsfr.de</span>
+          E-Mail: <span style={{ color: '#2A2623' }}>christian.weismann [at] zsl-rs-fr.kv.bwl.de</span>
         </p>
       </section>
 
@@ -128,7 +128,7 @@ export default function DatenschutzPage() {
         </ul>
         <p style={{ fontSize: '14px', color: '#6D6766', lineHeight: 1.8, margin: '12px 0 0' }}>
           Zur Ausübung Ihrer Rechte wenden Sie sich an:{' '}
-          <span style={{ color: '#2A2623' }}>christian.weismann [at] zsl-rsfr.de</span>
+          <span style={{ color: '#2A2623' }}>christian.weismann [at] zsl-rs-fr.kv.bwl.de</span>
         </p>
         <p style={{ fontSize: '14px', color: '#6D6766', lineHeight: 1.8, margin: '12px 0 0' }}>
           Außerdem haben Sie das Recht, sich bei der zuständigen Datenschutzaufsichtsbehörde zu beschweren.

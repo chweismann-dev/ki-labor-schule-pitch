@@ -29,7 +29,7 @@ export default function ImpressumPage() {
         </h2>
         <p style={{ fontSize: '15px', color: '#2A2623', lineHeight: 1.8, margin: 0 }}>
           E-Mail:{' '}
-          <span style={{ color: '#2A2623', fontWeight: 600 }}>christian.weismann [at] zsl-rsfr.de</span>
+          <span style={{ color: '#2A2623', fontWeight: 600 }}>christian.weismann [at] zsl-rs-fr.kv.bwl.de</span>
         </p>
       </section>
 
