@@ -6,7 +6,7 @@ export const metadata = {
 
 export default function DatenschutzPage() {
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto', padding: '64px 48px' }}>
+    <div className="max-w-[720px] mx-auto px-4 py-10 md:px-12 md:py-16">
       <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: '#918C8C', marginBottom: '8px' }}>
         Rechtliches
       </p>
