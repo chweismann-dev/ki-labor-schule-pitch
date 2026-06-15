@@ -119,7 +119,7 @@ interface ModuleSectionProps {
 function ModuleSection({ selectedModules, allSelected, onToggle, onSelectAll, onClear }: ModuleSectionProps) {
   return (
     <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
         <label className="text-sm font-semibold text-bw-gray6">
           Relevante Forschungsschwerpunkte
           <span className="ml-1 text-xs font-normal text-bw-gray4">(Mehrfachauswahl möglich)</span>
@@ -127,6 +127,7 @@ function ModuleSection({ selectedModules, allSelected, onToggle, onSelectAll, on
         <button
           type="button"
           onClick={allSelected ? onClear : onSelectAll}
+          className="self-start sm:self-auto flex-shrink-0"
           style={{
             fontSize: '11px', fontWeight: 600, cursor: 'pointer',
             color: allSelected ? '#2A2623' : '#6D6766',
@@ -205,7 +206,7 @@ export function Step1Thema() {
       <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-8 items-start">
         <div className="flex flex-col gap-5">
         <div className="glass rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-3">
             <label className="text-sm font-semibold text-bw-gray6">
               Forschungsfrage / Thema
               <span className="ml-2 text-xs font-normal text-bw-gray4">(optional)</span>
@@ -215,6 +216,7 @@ export function Step1Thema() {
               onClick={handleLabiClick}
               disabled={suggestLoading}
               title="LAbbI schlägt dir sofort 3 passende Forschungsthemen vor – mit oder ohne eigene Eingabe"
+              className="self-start sm:self-auto"
               style={{
                 display: 'flex', alignItems: 'center', gap: '5px',
                 fontSize: '11px', fontWeight: 600,
