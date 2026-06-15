@@ -481,7 +481,7 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
   const allFilteredSelected = filtered.length > 0 && filtered.every((i) => selectedItemIds.includes(i.id))
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '28px', alignItems: 'start' }}>
+    <div className="flex flex-col md:grid md:grid-cols-[1fr_360px] gap-7 items-start">
       {/* LEFT — results */}
       <div>
         {/* Heading */}
@@ -612,7 +612,7 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
       </div>
 
       {/* RIGHT — sticky sidebar */}
-      <div style={{ position: 'sticky', top: '80px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="md:sticky md:top-[100px] flex flex-col gap-[14px]">
         {/* Selection counter */}
         <div style={{
           background: '#fff', border: '2px solid',
