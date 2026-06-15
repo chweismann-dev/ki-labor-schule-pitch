@@ -128,18 +128,19 @@ export function WissensdatenbankTable({ items }: Props) {
       </div>
 
       {/* Table */}
-      <div
-        style={{
-          background: 'rgba(255,255,255,0.8)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255,255,255,0.95)',
-          boxShadow: '0 4px 32px rgba(42,38,35,0.07)',
-          borderRadius: '14px',
-          overflow: 'hidden',
-        }}
-      >
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <div className="overflow-x-auto rounded-[14px]">
+        <div
+          style={{
+            background: 'rgba(255,255,255,0.8)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255,255,255,0.95)',
+            boxShadow: '0 4px 32px rgba(42,38,35,0.07)',
+            borderRadius: '14px',
+            overflow: 'visible',
+          }}
+        >
+          <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ background: '#2A2623' }}>
               {['Titel / Autor', 'Typ', 'Modul', 'Jahr', 'Bewertung', ''].map((h) => (
@@ -251,7 +252,8 @@ export function WissensdatenbankTable({ items }: Props) {
               </tr>
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
 
       <div style={{ marginTop: '12px', fontSize: '12px', color: '#918C8C', textTransform: 'uppercase', letterSpacing: '.08em' }}>
