@@ -138,6 +138,7 @@ export function WissensdatenbankTable({ items }: Props) {
             boxShadow: '0 4px 32px rgba(42,38,35,0.07)',
             borderRadius: '14px',
             overflow: 'visible',
+            minWidth: '640px',
           }}
         >
           <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse' }}>
