@@ -71,7 +71,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── MODULE SECTION ─────────────────────────────────────────── */}
-      <section style={{ padding: '56px 64px' }}>
+      <section className="px-4 py-10 md:px-16 md:py-14">
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '32px' }}>
           <h2 style={{ fontSize: '28px', fontWeight: 900, color: '#2A2623', letterSpacing: '-.02em' }}>
             8 Fortbildungsmodule
@@ -87,10 +87,10 @@ export default async function HomePage() {
       </section>
 
       {/* ── DIVIDER ────────────────────────────────────────────────── */}
-      <hr style={{ border: 'none', borderTop: '2px solid #2A2623', margin: '0 64px' }} />
+      <hr className="mx-4 md:mx-16" style={{ border: 'none', borderTop: '2px solid #2A2623' }} />
 
       {/* ── WISSENSDATENBANK ───────────────────────────────────────── */}
-      <section id="wissensdatenbank" style={{ padding: '48px 64px' }}>
+      <section id="wissensdatenbank" className="px-4 py-10 md:px-16 md:py-12">
         <div style={{ marginBottom: '24px' }}>
           <div style={{ fontSize: '26px', fontWeight: 900, color: '#2A2623', letterSpacing: '-.02em' }}>
             Wissenschaftliche Datenbank
@@ -103,9 +103,12 @@ export default async function HomePage() {
       </section>
 
       {/* ── CTA BLOCK ──────────────────────────────────────────────── */}
-      <div style={{ margin: '0 64px 56px', display: 'flex', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 32px rgba(42,38,35,.12)' }}>
+      <div
+  className="mx-4 mb-10 md:mx-16 md:mb-14 flex flex-col md:flex-row"
+  style={{ borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 32px rgba(42,38,35,.12)' }}
+>
         {/* Left */}
-        <div style={{ flex: '0 0 65%', background: '#2A2623', padding: '44px 48px' }}>
+        <div className="w-full md:w-[65%] py-8 px-6 md:py-11 md:px-12" style={{ background: '#2A2623' }}>
           <div style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '.15em', color: '#FFFC00', textTransform: 'uppercase', marginBottom: '12px' }}>
             KI-Labor
           </div>
@@ -121,9 +124,10 @@ export default async function HomePage() {
         {/* Right */}
         <Link
           href="/labor"
-          style={{ flex: '0 0 35%', background: '#FFFC00', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', textDecoration: 'none', transition: 'opacity .15s' }}
+          className="w-full md:w-[35%] min-h-[120px] md:min-h-0 flex flex-col items-center justify-center gap-4"
+          style={{ background: '#FFFC00', textDecoration: 'none', transition: 'opacity .15s' }}
         >
-          <div style={{ fontSize: '72px', fontWeight: 900, color: '#2A2623', lineHeight: 1 }}>→</div>
+          <div style={{ fontSize: 'clamp(48px, 10vw, 72px)', fontWeight: 900, color: '#2A2623', lineHeight: 1 }}>→</div>
           <div style={{ fontSize: '14px', fontWeight: 800, color: '#2A2623', textTransform: 'uppercase', letterSpacing: '.08em' }}>
             KI-Labor öffnen
           </div>
