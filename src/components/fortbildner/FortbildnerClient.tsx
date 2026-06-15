@@ -108,7 +108,7 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
   }
 
   return (
-    <div style={{ maxWidth: '860px', margin: '0 auto', padding: '40px 48px' }}>
+    <div className="max-w-[860px] mx-auto px-4 py-8 md:px-12 md:py-10">
 
       {/* Page header */}
       <div style={{ marginBottom: '8px' }}>
@@ -245,7 +245,7 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
         </p>
       </div>
 
-      <div id="tools-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+      <div id="tools-grid" className="grid grid-cols-1 sm:grid-cols-3 gap-[10px] mb-4">
         {STATIONS.map((station) => {
           const isActive = activeStation === station.id
           let statusChip: { text: string } | null = null
