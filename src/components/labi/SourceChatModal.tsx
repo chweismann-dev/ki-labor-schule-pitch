@@ -133,7 +133,7 @@ export function SourceChatModal({ source, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        style={{ width: '720px', maxWidth: '95vw', height: '600px', maxHeight: '90vh', background: '#fff', borderRadius: '16px', boxShadow: '0 24px 80px rgba(42,38,35,.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+        style={{ width: '720px', maxWidth: '95vw', height: 'min(600px, 85vh)', maxHeight: '90vh', background: '#fff', borderRadius: '16px', boxShadow: '0 24px 80px rgba(42,38,35,.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
