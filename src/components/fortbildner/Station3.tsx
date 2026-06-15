@@ -107,7 +107,7 @@ export function Station3({ thema }: Station3Props) {
       </div>
 
       {/* Schritt 1 + 2 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div style={{ background: '#fff', border: '1px solid #E4E0E0', borderRadius: '12px', overflow: 'hidden' }}>
           <div style={{ padding: '11px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <span style={{

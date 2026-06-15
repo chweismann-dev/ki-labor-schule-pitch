@@ -134,7 +134,7 @@ export function Station2({ thema, selectedQuellenItems }: Station2Props) {
             <p style={{ fontSize: '10px', color: '#6D6766', margin: '2px 0 0' }}>Lege Dauer und Zielgruppe fest — danach Plan und Handout generieren.</p>
           </div>
         </div>
-        <div style={{ padding: '14px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-[14px]">
           <div>
             <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#47403C', marginBottom: '4px' }}>
               Dauer (Minuten)
@@ -165,7 +165,7 @@ export function Station2({ thema, selectedQuellenItems }: Station2Props) {
       </div>
 
       {/* Schritt 2 + 3 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div style={{ background: '#fff', border: '1px solid #E4E0E0', borderRadius: '12px', overflow: 'hidden' }}>
           <div style={{ padding: '11px 14px', borderBottom: '1px solid #E4E0E0', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <span style={{
