@@ -495,15 +495,18 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
           {thema && (
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: '5px',
+              maxWidth: '100%', overflow: 'hidden',
               background: '#2A2623', color: '#FFFC00',
               fontSize: '11px', fontWeight: 600,
               padding: '3px 10px', borderRadius: '20px',
             }}>
-              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ flexShrink: 0 }}>
                 <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
                 <circle cx="12" cy="9" r="2.5"/>
               </svg>
-              {thema.length > 60 ? `${thema.slice(0, 60)}…` : thema}
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {thema.length > 40 ? `${thema.slice(0, 40)}…` : thema}
+              </span>
             </span>
           )}
         </div>

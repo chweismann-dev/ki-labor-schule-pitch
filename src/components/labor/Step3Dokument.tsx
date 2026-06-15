@@ -85,11 +85,11 @@ export function Step3Dokument({ allItems }: Step3Props) {
 
           <div style={{ background: '#fff', border: '1px solid #E4E0E0', borderRadius: '14px', overflow: 'hidden' }}>
             <div style={{ padding: '12px 16px', borderBottom: '1px solid #E4E0E0', background: '#F4F3F3', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6D6766" strokeWidth="2" strokeLinecap="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6D6766" strokeWidth="2" strokeLinecap="round" style={{ flexShrink: 0 }}>
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
               </svg>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623' }}>Ausgewählte Quellen</span>
-              {thema && <span style={{ fontSize: '11px', color: '#6D6766', marginLeft: '4px' }}>· {thema}</span>}
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#2A2623', flexShrink: 0 }}>Ausgewählte Quellen</span>
+              {thema && <span style={{ fontSize: '11px', color: '#6D6766', marginLeft: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>· {thema.length > 30 ? `${thema.slice(0, 30)}…` : thema}</span>}
             </div>
             <div style={{ maxHeight: '420px', overflowY: 'auto', padding: '8px' }}>
               {selectedItems.length === 0 ? (

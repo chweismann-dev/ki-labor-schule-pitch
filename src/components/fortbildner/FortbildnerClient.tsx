@@ -212,7 +212,7 @@ export function FortbildnerClient({ allItems }: FortbildnerClientProps) {
           </div>
 
           {/* Status + Weiter-Button */}
-          <div style={{ borderTop: '1px solid #E4E0E0', paddingTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ borderTop: '1px solid #E4E0E0', paddingTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <p style={{ fontSize: '12px', color: isReady ? '#16a34a' : '#918C8C', margin: 0, fontWeight: isReady ? 700 : 400 }}>
               {readyStatusMsg}
             </p>

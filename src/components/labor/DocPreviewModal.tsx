@@ -476,8 +476,8 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 20px', borderBottom: '1px solid #E4E0E0', background: '#2A2623', flexShrink: 0 }}>
           <div style={{ width: '4px', height: '24px', background: '#FFFC00', borderRadius: '2px' }} />
-          <span style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>{DOC_LABELS[typ]} · Vorschau</span>
-          {thema && <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', marginLeft: '4px' }}>– {thema}</span>}
+          <span style={{ fontSize: '14px', fontWeight: 700, color: '#fff', flexShrink: 0 }}>{DOC_LABELS[typ]} · Vorschau</span>
+          {thema && <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', marginLeft: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: '0 1 auto' }}>– {thema.length > 30 ? `${thema.slice(0, 30)}…` : thema}</span>}
           <button onClick={onClose} style={{ marginLeft: 'auto', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-label="Schließen">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>

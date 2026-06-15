@@ -50,7 +50,7 @@ export default async function HomePage() {
           <h1 style={{ fontSize: 'clamp(28px, 5vw, 48px)', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
             Fundiert.<br />Informiert.<br />Vernetzt.
           </h1>
-          <p style={{ fontSize: '30px', fontWeight: 400, color: 'rgba(255,255,255,0.85)', fontStyle: 'italic', marginBottom: '32px', lineHeight: 1.2 }}>
+          <p style={{ fontSize: 'clamp(14px, 4.5vw, 30px)', fontWeight: 400, color: 'rgba(255,255,255,0.85)', fontStyle: 'italic', marginBottom: '32px', lineHeight: 1.2 }}>
             Für Fortbildner und Forscher in BaWü.
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '32px' }}>
@@ -92,7 +92,7 @@ export default async function HomePage() {
       {/* ── WISSENSDATENBANK ───────────────────────────────────────── */}
       <section id="wissensdatenbank" className="px-4 py-10 md:px-16 md:py-12">
         <div style={{ marginBottom: '24px' }}>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#2A2623', letterSpacing: '-.02em' }}>
+          <div style={{ fontSize: 'clamp(18px, 5vw, 26px)', fontWeight: 900, color: '#2A2623', letterSpacing: '-.02em' }}>
             Wissenschaftliche Datenbank
           </div>
           <div style={{ fontSize: '12px', color: '#6D6766', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '.08em' }}>
@@ -112,7 +112,7 @@ export default async function HomePage() {
           <div style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '.15em', color: '#FFFC00', textTransform: 'uppercase', marginBottom: '12px' }}>
             KI-Labor
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#fff', lineHeight: 1.15, marginBottom: '14px', letterSpacing: '-.02em' }}>
+          <div style={{ fontSize: 'clamp(17px, 4.5vw, 26px)', fontWeight: 900, color: '#fff', lineHeight: 1.15, marginBottom: '14px', letterSpacing: '-.02em' }}>
             Ihre wissenschaftliche<br />Recherche – in 3 Schritten
           </div>
           <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.6 }}>

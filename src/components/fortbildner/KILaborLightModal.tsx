@@ -221,7 +221,7 @@ export function KILaborLightModal({
 
         {/* LAbbI-Auswahl */}
         {thema?.trim() && (
-          <div style={{ padding: '10px 20px', borderBottom: '1px solid #E4E0E0', flexShrink: 0, background: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ padding: '10px 20px', borderBottom: '1px solid #E4E0E0', flexShrink: 0, background: '#fff', display: 'flex', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => { void runLaabbiSelect() }}
@@ -302,12 +302,13 @@ export function KILaborLightModal({
         <div style={{
           padding: '14px 20px', borderTop: '1px solid #E4E0E0',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          flexWrap: 'wrap', gap: '10px',
           flexShrink: 0, background: '#F4F3F3',
         }}>
           <p style={{ fontSize: '12px', color: '#6D6766', margin: 0 }}>
             {selectedCountLabel}
           </p>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
             <button
               type="button" onClick={onClose}
               style={{ fontSize: '12px', fontWeight: 600, color: '#6D6766', background: '#fff', border: '1px solid #E4E0E0', borderRadius: '8px', padding: '7px 16px', cursor: 'pointer' }}
