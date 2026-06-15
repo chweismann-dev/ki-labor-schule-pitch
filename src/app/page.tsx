@@ -47,7 +47,7 @@ export default async function HomePage() {
           <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'rgba(255,252,0,0.7)', textTransform: 'uppercase', marginBottom: '18px' }}>
             Wissenschaftsplattform · KI in Bildung · Baden-Württemberg
           </p>
-          <h1 style={{ fontSize: 'clamp(28px, 7vw, 48px)', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
+          <h1 style={{ fontSize: 'clamp(28px, 5vw, 48px)', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
             Fundiert.<br />Informiert.<br />Vernetzt.
           </h1>
           <p style={{ fontSize: '30px', fontWeight: 400, color: 'rgba(255,255,255,0.85)', fontStyle: 'italic', marginBottom: '32px', lineHeight: 1.2 }}>
