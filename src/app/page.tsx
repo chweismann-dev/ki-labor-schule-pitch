@@ -39,15 +39,15 @@ export default async function HomePage() {
 
       {/* ── HERO ──────────────────────────────────────────────────── */}
       <section
-        className="grid items-center gap-12"
-        style={{ background: '#2A2623', padding: '56px 64px', gridTemplateColumns: '60% 1fr' }}
+        className="grid grid-cols-1 md:grid-cols-[60%_1fr] items-center gap-12 px-4 py-10 md:px-16 md:py-14"
+        style={{ background: '#2A2623' }}
       >
         {/* Left */}
         <div>
           <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'rgba(255,252,0,0.7)', textTransform: 'uppercase', marginBottom: '18px' }}>
             Wissenschaftsplattform · KI in Bildung · Baden-Württemberg
           </p>
-          <h1 style={{ fontSize: '48px', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
+          <h1 style={{ fontSize: 'clamp(28px, 7vw, 48px)', fontWeight: 900, color: '#fff', lineHeight: 1.05, marginBottom: '10px', letterSpacing: '-.02em' }}>
             Fundiert.<br />Informiert.<br />Vernetzt.
           </h1>
           <p style={{ fontSize: '30px', fontWeight: 400, color: 'rgba(255,255,255,0.85)', fontStyle: 'italic', marginBottom: '32px', lineHeight: 1.2 }}>
