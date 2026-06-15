@@ -83,7 +83,7 @@ export function WelcomeModal() {
         {/* ── Header ── */}
         <div style={{
           background: 'radial-gradient(ellipse at 50% 140%, #3D3430 0%, #2A2623 55%)',
-          padding: '32px 32px 28px',
+          padding: 'clamp(20px, 5vw, 32px)',
           textAlign: 'center',
           position: 'relative',
         }}>
@@ -147,7 +147,7 @@ export function WelcomeModal() {
         </div>
 
         {/* ── Body ── */}
-        <div style={{ padding: '24px 28px 28px' }}>
+        <div style={{ padding: 'clamp(16px, 5vw, 28px)' }}>
           {/* LAbbI speech */}
           <div style={{
             background: '#F4F3F3',
@@ -167,7 +167,7 @@ export function WelcomeModal() {
           </div>
 
           {/* Info cards */}
-          <div style={{ display: 'flex', gap: '10px', marginBottom: '22px' }}>
+          <div className="flex flex-col sm:flex-row gap-[10px] mb-[22px]">
             <InfoCard
               accentColor="#DD6F06"
               title="Beta-Testversion"
