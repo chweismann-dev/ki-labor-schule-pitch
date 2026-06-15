@@ -76,7 +76,7 @@ export function ModuleGrid({ itemsByModule }: ModuleGridProps) {
 
   return (
     <>
-      <div className="grid grid-cols-4 gap-[14px]">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-[14px]">
         {MODULES.map((mod, i) => {
           const count = counts[i]
           const pct = Math.round((count / maxCount) * 100)
