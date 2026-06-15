@@ -104,9 +104,9 @@ export default async function HomePage() {
 
       {/* ── CTA BLOCK ──────────────────────────────────────────────── */}
       <div
-  className="mx-4 mb-10 md:mx-16 md:mb-14 flex flex-col md:flex-row"
-  style={{ borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 32px rgba(42,38,35,.12)' }}
->
+        className="mx-4 mb-10 md:mx-16 md:mb-14 flex flex-col md:flex-row"
+        style={{ borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 32px rgba(42,38,35,.12)' }}
+      >
         {/* Left */}
         <div className="w-full md:w-[65%] py-8 px-6 md:py-11 md:px-12" style={{ background: '#2A2623' }}>
           <div style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '.15em', color: '#FFFC00', textTransform: 'uppercase', marginBottom: '12px' }}>
