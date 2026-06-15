@@ -11,19 +11,19 @@ export function Nav() {
       <div className="flex flex-1 justify-center gap-0">
         <Link
           href="/"
-          className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
+          className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-2 sm:px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
         >
           Startseite
         </Link>
         <Link
           href="/labor"
-          className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
+          className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-2 sm:px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
         >
           KI-Labor
         </Link>
         <Link
           href="/fortbildner"
-          className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
+          className="relative top-0.5 flex h-[60px] items-center border-b-2 border-transparent px-2 sm:px-5 text-sm font-medium text-bw-gray6 transition-colors hover:border-bw-yellow hover:text-bw-black"
         >
           Fortbildungstools
         </Link>
