@@ -8,7 +8,10 @@ export function LabiFAB() {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end gap-3">
+    <div
+      className="fixed right-6 z-50 flex flex-col items-end gap-3"
+      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}
+    >
       {open && <LabiPanel onClose={() => setOpen(false)} />}
       <button
         onClick={() => setOpen((v) => !v)}
