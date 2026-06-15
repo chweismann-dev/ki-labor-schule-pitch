@@ -15,7 +15,7 @@ export function LaborClient({ allItems }: LaborClientProps) {
   const { step } = useLabStore()
 
   return (
-    <div className="px-12 py-10 max-w-7xl mx-auto">
+    <div className="px-4 py-6 md:px-12 md:py-10 max-w-7xl mx-auto">
       <div className="mb-2 text-xs font-bold text-bw-gray4 uppercase tracking-wider">
         KI-Labor · Schritt {step} von 3
       </div>

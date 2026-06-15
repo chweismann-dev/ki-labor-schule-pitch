@@ -21,10 +21,10 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
             >
               {step.n}
             </div>
-            <span className="text-sm font-medium text-bw-gray6">{step.label}</span>
+            <span className="hidden sm:inline text-sm font-medium text-bw-gray6">{step.label}</span>
           </div>
           {i < STEPS.length - 1 && (
-            <div className={`w-12 h-px mx-3 ${currentStep > step.n ? 'bg-bw-black' : 'bg-bw-gray2'}`} />
+            <div className={`w-4 sm:w-12 h-px mx-2 sm:mx-3 ${currentStep > step.n ? 'bg-bw-black' : 'bg-bw-gray2'}`} />
           )}
         </div>
       ))}
