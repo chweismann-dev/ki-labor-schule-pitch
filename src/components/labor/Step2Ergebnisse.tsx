@@ -578,8 +578,9 @@ export function Step2Ergebnisse({ allItems }: Step2Props) {
               if (allFilteredSelected) clearItems()
               else selectAllItems(filtered.map((i) => i.id))
             }}
+            className="sm:ml-auto"
             style={{
-              marginLeft: 'auto', fontSize: '11px', fontWeight: 600,
+              fontSize: '11px', fontWeight: 600,
               color: allFilteredSelected ? '#fff' : '#47403C',
               background: allFilteredSelected ? '#2A2623' : '#F4F3F3',
               border: '1px solid',
