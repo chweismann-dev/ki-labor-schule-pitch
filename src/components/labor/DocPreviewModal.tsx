@@ -456,7 +456,7 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: '20px' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: 'clamp(8px, 3vw, 20px)' }}
       onClick={onClose}
     >
       {/* dot-blink keyframe scoped inside the modal */}
@@ -484,15 +484,15 @@ export function DocPreviewModal({ typ, thema, selectedItems, sessionId, onClose 
         </div>
 
         {/* Body: preview + chat */}
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 340px', overflow: 'hidden', minHeight: 0 }}>
+        <div className="flex flex-col md:grid md:grid-cols-[1fr_340px] overflow-hidden min-h-0 flex-1">
 
           {/* Left: Document preview */}
-          <div style={{ overflow: 'auto', padding: '24px', borderRight: '1px solid #E4E0E0', minHeight: 0 }}>
+          <div className="overflow-auto p-6 border-b md:border-b-0 md:border-r border-[#E4E0E0] min-h-0 max-h-[45vh] md:max-h-none">
             <DocPreviewHtml typ={typ} thema={thema} docText={docText} items={selectedItems} />
           </div>
 
           {/* Right: info panel (Literaturübersicht) or chat (others) */}
-          <div style={{ display: 'flex', flexDirection: 'column', background: '#F4F3F3', overflow: 'hidden' }}>
+          <div className="flex flex-col overflow-hidden flex-1 md:flex-none" style={{ background: '#F4F3F3' }}>
             {renderRightPanel()}
           </div>
         </div>
