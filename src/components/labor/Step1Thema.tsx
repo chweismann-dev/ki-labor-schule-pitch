@@ -202,7 +202,7 @@ export function Step1Thema() {
           Wählen Sie ein Thema und Forschungsschwerpunkte zur Auswahl passender Quellen
         </p>
       </div>
-      <div className="grid grid-cols-[1fr_260px] gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-8 items-start">
         <div className="flex flex-col gap-5">
         <div className="glass rounded-2xl p-6">
           <div className="flex items-center justify-between mb-3">
@@ -279,7 +279,7 @@ export function Step1Thema() {
         </button>
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <FlaskAnimation fillPercent={fillPercent} selectedModules={selectedModules} />
         </div>
 
