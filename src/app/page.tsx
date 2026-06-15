@@ -72,8 +72,8 @@ export default async function HomePage() {
 
       {/* ── MODULE SECTION ─────────────────────────────────────────── */}
       <section className="px-4 py-10 md:px-16 md:py-14">
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '28px', fontWeight: 900, color: '#2A2623', letterSpacing: '-.02em' }}>
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-8">
+          <h2 style={{ fontSize: 'clamp(20px, 6vw, 28px)', fontWeight: 900, color: '#2A2623', letterSpacing: '-.02em' }}>
             8 Fortbildungsmodule
           </h2>
           <Link
