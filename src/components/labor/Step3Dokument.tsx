@@ -66,7 +66,7 @@ export function Step3Dokument({ allItems }: Step3Props) {
 
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '28px', alignItems: 'start' }}>
+      <div className="flex flex-col md:grid md:grid-cols-[1fr_360px] gap-7 items-start">
 
         {/* LEFT — source list */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -120,7 +120,7 @@ export function Step3Dokument({ allItems }: Step3Props) {
         </div>
 
         {/* RIGHT — doc type + preview button */}
-        <div style={{ position: 'sticky', top: '80px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div className="md:sticky md:top-[100px] flex flex-col gap-[14px]">
           <div style={{ background: '#fff', border: '2px solid #2A2623', borderRadius: '16px', overflow: 'hidden' }}>
             <div style={{ background: '#2A2623', padding: '14px 16px' }}>
               <p style={{ color: '#fff', fontWeight: 700, fontSize: '14px', margin: 0 }}>Dokumenttyp wählen</p>
