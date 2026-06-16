@@ -78,11 +78,34 @@ export default function DatenschutzPage() {
         <h2 style={{ fontSize: '13px', fontWeight: 700, color: '#47403C', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '12px' }}>
           4. Cookies
         </h2>
-        <p style={{ fontSize: '14px', color: '#6D6766', lineHeight: 1.8, margin: 0 }}>
-          Diese Website verwendet ausschließlich technisch notwendige Cookies (Session-Cookies des
-          Next.js-Frameworks). Tracking-Cookies, Analyse-Tools oder Werbe-Cookies werden nicht eingesetzt.
-          Eine Cookie-Einwilligung ist daher nicht erforderlich (Art. 25 Abs. 2 TTDSG).
+        <p style={{ fontSize: '14px', color: '#6D6766', lineHeight: 1.8, margin: '0 0 16px' }}>
+          Diese Website verwendet ausschließlich technisch notwendige Cookies. Tracking-Cookies,
+          Analyse-Tools oder Werbe-Cookies werden nicht eingesetzt. Eine Cookie-Einwilligung ist
+          daher nicht erforderlich (§ 25 Abs. 2 TTDSG).
         </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ background: '#F4F3F3', borderRadius: '10px', padding: '14px 18px' }}>
+            <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: '0 0 4px' }}>
+              <code style={{ fontFamily: 'monospace' }}>site-gate</code> — Zugangsschutz
+            </p>
+            <p style={{ fontSize: '13px', color: '#6D6766', lineHeight: 1.7, margin: 0 }}>
+              Speichert einen kryptografisch signierten Nachweis, dass der korrekte Zugangscode eingegeben
+              wurde. Enthält keine personenbezogenen Daten. Gültigkeitsdauer: 30 Tage.
+              Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TTDSG (technisch zwingend erforderlich für den
+              Betrieb des passwortgeschützten Angebots).
+            </p>
+          </div>
+          <div style={{ background: '#F4F3F3', borderRadius: '10px', padding: '14px 18px' }}>
+            <p style={{ fontWeight: 700, fontSize: '13px', color: '#2A2623', margin: '0 0 4px' }}>
+              <code style={{ fontFamily: 'monospace' }}>admin-session</code> — Admin-Authentifizierung
+            </p>
+            <p style={{ fontSize: '13px', color: '#6D6766', lineHeight: 1.7, margin: 0 }}>
+              Wird ausschließlich für angemeldete Administratoren gesetzt. Enthält eine signierte
+              Sitzungs-ID (keine Klardaten). Gültigkeitsdauer: 24 Stunden.
+              Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TTDSG (technisch notwendig für die Admin-Anmeldung).
+            </p>
+          </div>
+        </div>
       </section>
 
       <section style={{ marginBottom: '36px' }}>

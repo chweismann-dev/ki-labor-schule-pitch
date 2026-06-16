@@ -5,6 +5,8 @@ function isPublic(pathname: string): boolean {
   return (
     pathname === '/gate' ||
     pathname.startsWith('/gate/') ||
+    pathname === '/datenschutz' ||
+    pathname === '/impressum' ||
     pathname === '/api/health' ||
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/_vercel/')
