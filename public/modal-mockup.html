@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>Modal Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+  body { background: #F4F3F3; }
+  h2 { font-size: 13px; font-weight: 900; text-align: center; padding: 10px; background: #2A2623; color: #FFFC00; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* --- Option A: Gestapelt --- */
+  .modal-a { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.2); margin: 12px; }
+  .modal-header { background: #2A2623; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+  .modal-header span { font-size: 13px; font-weight: 700; color: #fff; }
+  .modal-header .close { margin-left: auto; width: 26px; height: 26px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .modal-header .close svg { stroke: rgba(255,255,255,.7); }
+  
+  /* Preview panel */
+  .preview-panel { padding: 14px; border-bottom: 2px solid #E4E0E0; }
+  .preview-panel .label { font-size: 10px; font-weight: 700; color: #918C8C; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .preview-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .preview-table th { background: #F4F3F3; padding: 5px 6px; text-align: left; font-weight: 700; color: #2A2623; border-bottom: 2px solid #E4E0E0; }
+  .preview-table td { padding: 5px 6px; border-bottom: 1px solid #E4E0E0; color: #47403C; }
+  .badge { background: #309AAF; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+  .more { text-align: center; font-size: 9px; color: #918C8C; margin-top: 5px; }
+
+  /* Chat panel stacked */
+  .chat-panel { padding: 10px 14px; max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #F4F3F3; }
+  .msg-user { align-self: flex-end; background: #2A2623; color: #fff; font-size: 11px; padding: 7px 10px; border-radius: 12px 12px 2px 12px; max-width: 80%; }
+  .msg-labi { align-self: flex-start; background: #fff; color: #2A2623; font-size: 11px; padding: 7px 10px; border-radius: 2px 12px 12px 12px; max-width: 80%; border: 1px solid #E4E0E0; }
+  .chat-input-row { padding: 8px 14px; border-top: 1px solid #E4E0E0; display: flex; gap: 4px; background: #fff; }
+  .chat-input-row input { flex: 1; border: 1px solid #E4E0E0; border-radius: 4px; padding: 6px 8px; font-size: 11px; }
+  .chat-input-row button { background: #FFFC00; border: none; border-radius: 4px; padding: 6px 10px; font-size: 11px; font-weight: 600; color: #2A2623; }
+  .footer { padding: 10px 14px; border-top: 1px solid #E4E0E0; display: flex; justify-content: flex-end; }
+  .btn-dl { background: #2A2623; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 12px; font-weight: 700; }
+
+  /* --- Option B: Tabs --- */
+  .modal-b { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.2); margin: 12px; }
+  .tabs { display: flex; border-bottom: 2px solid #E4E0E0; }
+  .tab { flex: 1; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; color: #918C8C; border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; }
+  .tab.active { color: #2A2623; border-bottom-color: #FFFC00; }
+  .tab-content { padding: 14px; }
+
+  .divider { height: 1px; background: #E4E0E0; margin: 14px 0; }
+  .caption { font-size: 11px; color: #6D6766; text-align: center; padding: 4px 12px 8px; }
+</style>
+</head>
+<body>
+
+<h2>Option A — Gestapelt</h2>
+<div class="modal-a">
+  <div class="modal-header">
+    <div style="width:4px;height:20px;background:#FFFC00;border-radius:2px"></div>
+    <span>Literaturübersicht · Vorschau</span>
+    <div class="close"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/></svg></div>
+  </div>
+  <!-- Preview oben -->
+  <div class="preview-panel">
+    <div class="label">Vorschau</div>
+    <div style="overflow-x:auto">
+      <table class="preview-table">
+        <thead><tr><th>Quelle</th><th>Modul</th><th>Typ</th></tr></thead>
+        <tbody>
+          <tr><td>Müller et al. (2023). KI im…</td><td><span class="badge">M1</span></td><td>PDF</td></tr>
+          <tr style="background:#F9F8F8"><td>Schmidt (2022). Grundlagen…</td><td><span class="badge" style="background:#68108C">M2</span></td><td>Link</td></tr>
+          <tr><td>Weber (2024). Prompting…</td><td><span class="badge" style="background:#DD6F06">M3</span></td><td>Video</td></tr>
+        </tbody>
+      </table>
+      <div class="more">+ 4 weitere Quellen im PDF</div>
+    </div>
+  </div>
+  <!-- Chat darunter -->
+  <div style="padding:8px 14px 0;background:#F4F3F3">
+    <div style="font-size:11px;font-weight:700;color:#2A2623;margin-bottom:2px">Mit LAbbI bearbeiten</div>
+    <div style="font-size:9px;color:#6D6766">Teile LAbbI mit, was du ändern möchtest.</div>
+  </div>
+  <div class="chat-panel">
+    <div class="msg-user">Füge eine Einleitung hinzu</div>
+    <div class="msg-labi">Ich habe eine thematische Einleitung ergänzt ✓</div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" placeholder="Änderungen mitteilen…">
+    <button>→</button>
+  </div>
+  <div class="footer">
+    <button class="btn-dl">↓ PDF herunterladen</button>
+  </div>
+</div>
+
+<p class="caption">Vorschau oben, Chat darunter – durchscrollen nötig</p>
+
+<div style="height:8px"></div>
+
+<h2>Option B — Tabs</h2>
+<div class="modal-b">
+  <div class="modal-header">
+    <div style="width:4px;height:20px;background:#FFFC00;border-radius:2px"></div>
+    <span>Literaturübersicht · Vorschau</span>
+    <div class="close"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/></svg></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active">📄 Vorschau</div>
+    <div class="tab">💬 LAbbI-Chat</div>
+  </div>
+  <div class="tab-content">
+    <div class="label" style="font-size:10px;font-weight:700;color:#918C8C;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Vorschau (aktiver Tab)</div>
+    <div style="overflow-x:auto">
+      <table class="preview-table">
+        <thead><tr><th>Quelle</th><th>Modul</th><th>Typ</th></tr></thead>
+        <tbody>
+          <tr><td>Müller et al. (2023). KI im…</td><td><span class="badge">M1</span></td><td>PDF</td></tr>
+          <tr style="background:#F9F8F8"><td>Schmidt (2022). Grundlagen…</td><td><span class="badge" style="background:#68108C">M2</span></td><td>Link</td></tr>
+          <tr><td>Weber (2024). Prompting…</td><td><span class="badge" style="background:#DD6F06">M3</span></td><td>Video</td></tr>
+        </tbody>
+      </table>
+      <div class="more">+ 4 weitere Quellen im PDF</div>
+    </div>
+  </div>
+  <div class="footer">
+    <button class="btn-dl">↓ PDF herunterladen</button>
+  </div>
+</div>
+
+<p class="caption">Tab wechseln: kein Scrollen nötig, Vorschau & Chat getrennt</p>
+
+</body>
+</html>
