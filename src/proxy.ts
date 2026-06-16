@@ -2,6 +2,8 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { verifySessionToken } from '@/lib/adminSession'
 import { verifyGateToken } from '@/lib/siteGate'
 
+const STATIC_EXT = /\.(png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|otf)$/i
+
 function isGatePublic(pathname: string): boolean {
   return (
     pathname === '/gate' ||
@@ -10,7 +12,8 @@ function isGatePublic(pathname: string): boolean {
     pathname === '/impressum' ||
     pathname === '/api/health' ||
     pathname.startsWith('/_next/') ||
-    pathname.startsWith('/_vercel/')
+    pathname.startsWith('/_vercel/') ||
+    STATIC_EXT.test(pathname)
   )
 }
 

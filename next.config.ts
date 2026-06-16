@@ -30,6 +30,7 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  images: { unoptimized: true },
   async headers() {
     return [{ source: '/(.*)', headers: SECURITY_HEADERS }]
   },
