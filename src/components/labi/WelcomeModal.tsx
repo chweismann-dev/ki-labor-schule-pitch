@@ -117,7 +117,7 @@ export function WelcomeModal() {
               boxShadow: '0 0 0 2px #2A2623, 0 0 28px rgba(255,252,0,0.22)',
             }}>
               <Image
-                src="/labi.png"
+                src="/labi-hell.png"
                 alt="LAbbI"
                 width={58}
                 height={58}
