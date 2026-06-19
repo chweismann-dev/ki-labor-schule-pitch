@@ -5,6 +5,7 @@ import { getEffectiveAnalyzePrompt } from '@/lib/promptStore'
 import { logger } from '@/lib/logger'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { isGeminiQuotaError } from '@/lib/quotaError'
+import { buildAnalyzeUrlPrompt, buildAnalyzeFilePrompt } from '@/lib/analyzePrompt'
 
 export const runtime = 'nodejs'
 
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
       const pageText = await fetchUrlContent(urlResult.parsed)
       streamResult = await model.generateContentStream(
-        `Analysiere und fasse zusammen:\n\nQuelle: ${urlResult.parsed.href}\n\n${pageText}`
+        buildAnalyzeUrlPrompt(urlResult.parsed.href, pageText)
       )
     } else {
       streamResult = await model.generateContentStream({
@@ -128,7 +129,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           role: 'user' as const,
           parts: [
             { inlineData: { mimeType: parsed.data.mimeType, data: parsed.data.data } },
-            { text: `Analysiere und fasse den Inhalt dieser Datei zusammen: "${parsed.data.name}"` },
+            { text: buildAnalyzeFilePrompt(parsed.data.name) },
           ],
         }],
       })

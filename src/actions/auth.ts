@@ -114,7 +114,7 @@ async function createAndSetSession(userId: string): Promise<void> {
   cookieStore.set('admin-session', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'strict',
     maxAge: 60 * 60 * 24,
     path: '/admin',
   })
