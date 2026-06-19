@@ -53,7 +53,7 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
     signal,
   })
   if (res.status === 429) throw new Error('QUOTA_EXCEEDED')
-  if (!res.ok || !res.body) return []
+  if (!res.ok || !res.body) throw new Error('AI_ERROR')
   const text = await readStreamText(res.body)
   return parseNumberedList(text)
 }
@@ -61,12 +61,13 @@ async function fetchSuggestions(thema: string, signal: AbortSignal): Promise<str
 interface SuggestionsPanelProps {
   suggestLoading: boolean
   quotaError: boolean
+  aiError: boolean
   suggestions: string[]
   onSelect: (s: string) => void
 }
 
-function SuggestionsPanel({ suggestLoading, quotaError, suggestions, onSelect }: SuggestionsPanelProps) {
-  if (!suggestLoading && !quotaError && suggestions.length === 0) return null
+function SuggestionsPanel({ suggestLoading, quotaError, aiError, suggestions, onSelect }: SuggestionsPanelProps) {
+  if (!suggestLoading && !quotaError && !aiError && suggestions.length === 0) return null
   return (
     <div className="mt-3 flex flex-col gap-2">
       {suggestLoading && (
@@ -77,6 +78,10 @@ function SuggestionsPanel({ suggestLoading, quotaError, suggestions, onSelect }:
       {quotaError ? (
         <div style={{ fontSize: '11px', color: '#DC2626', background: '#FEF2F2', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
           {QUOTA_MESSAGE}
+        </div>
+      ) : aiError ? (
+        <div style={{ fontSize: '11px', color: '#DD6F06', background: '#FFF7ED', borderRadius: '8px', padding: '8px 12px', lineHeight: 1.55 }}>
+          LAbbI ist gerade überlastet – bitte erneut versuchen.
         </div>
       ) : (
         suggestions.map((s, i) => (
@@ -103,9 +108,11 @@ function SuggestionsPanel({ suggestLoading, quotaError, suggestions, onSelect }:
 function handleSuggestError(
   err: unknown,
   setQuotaError: (v: boolean) => void,
+  setAiError: (v: boolean) => void,
 ): void {
   if (err instanceof Error && err.name === 'AbortError') return
-  if (err instanceof Error && err.message === 'QUOTA_EXCEEDED') setQuotaError(true)
+  if (err instanceof Error && err.message === 'QUOTA_EXCEEDED') { setQuotaError(true); return }
+  setAiError(true)
 }
 
 interface ModuleSectionProps {
@@ -161,6 +168,7 @@ export function Step1Thema() {
   const [suggestions, setSuggestions] = useState<string[]>([])
   const [suggestLoading, setSuggestLoading] = useState(false)
   const [quotaError, setQuotaError] = useState(false)
+  const [aiError, setAiError] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
 
   const handleLabiClick = () => {
@@ -169,10 +177,11 @@ export function Step1Thema() {
     setSuggestions([])
     setSuggestLoading(true)
     setQuotaError(false)
+    setAiError(false)
 
     fetchSuggestions(thema, abortRef.current.signal)
       .then((results) => { setSuggestions(results) })
-      .catch((err: unknown) => handleSuggestError(err, setQuotaError))
+      .catch((err: unknown) => handleSuggestError(err, setQuotaError, setAiError))
       .finally(() => { setSuggestLoading(false) })
   }
 
@@ -249,6 +258,7 @@ export function Step1Thema() {
           <SuggestionsPanel
             suggestLoading={suggestLoading}
             quotaError={quotaError}
+            aiError={aiError}
             suggestions={suggestions}
             onSelect={(s) => { setThema(s); setSuggestions([]) }}
           />

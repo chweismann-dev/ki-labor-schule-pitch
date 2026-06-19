@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
-import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, CONTENT_GENERATION_CONFIG } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, CONTENT_GENERATION_CONFIG, withStreamRetry } from '@/lib/gemini'
 import { db } from '@/db/index'
 import { contentItems } from '@/db/schema'
 import {
@@ -98,8 +98,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     // Gemini rejects history that starts with a model turn (e.g. welcome message)
     const firstUserIdx = rawHistory.findIndex((m) => m.role === 'user')
     const chatHistory = firstUserIdx >= 0 ? rawHistory.slice(firstUserIdx) : []
-    const chat = model.startChat({ history: chatHistory })
-    const result = await chat.sendMessageStream(message)
+    const result = await withStreamRetry(() => {
+      const chat = model.startChat({ history: chatHistory })
+      return chat.sendMessageStream(message)
+    })
 
     const stream = new ReadableStream({
       async start(controller) {

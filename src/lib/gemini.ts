@@ -38,6 +38,25 @@ export function friendlyGeminiError(err: unknown): string {
   return 'Unbekannter Fehler beim KI-Aufruf — bitte später nochmal versuchen.'
 }
 
+export async function withStreamRetry<T>(
+  fn: () => Promise<T>,
+  maxAttempts = 3,
+): Promise<T> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn()
+    } catch (err) {
+      const { isOverloaded } = classifyGeminiError(err)
+      if (attempt < maxAttempts && isOverloaded) {
+        await new Promise((r) => setTimeout(r, attempt * 1000))
+        continue
+      }
+      throw err
+    }
+  }
+  throw new Error('Max attempts exceeded')
+}
+
 export async function callGeminiWithRetry(
   model: GenerativeModel,
   prompt: string,

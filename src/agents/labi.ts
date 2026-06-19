@@ -1,4 +1,4 @@
-import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG } from '@/lib/gemini'
+import { genAI, MODEL_ID, DEFAULT_GENERATION_CONFIG, withStreamRetry } from '@/lib/gemini'
 
 export type LabiContext =
   | { context: 'general' }
@@ -168,8 +168,10 @@ export async function streamSourceChat(
   const lastMessage = messages.at(-1)
   if (!lastMessage) throw new Error('Keine Nachricht vorhanden')
 
-  const chat = model.startChat({ history })
-  const result = await chat.sendMessageStream(lastMessage.content)
+  const result = await withStreamRetry(() => {
+    const chat = model.startChat({ history })
+    return chat.sendMessageStream(lastMessage.content)
+  })
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
