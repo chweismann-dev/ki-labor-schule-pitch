@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { createAdminUser, deleteAdminUser } from '@/actions/adminUsers'
+import { createAdminUser, deleteAdminUser, updateAdminSelf } from '@/actions/adminUsers'
 import type { AdminUserRow } from '@/actions/adminUsers'
 
 interface Props {
@@ -22,9 +22,51 @@ export function AdminUsersClient({ users: initialUsers, currentAdminId }: Props)
   const [createError, setCreateError] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [editEmail, setEditEmail] = useState('')
+  const [editCurrentPw, setEditCurrentPw] = useState('')
+  const [editNewPw, setEditNewPw] = useState('')
+  const [editError, setEditError] = useState<string | null>(null)
+  const [editSuccess, setEditSuccess] = useState(false)
   const [isCreating, startCreateTransition] = useTransition()
   const [isPendingDelete, startDeleteTransition] = useTransition()
+  const [isPendingEdit, startEditTransition] = useTransition()
   const router = useRouter()
+
+  function openEditModal() {
+    const me = initialUsers.find((u) => u.id === currentAdminId)
+    setEditName(me?.name ?? '')
+    setEditEmail(me?.email ?? '')
+    setEditCurrentPw('')
+    setEditNewPw('')
+    setEditError(null)
+    setEditSuccess(false)
+    setShowEditModal(true)
+  }
+
+  function handleEdit(e: React.FormEvent) {
+    e.preventDefault()
+    setEditError(null)
+    setEditSuccess(false)
+    startEditTransition(async () => {
+      const input: Parameters<typeof updateAdminSelf>[0] = {}
+      const me = initialUsers.find((u) => u.id === currentAdminId)
+      if (editName && editName !== me?.name) input.name = editName
+      if (editEmail && editEmail !== me?.email) input.email = editEmail
+      if (editNewPw) {
+        input.currentPassword = editCurrentPw
+        input.newPassword = editNewPw
+      }
+      const result = await updateAdminSelf(input)
+      if (result.error) {
+        setEditError(result.error.message)
+      } else {
+        setEditSuccess(true)
+        router.refresh()
+      }
+    })
+  }
 
   function handleCreate(formData: FormData) {
     setCreateError(null)
@@ -98,24 +140,36 @@ export function AdminUsersClient({ users: initialUsers, currentAdminId }: Props)
                   {new Date(user.createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                 </td>
                 <td style={{ padding: '11px 16px' }}>
-                  {user.id !== currentAdminId && initialUsers.length > 1 && (
-                    <button
-                      onClick={() => { setDeleteId(user.id); setDeleteError(null) }}
-                      style={{
-                        padding: '5px 10px', borderRadius: '6px',
-                        border: '1px solid rgba(253,77,77,0.3)',
-                        background: 'rgba(253,77,77,0.06)',
-                        color: '#c0392b', fontSize: '12px', cursor: 'pointer', fontWeight: 500,
-                      }}
-                    >
-                      Löschen
-                    </button>
-                  )}
-                  {(user.id === currentAdminId || initialUsers.length <= 1) && (
-                    <span style={{ fontSize: '11px', color: '#BBB6B5' }}>
-                      {user.id === currentAdminId ? 'Eigener Account' : 'Letzter Admin'}
-                    </span>
-                  )}
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    {user.id === currentAdminId && (
+                      <button
+                        onClick={openEditModal}
+                        style={{
+                          padding: '5px 10px', borderRadius: '6px',
+                          border: '1px solid #E4E0E0', background: '#F4F3F3',
+                          color: '#2A2623', fontSize: '12px', cursor: 'pointer', fontWeight: 500,
+                        }}
+                      >
+                        Bearbeiten
+                      </button>
+                    )}
+                    {user.id !== currentAdminId && initialUsers.length > 1 && (
+                      <button
+                        onClick={() => { setDeleteId(user.id); setDeleteError(null) }}
+                        style={{
+                          padding: '5px 10px', borderRadius: '6px',
+                          border: '1px solid rgba(253,77,77,0.3)',
+                          background: 'rgba(253,77,77,0.06)',
+                          color: '#c0392b', fontSize: '12px', cursor: 'pointer', fontWeight: 500,
+                        }}
+                      >
+                        Löschen
+                      </button>
+                    )}
+                    {user.id !== currentAdminId && initialUsers.length <= 1 && (
+                      <span style={{ fontSize: '11px', color: '#BBB6B5' }}>Letzter Admin</span>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -196,6 +250,91 @@ export function AdminUsersClient({ users: initialUsers, currentAdminId }: Props)
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit own account modal */}
+      {showEditModal && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
+          onClick={() => setShowEditModal(false)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: '14px', padding: '28px 32px', maxWidth: '460px', width: '90%', boxShadow: '0 8px 40px rgba(0,0,0,0.18)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 style={{ fontSize: '17px', fontWeight: 700, color: '#2A2623', margin: '0 0 20px' }}>
+              Eigener Account
+            </h2>
+            <form onSubmit={handleEdit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#47403C', marginBottom: '5px' }}>Name</label>
+                <input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  style={FIELD}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#47403C', marginBottom: '5px' }}>E-Mail</label>
+                <input
+                  type="email"
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  style={FIELD}
+                />
+              </div>
+              <div style={{ borderTop: '1px solid #E4E0E0', paddingTop: '14px' }}>
+                <p style={{ fontSize: '11px', color: '#918C8C', margin: '0 0 10px' }}>
+                  Passwort ändern (optional — nur ausfüllen wenn gewünscht)
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#47403C', marginBottom: '5px' }}>Aktuelles Passwort</label>
+                    <input
+                      type="password"
+                      value={editCurrentPw}
+                      onChange={(e) => setEditCurrentPw(e.target.value)}
+                      autoComplete="current-password"
+                      style={FIELD}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#47403C', marginBottom: '5px' }}>Neues Passwort (mind. 8 Zeichen)</label>
+                    <input
+                      type="password"
+                      value={editNewPw}
+                      onChange={(e) => setEditNewPw(e.target.value)}
+                      autoComplete="new-password"
+                      style={FIELD}
+                    />
+                  </div>
+                </div>
+              </div>
+              {editError && (
+                <p style={{ fontSize: '13px', color: '#c0392b', margin: 0 }}>{editError}</p>
+              )}
+              {editSuccess && (
+                <p style={{ fontSize: '13px', color: '#16a34a', margin: 0 }}>Änderungen gespeichert.</p>
+              )}
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditModal(false)}
+                  style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid #E4E0E0', background: '#F4F3F3', color: '#47403C', fontSize: '13px', cursor: 'pointer', fontWeight: 500 }}
+                >
+                  Schließen
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPendingEdit}
+                  style={{ padding: '9px 20px', borderRadius: '8px', background: isPendingEdit ? '#918C8C' : '#2A2623', color: '#FFFC00', fontSize: '13px', border: 'none', cursor: isPendingEdit ? 'not-allowed' : 'pointer', fontWeight: 700 }}
+                >
+                  {isPendingEdit ? 'Speichert …' : 'Speichern'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

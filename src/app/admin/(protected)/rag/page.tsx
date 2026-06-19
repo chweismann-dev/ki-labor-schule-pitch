@@ -1,6 +1,7 @@
 import { db } from '@/db/index'
 import { ragDocuments } from '@/db/schema'
-import { RagDocClient, RAG_SCOPE_OPTIONS } from '@/components/admin/RagDocClient'
+import { RagDocClient } from '@/components/admin/RagDocClient'
+import { RAG_SCOPE_OPTIONS } from '@/lib/ragScopes'
 import { desc } from 'drizzle-orm'
 
 export const metadata = { title: 'RAG-Dokumente · Admin | KI-Labor Schule' }
