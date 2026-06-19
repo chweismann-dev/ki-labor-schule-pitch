@@ -51,7 +51,7 @@ export default async function HomePage() {
             Fundiert.<br />Informiert.<br />Vernetzt.
           </h1>
           <p style={{ fontSize: 'clamp(14px, 4.5vw, 30px)', fontWeight: 400, color: 'rgba(255,255,255,0.85)', fontStyle: 'italic', marginBottom: '32px', lineHeight: 1.2 }}>
-            Für Fortbildner und Forscher in BaWü.
+            Für Fortbildnerinnen und Fortbildner in BaWü.
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '32px' }}>
             {[
