@@ -30,7 +30,7 @@ function InfoCard({ icon, title, text, accentColor }: InfoCardProps) {
   )
 }
 
-export function WelcomeModal() {
+export function WelcomeModal({ gateUnlocked }: { gateUnlocked: boolean }) {
   const [visible, setVisible] = useState(false)
 
   // dismiss vor den useEffects deklariert (wegen exhaustive-deps)
@@ -41,11 +41,12 @@ export function WelcomeModal() {
 
   // localStorage-Check via setTimeout-Callback (vermeidet SonarJS set-state-in-effect)
   useEffect(() => {
+    if (!gateUnlocked) return
     const timer = setTimeout(() => {
       if (!localStorage.getItem(STORAGE_KEY)) setVisible(true)
     }, 0)
     return () => clearTimeout(timer)
-  }, [])
+  }, [gateUnlocked])
 
   // ESC-Handler (App-Konvention: ESC schließt alles)
   useEffect(() => {

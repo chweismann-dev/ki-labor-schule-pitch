@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { cookies } from 'next/headers'
 import { Nav } from '@/components/layout/Nav'
 import { Footer } from '@/components/layout/Footer'
 import { NewsTicker } from '@/components/content/NewsTicker'
@@ -8,6 +9,7 @@ import { contentItems } from '@/db/schema'
 import { desc } from 'drizzle-orm'
 import { LabiFAB } from '@/components/labi/LabiFAB'
 import { WelcomeModal } from '@/components/labi/WelcomeModal'
+import { verifyGateToken } from '@/lib/siteGate'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +19,17 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const gateSecret = process.env.SITE_GATE_SECRET
+  let gateUnlocked = !gateSecret
+  if (gateSecret) {
+    const cookieStore = await cookies()
+    const token = cookieStore.get('site-gate')?.value
+    if (token) {
+      const valid = await verifyGateToken(token, gateSecret)
+      gateUnlocked = valid
+    }
+  }
+
   const tickerItems = await db
     .select({
       id: contentItems.id,
@@ -40,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className="flex-1">{children}</main>
         <Footer />
         <LabiFAB />
-        <WelcomeModal />
+        <WelcomeModal gateUnlocked={gateUnlocked} />
       </body>
     </html>
   )
