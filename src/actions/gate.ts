@@ -4,6 +4,10 @@ import { timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { eq } from 'drizzle-orm'
+import { db } from '@/db/index'
+import { siteSettings } from '@/db/schema'
+import { verifyPassword } from '@/lib/adminPassword'
 import { createGateToken } from '@/lib/siteGate'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { logger } from '@/lib/logger'
@@ -36,18 +40,32 @@ export async function unlockSiteGate(prev: GateState, formData: FormData): Promi
 
   const { password, from } = parsed.data
 
-  const expected = process.env.SITE_GATE_PASSWORD ?? ''
   const secret = process.env.SITE_GATE_SECRET ?? ''
-
-  if (!expected || !secret) {
-    logger.error('SITE_GATE_PASSWORD oder SITE_GATE_SECRET fehlt in den Umgebungsvariablen')
+  if (!secret) {
+    logger.error('SITE_GATE_SECRET fehlt in den Umgebungsvariablen')
     return { error: 'Konfigurationsfehler – bitte Administrator kontaktieren.' }
   }
 
-  const bufA = Buffer.from(password)
-  const bufB = Buffer.from(expected)
-  const match =
-    bufA.length === bufB.length && timingSafeEqual(bufA, bufB)
+  // DB-Passwort hat Vorrang vor Env-Var (Admin kann es überschreiben)
+  const [dbSetting] = await db
+    .select({ value: siteSettings.value })
+    .from(siteSettings)
+    .where(eq(siteSettings.key, 'gate_password'))
+    .limit(1)
+
+  let match: boolean
+  if (dbSetting) {
+    match = await verifyPassword(password, dbSetting.value)
+  } else {
+    const expected = process.env.SITE_GATE_PASSWORD ?? ''
+    if (!expected) {
+      logger.error('SITE_GATE_PASSWORD fehlt in den Umgebungsvariablen')
+      return { error: 'Konfigurationsfehler – bitte Administrator kontaktieren.' }
+    }
+    const bufA = Buffer.from(password)
+    const bufB = Buffer.from(expected)
+    match = bufA.length === bufB.length && timingSafeEqual(bufA, bufB)
+  }
 
   if (!match) {
     logger.warn({ ip }, 'Fehlgeschlagener Site-Gate-Versuch')

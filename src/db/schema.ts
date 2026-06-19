@@ -82,6 +82,12 @@ export const ragDocuments = pgTable('rag_documents', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+export const siteSettings = pgTable('site_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+
 export type ContentItem = typeof contentItems.$inferSelect
 export type ResearchSession = typeof researchSessions.$inferSelect
 export type GeneratedDocument = typeof generatedDocuments.$inferSelect
